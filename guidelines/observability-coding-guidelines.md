@@ -15,7 +15,7 @@ Predictable code states its bounds, owners, lifetimes and failure classes (P-1 t
 | Id | Rule | Principle | Enforcer |
 |---|---|---|---|
 | OBS-1 | Every log event name and key, metric name, unit and label, span name and reason code must be listed in the project's telemetry schema. Renaming or removing one is a breaking change to dashboards and alerts and follows the project's API versioning | P-7 | [review]; [test] schema check |
-| OBS-2 | Logger, tracer provider and meter provider must be passed in (P-8). Only the program's entry point sets global providers and propagators and chooses exporters; a library never configures an exporter | P-8 | [lint] per language file |
+| OBS-2 | Tracer and meter providers are dependencies like the logger (GEN-4). Only the program's entry point sets global providers and propagators and chooses exporters | P-8 | [lint] per language file |
 | OBS-3 | Names and units must follow the [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/) where one exists. Units are SI base units (seconds, bytes) stated in the instrument's metadata; durations are histograms, never averages; a counter only increases | P-6 | [review] |
 
 ### 2.2 Logs
@@ -23,7 +23,7 @@ Predictable code states its bounds, owners, lifetimes and failure classes (P-1 t
 | Id | Rule | Principle | Enforcer |
 |---|---|---|---|
 | OBS-4 | Log records must be structured: a static message plus typed key-value attributes with keys from the schema. A value is never formatted into the message | P-5 | [lint] per language file |
-| OBS-5 | Levels must have fixed meanings. **ERROR**: an operation failed and was not recovered; someone may have to act. **WARN**: degraded but handled (retry, fallback, drop at a bound). **INFO**: lifecycle and state changes (start, ready, configuration loaded, shutdown, role change). **DEBUG**: diagnosis only, off by default in production. A rejected client input is not an ERROR | P-4 | [review] |
+| OBS-5 | Levels must have fixed meanings. **ERROR**: an operation failed unrecovered. **WARN**: degraded but handled (retry, fallback, drop at a bound). **INFO**: lifecycle and state changes (start, ready, shutdown, role change). **DEBUG**: diagnosis, off in production. Rejected client input is not an ERROR | P-4 | [review] |
 | OBS-6 | An error must be logged once, by the code that handles it (stops propagating it). Code that returns an error adds context to it and does not log it | P-4 | [review] |
 | OBS-7 | A log record emitted inside a trace must carry its trace ID and span ID ([OpenTelemetry logs data model](https://opentelemetry.io/docs/specs/otel/logs/data-model/)) | P-5 | [test] |
 
@@ -40,7 +40,7 @@ Predictable code states its bounds, owners, lifetimes and failure classes (P-1 t
 | Id | Rule | Principle | Enforcer |
 |---|---|---|---|
 | OBS-11 | Trace context must cross every process boundary (RPC, HTTP, message queue) in [W3C Trace Context](https://www.w3.org/TR/trace-context/) headers (`traceparent`, `tracestate`), injected and extracted by the transport layer, not by each handler | P-3 | [review]; [test] |
-| OBS-12 | Baggage and span attributes must not carry personal data, credentials or secrets: baggage travels to every downstream service (SEC-8). Inbound trace context and baggage from outside the trust boundary are untrusted input (SEC-1) | P-9 | [review] |
+| OBS-12 | Inbound trace context and baggage from outside the trust boundary are untrusted input (SEC-1); baggage reaches every downstream service, so SEC-8 applies to it | P-9 | [review] |
 | OBS-13 | Each inbound request and each outbound call must have one span. Span names come from a closed set (route template, RPC method), never a raw URL or an identifier. A span is ended on every path and records an error with its reason code | P-1, P-2 | [lint] per language file |
 
 ### 2.5 Health, lifecycle and debug access
@@ -56,7 +56,7 @@ Predictable code states its bounds, owners, lifetimes and failure classes (P-1 t
 | Id | Rule | Principle | Enforcer |
 |---|---|---|---|
 | OBS-17 | A signal an alert or runbook depends on (a metric, a reason code, a lifecycle log event) must have a test that asserts it is emitted, through an in-memory exporter or handler, never by parsing text output | P-5 | [test] |
-| OBS-18 | Telemetry must not change the work it observes. A path that runs per item (frame, packet, row) must not log per item; it counts, and logs a state change once or at a bounded rate with a counter of suppressed records. Export queues are bounded and drop with a counter; exporting never blocks the work | P-2 | [review]; [test] benchmarks |
+| OBS-18 | Telemetry must not slow the work it observes. A per-item path (frame, packet, row) counts instead of logging, and logs a state change once or at a bounded rate. Export queues are bounded and drop with a counter; export never blocks the work | P-2 | [review]; [test] benchmarks |
 
 ## 3. Rule-to-enforcer map
 
@@ -67,4 +67,4 @@ Predictable code states its bounds, owners, lifetimes and failure classes (P-1 t
 | OBS-7, OBS-8, OBS-11, OBS-14, OBS-17 | in-memory exporter tests, health tests | test |
 | OBS-3, OBS-5, OBS-6, OBS-9, OBS-10, OBS-12, OBS-15, OBS-18 | rubric question 11 | review |
 
-Per-language rules that implement these: [Go §3.3](go-coding-guidelines.md#33-logging-metrics-and-tracing), CPP-PRE-9, CPP-PRE-10, TS-PRE-9, TS-PRE-10, TS-SAF-4, PY-PRE-9, SH-PRE-8, SH-SAF-4, PB-PRE-9 to PB-PRE-11.
+Per-language rules that implement these: [Go §3.3](go-coding-guidelines.md#33-logging-metrics-and-tracing), CPP-PRE-9, CPP-PRE-10, TS-PRE-9, TS-PRE-10, TS-SAF-4, PY-PRE-9, SH-PRE-7, SH-SAF-4, PB-PRE-9 to PB-PRE-11.

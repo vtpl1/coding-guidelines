@@ -64,7 +64,7 @@
 | GO-PRE-3 | Classify with sentinel errors (`var ErrExpired = errors.New("expired")`) and typed errors, checked with `errors.Is` and `errors.AsType[E]` (Go 1.26); never compare error strings; never an unnamed `errors.New` at the return site | P-4 | [lint] err113, errname, errorlint, modernize `errorsastype` |
 | GO-PRE-4 | `nil, nil` and swallowing an error into `nil` are findings | P-4 | [lint] nilnil, nilerr |
 | GO-PRE-5 | Library code does not call `panic`, `log.Fatal` or `os.Exit`. A goroutine that runs foreign or parser code recovers at its top, converts the panic to a typed error with a reason code, and reports it to its owner. `errgroup` does not recover panics ([errgroup](https://pkg.go.dev/golang.org/x/sync/errgroup)) | P-4 | [lint] forbidigo, revive `deep-exit`; [test] fuzzing |
-| GO-PRE-6 | At an RPC boundary, typed errors map to a status code and a stable reason code; no internal message, path or stack reaches a client | P-4 | [review]; [test] |
+| GO-PRE-6 | SEC-10 and PB-PRE-9 are applied in one place per server: an interceptor maps typed errors with `errors.Is`/`errors.AsType` to `connect.NewError` or `status.Error` with an `ErrorInfo` detail; handlers never build client errors | P-4 | [review]; [test] |
 
 ### 3.2 Concurrency and goroutine lifetime
 
@@ -95,7 +95,7 @@ Implements the [observability coding guidelines](observability-coding-guidelines
 | GO-PRE-27 | Trace context is extracted and injected by the transport, not by handlers: `otelhttp.NewHandler` and `otelhttp.NewTransport` for HTTP, the `otelconnect` interceptor for Connect, `otelgrpc.NewServerHandler` and `otelgrpc.NewClientHandler` stats handlers for gRPC (OBS-11, OBS-13). Span names are route templates or RPC methods | P-7 | [review]; [test] |
 | GO-PRE-28 | The root `slog.Handler` adds the trace ID and span ID from the record's context (the `otelslog` bridge, or a wrapping handler that reads `trace.SpanContextFromContext`), so every `…Context` call of GO-PRE-18 is correlated (OBS-7) | P-5 | [test] |
 | GO-PRE-29 | `net/http/pprof` and `expvar` are imported only by `main`; both register handlers on `http.DefaultServeMux` when imported. `http.DefaultServeMux` is never served: debug handlers go on their own `http.ServeMux` on a loopback or authenticated listener (OBS-16) | P-9 | [lint] depguard, gosec `G108` |
-| GO-PRE-30 | Runtime metrics (goroutine count `/sched/goroutines:goroutines`, heap, GC pauses) are exported from [`runtime/metrics`](https://pkg.go.dev/runtime/metrics). Each bounded channel and worker pool of GO-PRE-10 exports its depth, capacity and a drop counter; each `errgroup` scope its in-flight count (OBS-9) | P-2 | [review] |
+| GO-PRE-30 | Runtime metrics (goroutine count `/sched/goroutines:goroutines`, heap, GC pauses) are exported from [`runtime/metrics`](https://pkg.go.dev/runtime/metrics). OBS-9 covers every channel and pool of GO-PRE-10 and every `errgroup` scope | P-2 | [review] |
 
 ### 3.4 I/O, resources and configuration
 

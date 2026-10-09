@@ -39,7 +39,7 @@ Each language file maps these principles to its rules, in the same section order
 | P-8 | **No hidden state.** No global mutable state and no import-time side effects; dependencies are passed in | modular, predictable |
 | P-9 | **Validate once at the edge.** Untrusted input is parsed into a typed value at the boundary; inner code trusts the type ([secure coding guidelines](secure-coding-guidelines.md)) | predictable |
 | P-10 | **The tool is the style.** Formatting and every rule a tool can check are the tool's output; review is kept for what no tool can check | predictable |
-| P-11 | **Observable by design.** Every unit reports what it does through structured logs, metrics and traces that follow the project's telemetry schema. Each bound, owner, lifetime and failure class of P-1 to P-4 is visible to an operator, and the telemetry itself is bounded ([observability coding guidelines](observability-coding-guidelines.md)) | predictable |
+| P-11 | **Observable by design.** Every unit reports what it does through schema-defined logs, metrics and traces, so each bound, lifetime and failure class of P-1 to P-4 is visible to an operator; the telemetry itself is bounded ([observability coding guidelines](observability-coding-guidelines.md)) | predictable |
 
 ## 3. How a rule is marked
 

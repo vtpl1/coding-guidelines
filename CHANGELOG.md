@@ -6,8 +6,8 @@
 
 - New principle P-11 "Observable by design", an objective bullet for it, and rubric question 11.
 - New [observability coding guidelines](guidelines/observability-coding-guidelines.md), OBS-1 to OBS-18: telemetry schema, structured logs and levels, log-once, golden signals, visible bounds, closed-set labels, W3C trace context, spans, liveness and readiness, build information, debug endpoints, telemetry tests, bounded telemetry.
-- New language rules: GO-PRE-26 to GO-PRE-30, CPP-PRE-9, CPP-PRE-10, TS-PRE-9, TS-PRE-10, TS-SAF-4, PY-PRE-9, SH-PRE-8, PB-PRE-9 to PB-PRE-11.
-- Stricter: SEC-8 now covers span attributes and baggage.
+- New language rules: GO-PRE-26 to GO-PRE-30, CPP-PRE-9, CPP-PRE-10, TS-PRE-9, TS-PRE-10, TS-SAF-4, PY-PRE-9, PB-PRE-9 to PB-PRE-11.
+- Stricter: SH-PRE-7 (one `log` function, stdout for data only); GO-PRE-6 (one error-mapping interceptor, replacing a restatement of SEC-10); SEC-8 (now covers span attributes and baggage).
 - Baselines: forbidigo bans `otel.Set*` outside `main` and depguard bans `net/http/pprof` and `expvar` outside `cmd/` (Go); ruff selects `LOG` and `G` (Python); ESLint restricts OpenTelemetry SDK and exporter imports (TypeScript).
 - Fixed: the common §5 example cited a non-existent rule ID.
 
