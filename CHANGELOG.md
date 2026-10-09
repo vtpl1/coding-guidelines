@@ -2,7 +2,7 @@
 
 > Every change to a rule, its enforcer or a baseline configuration, newest first. Versioning: [common coding guidelines §8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository).
 
-## 0.2.0 — draft (2026-10-09)
+## 0.2.0 (2026-10-09)
 
 - New principle P-11 "Observable by design", an objective bullet for it, and rubric question 11.
 - New [observability coding guidelines](guidelines/observability-coding-guidelines.md), OBS-1 to OBS-18: telemetry schema, structured logs and levels, log-once, golden signals, visible bounds, closed-set labels, W3C trace context, spans, liveness and readiness, build information, debug endpoints, telemetry tests, bounded telemetry.

@@ -2,7 +2,7 @@
 
 > Rules for Bash and POSIX shell scripts. Read by every author and reviewer of a `.sh` file, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.2.0 (draft, 2026-10-09). Base: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
+**Version:** 0.2.0 (2026-10-09). Base: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
 
 ## 1. Tools
 

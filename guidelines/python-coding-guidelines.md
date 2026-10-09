@@ -2,7 +2,7 @@
 
 > Rules for Python code: tooling, CI, test harnesses and scripts. Read by every author and reviewer of Python code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.2.0 (draft, 2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only.
+**Version:** 0.2.0 (2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only.
 
 ## 1. Tools
 

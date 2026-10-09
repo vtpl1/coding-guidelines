@@ -2,7 +2,7 @@
 
 > The objective, principles and rules that every language guideline in this repository builds on. Read by every author and reviewer before the language file for the code they touch.
 
-**Version:** 0.2.0 (draft, 2026-10-09). Language files: [index](../README.md#guidelines).
+**Version:** 0.2.0 (2026-10-09). Language files: [index](../README.md#guidelines).
 
 ## 1. Objective: predictable, modular code
 

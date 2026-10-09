@@ -2,7 +2,7 @@
 
 > Rules for `.proto` contracts and the gRPC and Connect services built on them. Read by every author and reviewer of a contract, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.2.0 (draft, 2026-10-09). Bases: [protobuf.dev style guide](https://protobuf.dev/programming-guides/style/), [proto best practices](https://protobuf.dev/best-practices/dos-donts/), [AIP-180](https://google.aip.dev/180), [AIP-126](https://google.aip.dev/126).
+**Version:** 0.2.0 (2026-10-09). Bases: [protobuf.dev style guide](https://protobuf.dev/programming-guides/style/), [proto best practices](https://protobuf.dev/best-practices/dos-donts/), [AIP-180](https://google.aip.dev/180), [AIP-126](https://google.aip.dev/126).
 
 A contract is the strongest seam in a system (P-7): every rule here keeps it stable and its meaning explicit.
 
