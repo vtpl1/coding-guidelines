@@ -2,6 +2,12 @@
 
 > Every change to a rule, its enforcer or a baseline configuration, newest first. Versioning: [common coding guidelines §8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository).
 
+## 0.3.0 (2026-10-09)
+
+- New principle P-12 "Code explains itself", an objective bullet for it, and rubric question 2 extended to ask whether a reader can follow the code with its comments removed.
+- New rule GEN-13: names state purpose or meaning, single-letter names only where allowed, and code that needs a "what" comment is extracted into a named function, constant or type instead.
+- GEN-5 now also serves P-12, and names the shell usage comments of SH-STY-2 as contract doc comments.
+
 ## 0.2.0 (2026-10-09)
 
 - New principle P-11 "Observable by design", an objective bullet for it, and rubric question 11.

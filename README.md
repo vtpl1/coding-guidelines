@@ -2,7 +2,7 @@
 
 > Organisation-wide coding guidelines and baseline lint configurations for every language we write. One objective drives them all: **predictable, modular code**. Read by every author and reviewer; adopted by each project through a pinned version.
 
-**Version:** 0.2.0 (2026-10-09). Changes: [CHANGELOG.md](CHANGELOG.md).
+**Version:** 0.3.0 (2026-10-09). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Guidelines
 
@@ -10,7 +10,7 @@ Start with the common guidelines, then read only the file for the language you t
 
 | File | Covers | Rule prefix |
 |---|---|---|
-| [common-coding-guidelines.md](guidelines/common-coding-guidelines.md) | Objective, principles P-1 to P-11, general rules, suppressions, review rubric, versioning | `P-`, `GEN-` |
+| [common-coding-guidelines.md](guidelines/common-coding-guidelines.md) | Objective, principles P-1 to P-12, general rules, suppressions, review rubric, versioning | `P-`, `GEN-` |
 | [go-coding-guidelines.md](guidelines/go-coding-guidelines.md) | Go: packages, modules and workspaces, errors, concurrency, logging and tracing, memory safety, performance, testing | `GO-` |
 | [cpp-coding-guidelines.md](guidelines/cpp-coding-guidelines.md) | C++20: ownership, RAII, error boundaries, hardening, sanitizers | `CPP-` |
 | [typescript-coding-guidelines.md](guidelines/typescript-coding-guidelines.md) | TypeScript: strictness, modules, async, browser safety | `TS-` |
