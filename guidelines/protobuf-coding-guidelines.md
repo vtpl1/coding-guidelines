@@ -2,7 +2,7 @@
 
 > Rules for `.proto` contracts and the gRPC and Connect services built on them. Read by every author and reviewer of a contract, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.1.0 (draft, 2026-10-09). Bases: [protobuf.dev style guide](https://protobuf.dev/programming-guides/style/), [proto best practices](https://protobuf.dev/best-practices/dos-donts/), [AIP-180](https://google.aip.dev/180), [AIP-126](https://google.aip.dev/126).
+**Version:** 0.2.0 (draft, 2026-10-09). Bases: [protobuf.dev style guide](https://protobuf.dev/programming-guides/style/), [proto best practices](https://protobuf.dev/best-practices/dos-donts/), [AIP-180](https://google.aip.dev/180), [AIP-126](https://google.aip.dev/126).
 
 A contract is the strongest seam in a system (P-7): every rule here keeps it stable and its meaning explicit.
 
@@ -34,6 +34,9 @@ A contract is the strongest seam in a system (P-7): every rule here keeps it sta
 | PB-PRE-6 | Errors must be returned as a status code plus a stable reason code from the contract's error registry, never as free text | P-4 | [review]; [test] contract tests |
 | PB-PRE-7 | Every RPC must have a documented deadline expectation and idempotency (safe to retry or not) | P-2 | [review] |
 | PB-PRE-8 | A repeated field or `bytes` field that crosses a trust boundary must have a maximum size | P-2 | [lint] protovalidate rules |
+| PB-PRE-9 | An error must carry a `google.rpc.ErrorInfo` detail whose `reason` comes from the error registry (UPPER_SNAKE_CASE, at most 63 characters) and whose `domain` names the service ([AIP-193](https://google.aip.dev/193)). Error metrics are labelled by this reason (OBS-8) | P-4 | [review]; [test] contract tests |
+| PB-PRE-10 | Trace context and correlation identifiers travel in request metadata (OBS-11), never in message fields; a message must not declare a trace or span ID field | P-7 | [review] |
+| PB-PRE-11 | Every gRPC or Connect server must implement `grpc.health.v1.Health` (OBS-14) | P-3 | [test] |
 
 ## 4. Safety
 
@@ -68,4 +71,4 @@ A contract is the strongest seam in a system (P-7): every rule here keeps it sta
 | PB-PRE-1, PB-PRE-2 | buf breaking | lint |
 | PB-SAF-1, PB-PRE-8 | protovalidate rules, validation tests | lint, test |
 | PB-TOOL-2, PB-MOD-4, PB-TST-1 | generator pin check, hash check, round-trip tests | ci |
-| PB-PRE-3, PB-PRE-5 to PB-PRE-7, PB-SAF-2 to PB-SAF-4 | rubric | review |
+| PB-PRE-3, PB-PRE-5 to PB-PRE-7, PB-PRE-9 to PB-PRE-11, PB-SAF-2 to PB-SAF-4 | rubric, contract and health tests | review, test |

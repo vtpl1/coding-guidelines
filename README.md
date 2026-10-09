@@ -2,7 +2,7 @@
 
 > Organisation-wide coding guidelines and baseline lint configurations for every language we write. One objective drives them all: **predictable, modular code**. Read by every author and reviewer; adopted by each project through a pinned version.
 
-**Version:** 0.1.0 (draft, 2026-10-09). Changes: [CHANGELOG.md](CHANGELOG.md).
+**Version:** 0.2.0 (draft, 2026-10-09). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Guidelines
 
@@ -10,14 +10,15 @@ Start with the common guidelines, then read only the file for the language you t
 
 | File | Covers | Rule prefix |
 |---|---|---|
-| [common-coding-guidelines.md](guidelines/common-coding-guidelines.md) | Objective, principles P-1 to P-10, general rules, suppressions, review rubric, versioning | `P-`, `GEN-` |
-| [go-coding-guidelines.md](guidelines/go-coding-guidelines.md) | Go: packages, modules and workspaces, errors, concurrency, memory safety, performance, testing | `GO-` |
+| [common-coding-guidelines.md](guidelines/common-coding-guidelines.md) | Objective, principles P-1 to P-11, general rules, suppressions, review rubric, versioning | `P-`, `GEN-` |
+| [go-coding-guidelines.md](guidelines/go-coding-guidelines.md) | Go: packages, modules and workspaces, errors, concurrency, logging and tracing, memory safety, performance, testing | `GO-` |
 | [cpp-coding-guidelines.md](guidelines/cpp-coding-guidelines.md) | C++20: ownership, RAII, error boundaries, hardening, sanitizers | `CPP-` |
 | [typescript-coding-guidelines.md](guidelines/typescript-coding-guidelines.md) | TypeScript: strictness, modules, async, browser safety | `TS-` |
 | [python-coding-guidelines.md](guidelines/python-coding-guidelines.md) | Python for tooling, CI and tests | `PY-` |
 | [shell-coding-guidelines.md](guidelines/shell-coding-guidelines.md) | Bash and POSIX shell scripts | `SH-` |
 | [protobuf-coding-guidelines.md](guidelines/protobuf-coding-guidelines.md) | Protobuf, gRPC and Connect contracts | `PB-` |
 | [secure-coding-guidelines.md](guidelines/secure-coding-guidelines.md) | Security rules for every language | `SEC-` |
+| [observability-coding-guidelines.md](guidelines/observability-coding-guidelines.md) | Logs, metrics, traces, health and debug access for every language | `OBS-` |
 
 Every language file has the same sections in the same order: tools, modularity, predictability, safety, style, testing, rule-to-enforcer map. Go adds a performance section after safety. Rule IDs are `<PREFIX>-<SECTION>-<N>` with section codes `TOOL`, `MOD` (modularity), `PRE` (predictability), `SAF` (safety), `STY` (style) and `TST` (testing); a language may add one (Go adds `PERF`). Example: `GO-PRE-3`, the third predictability rule for Go.
 

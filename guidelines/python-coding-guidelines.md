@@ -2,7 +2,7 @@
 
 > Rules for Python code: tooling, CI, test harnesses and scripts. Read by every author and reviewer of Python code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.1.0 (draft, 2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only.
+**Version:** 0.2.0 (draft, 2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only.
 
 ## 1. Tools
 
@@ -34,6 +34,7 @@
 | PY-PRE-6 | Time, randomness and environment must be passed in; library code must not read `os.environ` or call `time.sleep` | P-5 | [review] |
 | PY-PRE-7 | Datetimes must be timezone-aware | P-5 | [lint] ruff `DTZ` |
 | PY-PRE-8 | Closed sets must be `enum.Enum` (or `StrEnum`), matched exhaustively with `match` and `assert_never` | P-4 | [lint] mypy |
+| PY-PRE-9 | Each module logs through `logging.getLogger(__name__)`; handlers, levels and formats are set only in `main()` (PY-MOD-2). Values go in `%`-style arguments or `extra=`, never in an f-string message; inside `except`, use `logger.exception` (OBS-2, OBS-4) | P-8 | [lint] ruff `LOG`, `G`, `TRY400` |
 
 ## 4. Safety
 
@@ -66,7 +67,7 @@
 
 | Rules | Check | Kind |
 |---|---|---|
-| PY-TOOL-2, PY-STY-*, PY-SAF-* | ruff with the baseline rule set | lint |
+| PY-TOOL-2, PY-PRE-9, PY-STY-*, PY-SAF-* | ruff with the baseline rule set | lint |
 | PY-PRE-1, PY-PRE-8 | mypy strict | lint |
 | PY-MOD-5 | `pip install --require-hashes` or lock file install | ci |
 | PY-TST-* | test matrix on Linux and Windows | ci |

@@ -167,6 +167,8 @@ linters:
           msg: GO-SAF-8
         - pattern: ^os\.(Getenv|LookupEnv|Environ)$
           msg: GO-PRE-24, GO-MOD-3
+        - pattern: ^otel\.Set(TracerProvider|MeterProvider|TextMapPropagator)$
+          msg: GO-PRE-26, OBS-2
     revive:
       severity: error
       enable-all-rules: false
@@ -308,6 +310,14 @@ linters:
               desc: SEC-3
             - pkg: golang.org/x/crypto/md4
               desc: SEC-3
+        debug-endpoints: # GO-PRE-29, OBS-16
+          list-mode: lax
+          files: ["$all", "!**/cmd/**"]
+          deny:
+            - pkg: net/http/pprof
+              desc: GO-PRE-29
+            - pkg: expvar
+              desc: GO-PRE-29
     gomoddirectives:
       replace-local: false # GO-MOD-18
       retract-allow-no-explanation: false # GO-MOD-18
@@ -355,9 +365,12 @@ linters:
       - path: _test\.go$ # GO-TST-2
         linters: [forbidigo]
         text: context\.(Background|TODO)
-      - path: (^|/)cmd/[^/]+/main\.go$ # GO-MOD-3, GO-PRE-24
+      - path: (^|/)cmd/[^/]+/main\.go$ # GO-MOD-3, GO-PRE-24, GO-PRE-26
         linters: [forbidigo, revive, gochecknoglobals]
-        text: (os\.Exit|context\.Background|os\.(Getenv|LookupEnv|Environ)|deep-exit|log\.Fatal)
+        text: (os\.Exit|context\.Background|os\.(Getenv|LookupEnv|Environ)|otel\.Set|deep-exit|log\.Fatal)
+      - path: (^|/)cmd/[^/]+/main\.go$ # GO-PRE-29: main mounts debug handlers on its own mux
+        linters: [gosec]
+        text: G108
       - linters: [gocritic] # GO-PERF-3
         text: 'hugeParam: \w+ is heavy'
         source: '\) Handle\(\w+ context\.Context, \w+ slog\.Record\) error \{'

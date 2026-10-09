@@ -2,7 +2,7 @@
 
 > Rules for Go code: package and module design, multi-module repositories, errors, concurrency, memory safety, performance and testing. Read by every author and reviewer of Go code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.1.0 (draft, 2026-10-09), written against Go 1.27. Bases: [Go memory model](https://go.dev/ref/mem), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), [module layout](https://go.dev/doc/modules/layout), [go.mod reference](https://go.dev/ref/mod). [Effective Go](https://go.dev/doc/effective_go) is background only: it is not updated for generics, modules or iterators. The [Google Go Style Guide](https://google.github.io/styleguide/go/) is a secondary reference. Go adds a performance section (§5) to the common section order.
+**Version:** 0.2.0 (draft, 2026-10-09), written against Go 1.27. Bases: [Go memory model](https://go.dev/ref/mem), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), [module layout](https://go.dev/doc/modules/layout), [go.mod reference](https://go.dev/ref/mod). [Effective Go](https://go.dev/doc/effective_go) is background only: it is not updated for generics, modules or iterators. The [Google Go Style Guide](https://google.github.io/styleguide/go/) is a secondary reference. Go adds a performance section (§5) to the common section order.
 
 ## 1. Tools
 
@@ -81,7 +81,9 @@
 | GO-PRE-15 | Code must not set `GOMAXPROCS` at run time; Linux defaults follow the cgroup CPU limit since Go 1.25 ([container-aware GOMAXPROCS](https://go.dev/blog/container-aware-gomaxprocs)) | P-5 | [lint] forbidigo `runtime.GOMAXPROCS` |
 | GO-PRE-16 | Goroutine labels (`pprof.Do`, `SetGoroutineLabels`) must not carry data that logs may not carry; Go 1.27 prints them in tracebacks ([Go 1.27](https://go.dev/doc/go1.27#runtime)) | P-1 | [review] |
 
-### 3.3 Logging (`log/slog`)
+### 3.3 Logging, metrics and tracing
+
+Implements the [observability coding guidelines](observability-coding-guidelines.md) with `log/slog` and OpenTelemetry.
 
 | Id | Rule | Principle | Enforcer |
 |---|---|---|---|
@@ -89,6 +91,11 @@
 | GO-PRE-18 | Structured attributes only, static lower-case messages, keys from the project's log schema, and the `…Context` methods wherever a context is in scope | P-5 | [lint] sloglint `attr-only`, `static-msg`, `msg-style`, `context: scope` |
 | GO-PRE-19 | A type that holds personal data, credentials or secrets implements `slog.LogValuer` (and `String`) to redact itself | P-1 | [review]; [test] log scan |
 | GO-PRE-20 | OpenTelemetry spans are ended on every path and record errors | P-1 | [lint] spancheck |
+| GO-PRE-26 | Tracer and meter providers are passed in as constructor parameters or options (OBS-2). Only `main` calls `otel.SetTracerProvider`, `otel.SetMeterProvider` and `otel.SetTextMapPropagator`, and the propagator is `propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})` (OBS-11) | P-8 | [lint] forbidigo |
+| GO-PRE-27 | Trace context is extracted and injected by the transport, not by handlers: `otelhttp.NewHandler` and `otelhttp.NewTransport` for HTTP, the `otelconnect` interceptor for Connect, `otelgrpc.NewServerHandler` and `otelgrpc.NewClientHandler` stats handlers for gRPC (OBS-11, OBS-13). Span names are route templates or RPC methods | P-7 | [review]; [test] |
+| GO-PRE-28 | The root `slog.Handler` adds the trace ID and span ID from the record's context (the `otelslog` bridge, or a wrapping handler that reads `trace.SpanContextFromContext`), so every `…Context` call of GO-PRE-18 is correlated (OBS-7) | P-5 | [test] |
+| GO-PRE-29 | `net/http/pprof` and `expvar` are imported only by `main`; both register handlers on `http.DefaultServeMux` when imported. `http.DefaultServeMux` is never served: debug handlers go on their own `http.ServeMux` on a loopback or authenticated listener (OBS-16) | P-9 | [lint] depguard, gosec `G108` |
+| GO-PRE-30 | Runtime metrics (goroutine count `/sched/goroutines:goroutines`, heap, GC pauses) are exported from [`runtime/metrics`](https://pkg.go.dev/runtime/metrics). Each bounded channel and worker pool of GO-PRE-10 exports its depth, capacity and a drop counter; each `errgroup` scope its in-flight count (OBS-9) | P-2 | [review] |
 
 ### 3.4 I/O, resources and configuration
 
@@ -160,10 +167,10 @@ A project tags the packages that run per item on a throughput-critical path (per
 | GO-MOD-14 to GO-MOD-17, GO-MOD-20 | `go.mod` scan, `GOWORK=off` run, `go mod verify`, `go mod tidy -diff` | ci |
 | GO-PRE-1 to GO-PRE-5 | errcheck, errorlint, wrapcheck, err113, errname, nilnil, nilerr, forbidigo | lint |
 | GO-PRE-7, GO-PRE-9, GO-PRE-13 to GO-PRE-15 | govet, contextcheck, containedctx, noctx, forbidigo, modernize | lint |
-| GO-PRE-17, GO-PRE-18, GO-PRE-20 | sloglint, spancheck | lint |
+| GO-PRE-17, GO-PRE-18, GO-PRE-20, GO-PRE-26, GO-PRE-29 | sloglint, spancheck, forbidigo, depguard, gosec | lint |
 | GO-PRE-22, GO-PRE-23, GO-PRE-24, GO-PRE-25 | errcheck, bodyclose, sqlclosecheck, rowserrcheck, forbidigo, exhaustive | lint |
 | GO-SAF-1, GO-SAF-2 | `go test -race`, `-asan`, allow-list check | ci |
 | GO-SAF-3, GO-SAF-4, GO-SAF-7 to GO-SAF-10 | govet, modernize, forbidigo, gosec | lint |
 | GO-PERF-1, GO-PERF-2 | benchmarks with allocs budget, depguard hot profile | test, lint |
 | GO-TST-2, GO-TST-3, GO-TST-6, GO-TST-7 | thelper, usetesting, forbidigo, fuzz presence check | lint, ci |
-| GO-MOD-2, GO-MOD-6, GO-MOD-9 to GO-MOD-11, GO-MOD-13, GO-PRE-6, GO-PRE-8, GO-PRE-10 to GO-PRE-12, GO-PRE-16, GO-PRE-19, GO-PRE-21, GO-SAF-5, GO-SAF-6, GO-SAF-11, GO-PERF-3 to GO-PERF-6, GO-TST-1, GO-TST-4, GO-TST-5, GO-TST-8 | rubric and tests | review, test |
+| GO-MOD-2, GO-MOD-6, GO-MOD-9 to GO-MOD-11, GO-MOD-13, GO-PRE-6, GO-PRE-8, GO-PRE-10 to GO-PRE-12, GO-PRE-16, GO-PRE-19, GO-PRE-21, GO-PRE-27, GO-PRE-28, GO-PRE-30, GO-SAF-5, GO-SAF-6, GO-SAF-11, GO-PERF-3 to GO-PERF-6, GO-TST-1, GO-TST-4, GO-TST-5, GO-TST-8 | rubric and tests | review, test |

@@ -2,7 +2,7 @@
 
 > Rules for Bash and POSIX shell scripts. Read by every author and reviewer of a `.sh` file, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.1.0 (draft, 2026-10-09). Base: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
+**Version:** 0.2.0 (draft, 2026-10-09). Base: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
 
 ## 1. Tools
 
@@ -30,6 +30,7 @@
 | SH-PRE-5 | A background job (`&`) must be waited for or killed on every path, including `trap` on `EXIT`, `INT` and `TERM` | P-3 | [review] |
 | SH-PRE-6 | A wait for an external condition must have a timeout (`timeout`, a bounded retry loop) | P-2 | [review] |
 | SH-PRE-7 | Errors go to stderr; the exit code is non-zero on any failure and documented when more than 0 and 1 are used | P-4 | [review] |
+| SH-PRE-8 | Diagnostics go through one `log` function that writes `<script>: <LEVEL>: <message>` to stderr, with the levels of OBS-5; stdout carries only the script's data output | P-4 | [review] |
 
 ## 4. Safety
 

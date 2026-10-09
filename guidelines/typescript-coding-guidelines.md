@@ -2,7 +2,7 @@
 
 > Rules for TypeScript code in browsers and Node.js. Read by every author and reviewer of TypeScript code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.1.0 (draft, 2026-10-09).
+**Version:** 0.2.0 (draft, 2026-10-09).
 
 ## 1. Tools
 
@@ -35,6 +35,8 @@
 | TS-PRE-6 | Every long-running async operation takes an `AbortSignal`, and every listener, timer and subscription is removed when its owner is disposed | P-1, P-3 | [review] |
 | TS-PRE-7 | Errors are typed: throw `Error` subclasses only, and `catch` narrows `unknown` before use | P-4 | [lint] `only-throw-error`, `use-unknown-in-catch-callback-variable` |
 | TS-PRE-8 | Data from outside the program (network, storage, `postMessage`) is parsed by a schema or generated decoder before use | P-9 | [review] |
+| TS-PRE-9 | One telemetry module owns the OpenTelemetry SDK, exporters and propagators. Other modules receive a logger and tracer from it and never import `@opentelemetry/sdk-*` or `@opentelemetry/exporter-*` (OBS-2) | P-7 | [lint] `no-restricted-imports` |
+| TS-PRE-10 | Uncaught errors and unhandled rejections (`error` and `unhandledrejection` events) are reported once through the telemetry module with a reason code (OBS-6) | P-4 | [review] |
 
 ## 4. Safety
 
@@ -43,6 +45,7 @@
 | TS-SAF-1 | No `eval`, `new Function`, `innerHTML` or computed dynamic `import()`; pages run under a strict Content Security Policy | P-9 | [lint] `no-eval`, `no-new-func`, `no-restricted-properties`, `no-restricted-syntax` |
 | TS-SAF-2 | Client code holds no secrets and no server-side decision logic. Session tokens live in `HttpOnly` cookies or memory, never in `localStorage` or `sessionStorage`; code never reads `document.cookie` | P-1 | [lint] `no-restricted-globals`, `no-restricted-properties`; [ci] bundle scan |
 | TS-SAF-3 | `Math.random` is not used for security-relevant values; use `crypto.getRandomValues` | P-9 | [lint] `no-restricted-properties` |
+| TS-SAF-4 | Trace headers (`traceparent`, `tracestate`, `baggage`) are sent only to the project's own origins, listed in the telemetry module (for OpenTelemetry web, `propagateTraceHeaderCorsUrls`); never to a third party (OBS-11, OBS-12) | P-9 | [review] |
 
 ## 5. Style
 
@@ -65,6 +68,6 @@
 | Rules | Check | Kind |
 |---|---|---|
 | TS-PRE-1, TS-PRE-2, TS-MOD-2, TS-MOD-4 | `tsc --noEmit` with the base `tsconfig` | lint |
-| TS-PRE-3 to TS-PRE-5, TS-PRE-7, TS-MOD-1, TS-MOD-3, TS-MOD-5, TS-SAF-*, TS-STY-* | ESLint `strictTypeChecked` plus restrictions | lint |
+| TS-PRE-3 to TS-PRE-5, TS-PRE-7, TS-PRE-9, TS-MOD-1, TS-MOD-3, TS-MOD-5, TS-SAF-1 to TS-SAF-3, TS-STY-* | ESLint `strictTypeChecked` plus restrictions | lint |
 | TS-TOOL-* | pinned `package.json`, base config check | ci |
-| TS-PRE-6, TS-PRE-8, TS-TST-* | rubric | review |
+| TS-PRE-6, TS-PRE-8, TS-PRE-10, TS-SAF-4, TS-TST-* | rubric | review |

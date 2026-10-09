@@ -2,7 +2,7 @@
 
 > The objective, principles and rules that every language guideline in this repository builds on. Read by every author and reviewer before the language file for the code they touch.
 
-**Version:** 0.1.0 (draft, 2026-10-09). Language files: [index](../README.md#guidelines).
+**Version:** 0.2.0 (draft, 2026-10-09). Language files: [index](../README.md#guidelines).
 
 ## 1. Objective: predictable, modular code
 
@@ -13,7 +13,8 @@ Every rule in these guidelines exists for one objective: **code whose behaviour 
 - the same inputs give the same observable behaviour;
 - time, memory, queues and concurrency are bounded, and each bound is written down;
 - every resource, buffer and concurrent task has one owner, a start and an end;
-- every failure is a typed value that reaches a caller, never a silent drop, a crash across a boundary or a log line alone.
+- every failure is a typed value that reaches a caller, never a silent drop, a crash across a boundary or a log line alone;
+- what the code does in production can be seen in its logs, metrics and traces, so each prediction above can be checked without a debugger.
 
 **Modular** means:
 
@@ -38,6 +39,7 @@ Each language file maps these principles to its rules, in the same section order
 | P-8 | **No hidden state.** No global mutable state and no import-time side effects; dependencies are passed in | modular, predictable |
 | P-9 | **Validate once at the edge.** Untrusted input is parsed into a typed value at the boundary; inner code trusts the type ([secure coding guidelines](secure-coding-guidelines.md)) | predictable |
 | P-10 | **The tool is the style.** Formatting and every rule a tool can check are the tool's output; review is kept for what no tool can check | predictable |
+| P-11 | **Observable by design.** Every unit reports what it does through structured logs, metrics and traces that follow the project's telemetry schema. Each bound, owner, lifetime and failure class of P-1 to P-4 is visible to an operator, and the telemetry itself is bounded ([observability coding guidelines](observability-coding-guidelines.md)) | predictable |
 
 ## 3. How a rule is marked
 
@@ -71,7 +73,7 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 
 1. Pin a tagged version of this repository (`vMAJOR.MINOR.PATCH`) in the project's coding-guide document.
 2. Copy or extend the baseline files of [`configs/`](../configs/). A project may tighten a rule; it must not loosen one without a suppression-file entry.
-3. Add project rules in a project profile that cites the rule it extends (for example "extends GO-CON-1"). A project rule must not restate a rule from here.
+3. Add project rules in a project profile that cites the rule it extends (for example "extends GO-PRE-7"). A project rule must not restate a rule from here.
 4. A project must not renumber or reword a rule ID from here.
 
 ## 6. Exceptions and suppressions
@@ -100,6 +102,7 @@ For each changed file the reviewer answers, and fails the change on a "no":
 8. Is there a suppression, golden file or test that restates the implementation instead of the specification?
 9. Can each changed unit be built and tested without the units that depend on it, and does it import only what is allowed? (P-6, P-7)
 10. Do time, randomness and environment enter through injected dependencies, so the tests never sleep? (P-5)
+11. Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? (P-11)
 
 ## 8. Versioning of this repository
 

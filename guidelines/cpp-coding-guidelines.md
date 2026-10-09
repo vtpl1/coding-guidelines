@@ -2,7 +2,7 @@
 
 > Rules for C++20 code. Read by every author and reviewer of C++ code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.1.0 (draft, 2026-10-09). Base: [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). A project may restrict where C++ is used (for example to wrappers around vendor SDKs) in its profile.
+**Version:** 0.2.0 (draft, 2026-10-09). Base: [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). A project may restrict where C++ is used (for example to wrappers around vendor SDKs) in its profile.
 
 ## 1. Tools
 
@@ -34,6 +34,8 @@
 | CPP-PRE-6 | Every thread must be a `std::jthread` (or owned by a pool) stopped through `std::stop_token`; detached threads must not be used | P-3 | [review] |
 | CPP-PRE-7 | Shared state is guarded by one mutex per invariant with `std::scoped_lock`; atomics only for counters and flags | P-3 | [review]; [ci] TSan |
 | CPP-PRE-8 | A `switch` on an enum is exhaustive with no `default` | P-4 | [lint] `hicpp-multiway-paths-covered`, `-Wswitch-enum` |
+| CPP-PRE-9 | Library and plugin code must not write to `stdout` or `stderr` or choose a logging backend. It logs and counts through an interface its host passes in, so the host adds trace context and applies the telemetry schema (OBS-2, OBS-4) | P-8 | [review] |
+| CPP-PRE-10 | A path that runs per frame, packet or sample must not log. It increments counters the host exports and logs a state change once (OBS-18) | P-2 | [review] |
 
 ## 4. Safety
 
@@ -69,4 +71,4 @@
 |---|---|---|
 | CPP-PRE-1 to CPP-PRE-5, CPP-PRE-8, CPP-SAF-1, CPP-SAF-7, CPP-STY-* | clang-tidy, clang-format | lint |
 | CPP-TOOL-*, CPP-SAF-3 to CPP-SAF-6, CPP-SAF-8 | CMake presets, sanitizer and fuzz jobs | ci |
-| CPP-MOD-1, CPP-MOD-3, CPP-PRE-6, CPP-PRE-7, CPP-SAF-2 | rubric, TSan, ASan | review, ci |
+| CPP-MOD-1, CPP-MOD-3, CPP-PRE-6, CPP-PRE-7, CPP-PRE-9, CPP-PRE-10, CPP-SAF-2 | rubric, TSan, ASan | review, ci |

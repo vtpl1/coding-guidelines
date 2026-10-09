@@ -124,13 +124,20 @@ export default defineConfig([
         { object: "globalThis", property: "fetch", message: "TS-MOD-5" },
         { object: "Math", property: "random", message: "TS-SAF-3, SEC-3" },
       ],
-      // TS-MOD-5
+      // TS-MOD-5, TS-PRE-9
       "no-restricted-imports": [
         "error",
         {
           paths: [
             { name: "axios", message: "TS-MOD-5" },
             { name: "node-fetch", message: "TS-MOD-5" },
+          ],
+          // TS-PRE-9, OBS-2: the project's telemetry module re-enables these in its own override
+          patterns: [
+            {
+              group: ["@opentelemetry/sdk-*", "@opentelemetry/exporter-*"],
+              message: "TS-PRE-9: import telemetry through the project's telemetry module",
+            },
           ],
         },
       ],

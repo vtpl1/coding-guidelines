@@ -2,7 +2,7 @@
 
 > The security rules every language guideline builds on. Read by authors of any code that crosses a trust boundary, by security reviewers and by every reviewer using the rubric.
 
-**Version:** 0.1.0 (draft, 2026-10-09). Base: [common coding guidelines](common-coding-guidelines.md). Projects map these rules to their verification standard (for example [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/)) in their project profile.
+**Version:** 0.2.0 (draft, 2026-10-09). Base: [common coding guidelines](common-coding-guidelines.md). Projects map these rules to their verification standard (for example [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/)) in their project profile.
 
 ## 1. Rules
 
@@ -15,7 +15,7 @@
 | SEC-5 | A file path built from input must be cleaned and confined to its root directory | P-9 | [lint] gosec `G304`, `G305`; [review] |
 | SEC-6 | A subprocess must be started with an argument vector, never through a shell with interpolated input | P-9 | [lint] gosec `G204`; ruff `S602`, `S604`, `S605` |
 | SEC-7 | Secrets (keys, credentials, tokens) must not appear in code, configuration files, flags, environment variables, logs, test fixtures or built artefacts | P-8 | [lint] gosec `G101`, ruff `S105`–`S107`; [ci] secret scan |
-| SEC-8 | Logs must not carry personal data, credentials, secrets or whole requests. A type that holds such values must redact itself when formatted | P-1 | [review]; [test] log scan |
+| SEC-8 | Logs, span attributes and baggage must not carry personal data, credentials, secrets or whole requests (OBS-12). A type that holds such values must redact itself when formatted | P-1 | [review]; [test] log scan |
 | SEC-9 | The code must fail closed: a missing permission, an unverifiable signature or an unavailable required component refuses the operation | P-4 | [test] |
 | SEC-10 | An error returned to a client must carry a status and a stable reason code, never an internal message, path or stack | P-4 | [review]; [test] contract tests |
 | SEC-11 | Unicode bidirectional-control characters must be rejected in source ([CVE-2021-42574](https://nvd.nist.gov/vuln/detail/CVE-2021-42574)) | P-10 | [lint] bidichk; [ci] |

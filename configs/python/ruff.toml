@@ -27,6 +27,8 @@ select = [
   "TRY", # PY-PRE-2
   "BLE", # PY-PRE-2
   "T20", # PY-STY-5
+  "LOG", # PY-PRE-9, OBS-2
+  "G", # PY-PRE-9, OBS-4
   "TID", # PY-MOD-3
   "PGH", # GEN-7
   "PLW1514", # PY-SAF-4
