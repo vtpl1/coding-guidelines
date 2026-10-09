@@ -2,7 +2,7 @@
 
 > The objective, principles and rules that every language guideline in this repository builds on. Read by every author and reviewer before the language file for the code they touch.
 
-**Version:** 0.2.0 (2026-10-09). Language files: [index](../README.md#guidelines).
+**Version:** 0.3.0 (2026-10-09). Language files: [index](../README.md#guidelines).
 
 ## 1. Objective: predictable, modular code
 
@@ -14,7 +14,8 @@ Every rule in these guidelines exists for one objective: **code whose behaviour 
 - time, memory, queues and concurrency are bounded, and each bound is written down;
 - every resource, buffer and concurrent task has one owner, a start and an end;
 - every failure is a typed value that reaches a caller, never a silent drop, a crash across a boundary or a log line alone;
-- what the code does in production can be seen in its logs, metrics and traces, so each prediction above can be checked without a debugger.
+- what the code does in production can be seen in its logs, metrics and traces, so each prediction above can be checked without a debugger;
+- what each function does can be read from its name, signature and types, so a reader does not depend on comments that may drift from the code.
 
 **Modular** means:
 
@@ -40,6 +41,7 @@ Each language file maps these principles to its rules, in the same section order
 | P-9 | **Validate once at the edge.** Untrusted input is parsed into a typed value at the boundary; inner code trusts the type ([secure coding guidelines](secure-coding-guidelines.md)) | predictable |
 | P-10 | **The tool is the style.** Formatting and every rule a tool can check are the tool's output; review is kept for what no tool can check | predictable |
 | P-11 | **Observable by design.** Every unit reports what it does through schema-defined logs, metrics and traces, so each bound, lifetime and failure class of P-1 to P-4 is visible to an operator; the telemetry itself is bounded ([observability coding guidelines](observability-coding-guidelines.md)) | predictable |
+| P-12 | **Code explains itself.** Names, types and structure state what the code does. A comment states only what code cannot: a contract, a reason, an invariant | predictable |
 
 ## 3. How a rule is marked
 
@@ -60,7 +62,7 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 | GEN-2 | Functions must stay small: at most 60 lines, 40 statements, 5 parameters, nesting depth 4, cognitive complexity 15 | P-6 | [lint] per language file |
 | GEN-3 | A closed set must be an enum type, and every `switch` on it must be exhaustive with no catch-all default. A number from a specification must be a named constant that cites the section | P-4 | [lint] per language file |
 | GEN-4 | Global mutable state and import-time side effects must not exist. Dependencies (logger, clock, configuration, stores) must be passed in | P-8 | [lint] per language file |
-| GEN-5 | Comments must be one of: a contract doc comment on public API; a "why" comment that cites a tracked ID; an invariant comment on unsafe code, foreign-function calls, concurrency or crypto; a licence header; a TODO that cites a tracked item | P-10 | [lint] doc-comment linters; [review] |
+| GEN-5 | Comments must be one of: a contract doc comment on public API (in shell, the file and function usage comments of SH-STY-2); a "why" comment that cites a tracked ID; an invariant comment on unsafe code, foreign-function calls, concurrency or crypto; a licence header; a TODO that cites a tracked item | P-10, P-12 | [lint] doc-comment linters; [review] |
 | GEN-6 | A change to code must change the comment beside it in the same edit | P-10 | [review] |
 | GEN-7 | Inline suppressions (`//nolint`, `NOLINT`, `eslint-disable`, `# noqa`, `# shellcheck disable`, `# type: ignore`) must not be used. An exception is an entry in the suppression file (§6) | P-10 | [lint] per language file; [ci] |
 | GEN-8 | Formatting must be the formatter's output. Line limits: 120 characters in Go, 100 in C++, TypeScript, Python, shell and protobuf | P-10 | [lint] per language file |
@@ -68,6 +70,7 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 | GEN-10 | Text files must be committed with LF line endings (`.gitattributes`: `* text=auto eol=lf`) and UTF-8 without BOM | P-10 | [ci] [`.gitattributes`](../.gitattributes), [`.editorconfig`](../.editorconfig) |
 | GEN-11 | Code must build and test on every platform the project supports. A platform exception must be recorded | P-5 | [ci] |
 | GEN-12 | Each tool version must be pinned in the project; a floating version (`latest`, a range, an unpinned image tag) must not be used | P-5 | [ci] |
+| GEN-13 | Names of functions, methods, variables, parameters and fields must state purpose or meaning, not type or implementation (`isExpired`, not `flag`; `retryDelay`, not `d2`). A single-letter name is allowed only for a loop index, a short lambda parameter or where a language file allows it. Code that needs a comment to say *what* it does must instead be extracted into a function, a named constant or a type whose name says it | P-12 | [review] |
 
 ## 5. Adopting these guidelines in a project
 
@@ -93,7 +96,7 @@ A rule that a piece of code cannot meet must be an entry in `lint-suppressions.y
 For each changed file the reviewer answers, and fails the change on a "no":
 
 1. Does every name match the glossary and the contract, with no new synonym? (P-6)
-2. Is each comment on the GEN-5 list, consistent with the code, and not replaceable by a name or a type?
+2. Is each comment on the GEN-5 list, consistent with the code, and not replaceable by a name, a type, a named constant or an extracted function? With every comment except contracts removed, would a reader still know what each changed function does? (P-12, GEN-13)
 3. Does every concurrent task (goroutine, thread, promise, async task, subprocess) have an owner, a stop condition and a join, and every queue a bound and a full policy? (P-1, P-2, P-3)
 4. Is ownership of every shared buffer and handle stated? (P-1)
 5. Is every error at a public boundary typed and mapped to a reason code, with no internal detail leaked? (P-4)

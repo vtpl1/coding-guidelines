@@ -2,7 +2,7 @@
 
 > Rules for TypeScript code in browsers and Node.js. Read by every author and reviewer of TypeScript code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.2.0 (2026-10-09).
+**Version:** 0.3.0 (2026-10-09).
 
 ## 1. Tools
 
