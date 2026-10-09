@@ -1,0 +1,21 @@
+# Baseline buf configuration (PB-TOOL-1). buf v1.73.0, config v2. Copy to the contract repository root.
+# CI: buf lint; buf format -d; buf breaking --against '.git#tag=<last release tag>' (PB-PRE-1).
+version: v2
+modules:
+  - path: proto # PB-MOD-1
+# PB-SAF-1, PB-PRE-8: must be enabled (then `buf dep update` and commit buf.lock).
+# deps:
+#   - buf.build/bufbuild/protovalidate
+lint:
+  use:
+    - STANDARD # PB-MOD-1, PB-MOD-2, PB-STY-1, PB-SAF-1
+    - COMMENTS # PB-STY-2
+  enum_zero_value_suffix: _UNSPECIFIED # PB-PRE-4
+  service_suffix: Service # PB-STY-1
+  rpc_allow_same_request_response: false # PB-MOD-2
+  rpc_allow_google_protobuf_empty_requests: false # PB-MOD-2
+  rpc_allow_google_protobuf_empty_responses: false # PB-MOD-2
+  disallow_comment_ignores: true # GEN-7
+breaking:
+  use:
+    - FILE # PB-PRE-1, PB-PRE-2

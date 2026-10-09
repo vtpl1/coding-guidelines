@@ -1,0 +1,375 @@
+# Baseline golangci-lint configuration (GO-TOOL-2). golangci-lint v2.14.0, config format "2".
+# Copy into the module root; a project may tighten, never loosen (common §5). Exceptions: lint-suppressions.yaml (GEN-7).
+# Project additions: depguard project rules (GO-MOD-4), wrapcheck ignore-package-globs and
+# goimports local-prefixes for the project's own module path.
+# Hot packages: second pass with .golangci.hot.yml (GO-PERF-2).
+
+version: "2"
+
+run:
+  go: "1.27"
+  timeout: 10m
+  tests: true
+  modules-download-mode: readonly # GO-MOD-20
+  relative-path-mode: gomod
+  allow-parallel-runners: true
+
+output:
+  formats:
+    text:
+      path: stdout
+      print-linter-name: true
+  sort-order: [file, linter]
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+  new: false
+  fix: false
+
+severity:
+  default: error # GEN-9
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - errcheck # GO-PRE-1, GO-PRE-22
+    - ineffassign
+    - unused
+    - unconvert
+    - unparam
+    - wastedassign
+    - predeclared
+    - reassign
+    - makezero
+    - forcetypeassert # GO-PRE-1
+    - asasalint
+    - recvcheck
+    - copyloopvar
+    - intrange
+    - exptostd
+    - usestdlibvars
+    - mirror
+    - durationcheck
+    - gocheckcompilerdirectives
+    - modernize # GO-TOOL-4, GO-STY-2
+    - errorlint # GO-PRE-2, GO-PRE-3
+    - wrapcheck # GO-PRE-2
+    - err113 # GO-PRE-3
+    - errname # GO-PRE-3
+    - nilerr # GO-PRE-4
+    - nilnil # GO-PRE-4
+    - errchkjson
+    - ireturn # GO-MOD-5
+    - containedctx # GO-PRE-9
+    - contextcheck # GO-PRE-9
+    - fatcontext
+    - noctx # GO-PRE-9
+    - inamedparam
+    - exhaustive # GO-PRE-25, GEN-3
+    - mnd # GEN-3
+    - goconst
+    - gochecknoglobals # GEN-4
+    - gochecknoinits # GEN-4
+    - forbidigo
+    - revive
+    - funlen # GEN-2
+    - gocognit # GEN-2
+    - nestif # GEN-2
+    - nakedret
+    - dupl
+    - lll # GO-STY-1
+    - gocritic
+    - dupword
+    - misspell
+    - sloglint # GO-PRE-17, GO-PRE-18
+    - spancheck # GO-PRE-20
+    - prealloc # GO-PERF-1
+    - perfsprint # GO-PERF-1
+    - bodyclose # GO-PRE-23
+    - rowserrcheck # GO-PRE-23
+    - sqlclosecheck # GO-PRE-23
+    - protogetter # GO-MOD-12
+    - musttag
+    - gosec # SEC-3..SEC-7, GO-SAF-9, GO-SAF-10
+    - bidichk # SEC-11
+    - asciicheck
+    - depguard # GO-MOD-4, GO-MOD-21, GO-MOD-22
+    - gomoddirectives # GO-MOD-18, GO-MOD-19
+    - thelper # GO-TST-2
+    - tparallel # GO-TST-2
+    - usetesting # GO-TST-2
+    - nolintlint # GEN-7
+
+  settings:
+    govet:
+      enable-all: true # GO-PRE-7 waitgroup, GO-PRE-14 copylocks, GO-SAF-3 unsafeptr, GO-SAF-4 cgocall
+      disable:
+        - fieldalignment
+    staticcheck:
+      checks: ["all"] # GO-MOD-9 SA1019
+    errcheck:
+      check-type-assertions: true # GO-PRE-1
+      check-blank: true # GO-PRE-1
+      disable-default-exclusions: false
+    errorlint:
+      errorf: true # GO-PRE-2
+      errorf-multi: true
+      asserts: true # GO-PRE-3
+      comparison: true # GO-PRE-3
+    wrapcheck:
+      ignore-sigs:
+        - .Errorf(
+        - errors.New(
+        - errors.Unwrap(
+        - errors.Join(
+        - connect.NewError(
+        - status.Error(
+        - status.Errorf(
+    ireturn:
+      allow: [anon, error, empty, stdlib, generic] # GO-MOD-5
+    exhaustive:
+      check: [switch, map] # GO-PRE-25
+      default-signifies-exhaustive: false # GEN-3
+      explicit-exhaustive-switch: false
+    mnd:
+      checks: [case, condition, return] # GEN-3
+      ignored-numbers: ["0", "1", "2", "-1"]
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+      ignore-string-values: ["^%"]
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^(fmt\.Print(f|ln)?|print|println)$
+          msg: GO-PRE-17
+        - pattern: ^log\.(Print|Printf|Println|Fatal|Fatalf|Fatalln|Panic|Panicf|Panicln)$
+          msg: GO-PRE-17, GO-PRE-5
+        - pattern: ^os\.Exit$
+          msg: GO-MOD-3, GO-PRE-5
+        - pattern: ^panic$
+          msg: GO-PRE-5
+        - pattern: ^time\.Sleep$
+          msg: GO-PRE-13, GO-TST-3
+        - pattern: ^context\.(Background|TODO)$
+          msg: GO-PRE-9
+        - pattern: ^runtime\.GOMAXPROCS$
+          msg: GO-PRE-15
+        - pattern: ^runtime\.(SetFinalizer|AddCleanup)$
+          msg: GO-SAF-7
+        - pattern: ^runtime\.GC$
+          msg: GO-SAF-8
+        - pattern: ^debug\.(SetGCPercent|SetMemoryLimit|FreeOSMemory)$
+          msg: GO-SAF-8
+        - pattern: ^os\.(Getenv|LookupEnv|Environ)$
+          msg: GO-PRE-24, GO-MOD-3
+    revive:
+      severity: error
+      enable-all-rules: false
+      rules:
+        - name: exported # GO-MOD-7
+          arguments: [checkPrivateReceivers, sayRepetitiveInsteadOfStutters]
+        - name: package-comments
+        - name: var-naming # GO-MOD-1, GO-STY-4
+        - name: receiver-naming # GO-STY-3
+        - name: error-naming
+        - name: error-strings
+        - name: error-return
+        - name: errorf
+        - name: context-as-argument # GO-PRE-9
+        - name: context-keys-type
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: early-return
+        - name: superfluous-else
+        - name: unused-parameter
+        - name: unused-receiver
+        - name: deep-exit # GO-MOD-3, GO-PRE-5
+        - name: defer
+        - name: modifies-value-receiver
+        - name: unconditional-recursion
+        - name: atomic # GO-PRE-14
+        - name: datarace
+        - name: redefines-builtin-id
+        - name: import-shadowing
+        - name: struct-tag
+        - name: use-any # GO-STY-2
+        - name: comment-spacings
+        - name: unexported-naming
+        - name: bare-return
+        - name: confusing-results
+        - name: range-val-address
+        - name: range-val-in-closure
+        - name: waitgroup-by-value
+        - name: identical-branches
+        - name: unreachable-code
+        - name: empty-block
+        - name: time-equal
+        - name: time-naming
+        - name: string-of-int
+        - name: argument-limit # GEN-2, GO-MOD-8
+          arguments: [5]
+        - name: function-result-limit # GO-MOD-8
+          arguments: [3]
+        - name: max-control-nesting # GEN-2
+          arguments: [4]
+    funlen:
+      lines: 60 # GEN-2
+      statements: 40 # GEN-2
+      ignore-comments: true
+    gocognit:
+      min-complexity: 15 # GEN-2
+    nestif:
+      min-complexity: 4 # GEN-2
+    nakedret:
+      max-func-lines: 0
+    dupl:
+      threshold: 150
+    lll:
+      line-length: 120 # GEN-8, GO-STY-1
+      tab-width: 4
+    gocritic:
+      enabled-tags: [diagnostic, performance] # GO-PERF-1, GO-PERF-3
+      enabled-checks:
+        - commentedOutCode # GEN-5
+        - docStub # GEN-5
+        - dupImport
+        - emptyStringTest
+        - initClause
+        - ptrToRefParam
+        - sloppyLen
+        - typeUnparen
+        - unnecessaryBlock
+        - deferInLoop # GO-PERF-3
+      settings:
+        hugeParam:
+          sizeThreshold: 128 # GO-PERF-3
+        rangeValCopy:
+          sizeThreshold: 128 # GO-PERF-3
+          skipTestFuncs: true
+    dupword: {}
+    misspell: {}
+    sloglint:
+      no-mixed-args: true
+      attr-only: true # GO-PRE-18
+      no-global: all # GO-PRE-17
+      context: scope # GO-PRE-18
+      static-msg: true # GO-PRE-18
+      msg-style: lowercased # GO-PRE-18
+      no-raw-keys: false
+      forbidden-keys: [time, level, msg, source]
+      args-on-sep-lines: false
+    spancheck:
+      checks: [end, record-error, set-status] # GO-PRE-20
+    prealloc:
+      simple: true
+      range-loops: true
+      for-loops: true
+    perfsprint:
+      strconcat: false
+    gosec:
+      severity: low
+      confidence: low
+      excludes: []
+      config:
+        global:
+          audit: true
+    depguard:
+      rules:
+        all:
+          list-mode: lax
+          files: ["$all"]
+          deny:
+            - pkg: unsafe
+              desc: GO-SAF-2
+            - pkg: "log$"
+              desc: GO-MOD-22, GO-PRE-17
+            - pkg: io/ioutil
+              desc: GO-MOD-22
+            - pkg: github.com/pkg/errors
+              desc: GO-MOD-22
+            - pkg: golang.org/x/exp/slog
+              desc: GO-PRE-17
+            - pkg: go.uber.org/automaxprocs
+              desc: GO-MOD-22, GO-PRE-15
+            - pkg: crypto/md5
+              desc: GO-MOD-22, SEC-3
+            - pkg: crypto/sha1
+              desc: GO-MOD-22, SEC-3
+            - pkg: crypto/des
+              desc: GO-MOD-22, SEC-3
+            - pkg: crypto/rc4
+              desc: GO-MOD-22, SEC-3
+            - pkg: crypto/dsa
+              desc: SEC-3
+            - pkg: golang.org/x/crypto/md4
+              desc: SEC-3
+    gomoddirectives:
+      replace-local: false # GO-MOD-18
+      retract-allow-no-explanation: false # GO-MOD-18
+      exclude-forbidden: true
+      toolchain-forbidden: false
+      go-debug-forbidden: true
+      go-version-pattern: '^1\.(26|27)(\.[0-9]+)?$' # GO-MOD-19
+    thelper: # GO-TST-2
+      test:
+        first: true
+        name: true
+        begin: true
+      benchmark:
+        first: true
+        name: true
+        begin: true
+      fuzz:
+        first: true
+        name: true
+        begin: true
+    usetesting: # GO-TST-2
+      context-background: true
+      context-todo: true
+      os-chdir: true
+      os-mkdir-temp: true
+      os-setenv: true
+      os-create-temp: true
+      os-temp-dir: true
+    nolintlint: # GEN-7
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+
+  exclusions:
+    generated: strict
+    warn-unused: true
+    presets: []
+    paths:
+      - (^|/)gen/ # GO-MOD-2
+      - \.pb\.go$
+      - \.connect\.go$
+    rules:
+      - path: _test\.go$
+        linters: [funlen, dupl, goconst, mnd, err113, wrapcheck, forcetypeassert, gochecknoglobals, lll, gocognit]
+      - path: _test\.go$ # GO-TST-2
+        linters: [forbidigo]
+        text: context\.(Background|TODO)
+      - path: (^|/)cmd/[^/]+/main\.go$ # GO-MOD-3, GO-PRE-24
+        linters: [forbidigo, revive, gochecknoglobals]
+        text: (os\.Exit|context\.Background|os\.(Getenv|LookupEnv|Environ)|deep-exit|log\.Fatal)
+      - linters: [gocritic] # GO-PERF-3
+        text: 'hugeParam: \w+ is heavy'
+        source: '\) Handle\(\w+ context\.Context, \w+ slog\.Record\) error \{'
+
+formatters:
+  enable:
+    - gofumpt # GO-STY-1
+    - goimports # GO-STY-1
+  settings:
+    gofumpt:
+      extra-rules: true
+  exclusions:
+    generated: strict
+    paths:
+      - (^|/)gen/

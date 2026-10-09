@@ -1,0 +1,56 @@
+# Baseline clang-format configuration (CPP-TOOL-2, CPP-STY-2). clang-format 22.1.8, same LLVM release as clang-tidy.
+# CI: clang-format --dry-run --Werror.
+---
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++20
+ColumnLimit: 100 # GEN-8
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+LineEnding: LF # GEN-10
+InsertNewlineAtEOF: true
+KeepEmptyLines:
+  AtEndOfFile: false
+  AtStartOfBlock: false
+  AtStartOfFile: false
+MaxEmptyLinesToKeep: 1
+InsertBraces: true
+RemoveSemicolon: true
+QualifierAlignment: Left
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+DerivePointerAlignment: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortLambdasOnASingleLine: Inline
+BreakBeforeBraces: Attach
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: NextLine
+BinPackArguments: false
+BinPackParameters: false
+FixNamespaceComments: true
+NamespaceIndentation: None
+SeparateDefinitionBlocks: Always
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  # 1. C++ standard library
+  - Regex: '^<[a-z_]+>$'
+    Priority: 1
+  # 2. C system headers
+  - Regex: '^<.*\.h>$'
+    Priority: 2
+  # 3. Third-party libraries
+  - Regex: '^<.*>$'
+    Priority: 3
+  # 4. This project
+  - Regex: '^".*"$'
+    Priority: 4
+SortUsingDeclarations: LexicographicNumeric
+ReflowComments: Always
+SpacesBeforeTrailingComments: 2
+...

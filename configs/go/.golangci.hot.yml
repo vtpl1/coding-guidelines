@@ -1,0 +1,40 @@
+# Hot-package profile (GO-PERF-2). golangci-lint v2.14.0, config format "2".
+# Second pass over the packages tagged hot in the project's boundaries file, in addition to .golangci.yml:
+#   golangci-lint run -c .golangci.hot.yml ./internal/<hot-pkg>/...
+
+version: "2"
+
+run:
+  go: "1.27"
+  timeout: 10m
+  tests: true
+  modules-download-mode: readonly
+
+severity:
+  default: error # GEN-9
+
+linters:
+  default: none
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        hot:
+          list-mode: lax
+          files: ["$all", "!$test"] # GO-PERF-2
+          deny:
+            - pkg: "fmt$"
+              desc: GO-PERF-2
+            - pkg: "reflect$"
+              desc: GO-PERF-2
+            - pkg: "encoding/json$"
+              desc: GO-PERF-2
+            - pkg: "encoding/json/v2$"
+              desc: GO-PERF-2
+            - pkg: "encoding/json/jsontext$"
+              desc: GO-PERF-2
+  exclusions:
+    generated: strict
+    paths:
+      - (^|/)gen/

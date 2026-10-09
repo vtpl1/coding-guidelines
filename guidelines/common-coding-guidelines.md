@@ -1,0 +1,108 @@
+# Common coding guidelines
+
+> The objective, principles and rules that every language guideline in this repository builds on. Read by every author and reviewer before the language file for the code they touch.
+
+**Version:** 0.1.0 (draft, 2026-10-09). Language files: [index](../README.md#guidelines).
+
+## 1. Objective: predictable, modular code
+
+Every rule in these guidelines exists for one objective: **code whose behaviour a reader can predict from its interface, and whose parts can be built, tested and replaced alone.** A rule that serves neither half does not belong here.
+
+**Predictable** means:
+
+- the same inputs give the same observable behaviour;
+- time, memory, queues and concurrency are bounded, and each bound is written down;
+- every resource, buffer and concurrent task has one owner, a start and an end;
+- every failure is a typed value that reaches a caller, never a silent drop, a crash across a boundary or a log line alone.
+
+**Modular** means:
+
+- each unit has one responsibility, named by a noun from the project glossary;
+- it exposes the narrowest interface its callers need;
+- dependencies point one way, and a tool checks the direction;
+- a unit behind a seam (a module, a plugin, a contract) can be replaced without editing its callers.
+
+## 2. Principles
+
+Each language file maps these principles to its rules, in the same section order: tools, modularity, predictability, safety, style, testing, enforcer map.
+
+| Id | Principle | Serves |
+|---|---|---|
+| P-1 | **Explicit ownership.** Every resource (buffer, handle, file, connection, goroutine, thread, subprocess) has one owner that releases it on every path. Shared use is a stated, counted handle, never an implicit alias | predictable |
+| P-2 | **Bounded everything.** Queues, buffers, retries, recursion, input lengths and waits have a numeric limit and a stated policy when the limit is reached | predictable |
+| P-3 | **Structured lifetimes.** A concurrent task is started by a scope that waits for it and is stopped by cancellation; no task outlives its starter | predictable |
+| P-4 | **Errors are values with a class.** A failure is typed, carries a stable reason code at a boundary, and is handled or returned, never discarded | predictable |
+| P-5 | **Determinism under test.** Time, randomness, environment and I/O enter through injected dependencies, so a test controls them and never sleeps | predictable |
+| P-6 | **One responsibility, one name.** A unit is named for what it provides; there are no grab-bag units | modular |
+| P-7 | **Narrow seams, one direction.** A unit exposes the least it can; callers depend on contracts, not internals; a tool checks the allowed imports | modular |
+| P-8 | **No hidden state.** No global mutable state and no import-time side effects; dependencies are passed in | modular, predictable |
+| P-9 | **Validate once at the edge.** Untrusted input is parsed into a typed value at the boundary; inner code trusts the type ([secure coding guidelines](secure-coding-guidelines.md)) | predictable |
+| P-10 | **The tool is the style.** Formatting and every rule a tool can check are the tool's output; review is kept for what no tool can check | predictable |
+
+## 3. How a rule is marked
+
+Each rule names its enforcer:
+
+- **[lint]** fails CI by itself. Fix the code; never edit a lint configuration to pass.
+- **[ci]** is a CI check outside the linters.
+- **[test]** means a test or a CI job proves it.
+- **[review]** means the reviewer checks it with the rubric of §7.
+
+Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as narrowed by [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): *must*, *should*, *may*. No other word of obligation is used.
+
+## 4. General rules (all languages)
+
+| Id | Rule | Principle | Enforcer |
+|---|---|---|---|
+| GEN-1 | Names must come from the project glossary and its contract types. One concept has one name across all units. Units named `util`, `common`, `helpers`, `misc` or `manager` must not exist | P-6 | [review] |
+| GEN-2 | Functions must stay small: at most 60 lines, 40 statements, 5 parameters, nesting depth 4, cognitive complexity 15 | P-6 | [lint] per language file |
+| GEN-3 | A closed set must be an enum type, and every `switch` on it must be exhaustive with no catch-all default. A number from a specification must be a named constant that cites the section | P-4 | [lint] per language file |
+| GEN-4 | Global mutable state and import-time side effects must not exist. Dependencies (logger, clock, configuration, stores) must be passed in | P-8 | [lint] per language file |
+| GEN-5 | Comments must be one of: a contract doc comment on public API; a "why" comment that cites a tracked ID; an invariant comment on unsafe code, foreign-function calls, concurrency or crypto; a licence header; a TODO that cites a tracked item | P-10 | [lint] doc-comment linters; [review] |
+| GEN-6 | A change to code must change the comment beside it in the same edit | P-10 | [review] |
+| GEN-7 | Inline suppressions (`//nolint`, `NOLINT`, `eslint-disable`, `# noqa`, `# shellcheck disable`, `# type: ignore`) must not be used. An exception is an entry in the suppression file (§6) | P-10 | [lint] per language file; [ci] |
+| GEN-8 | Formatting must be the formatter's output. Line limits: 120 characters in Go, 100 in C++, TypeScript, Python, shell and protobuf | P-10 | [lint] per language file |
+| GEN-9 | Warnings must be errors in every tool | P-10 | [ci] |
+| GEN-10 | Text files must be committed with LF line endings (`.gitattributes`: `* text=auto eol=lf`) and UTF-8 without BOM | P-10 | [ci] [`.gitattributes`](../.gitattributes), [`.editorconfig`](../.editorconfig) |
+| GEN-11 | Code must build and test on every platform the project supports. A platform exception must be recorded | P-5 | [ci] |
+| GEN-12 | Each tool version must be pinned in the project; a floating version (`latest`, a range, an unpinned image tag) must not be used | P-5 | [ci] |
+
+## 5. Adopting these guidelines in a project
+
+1. Pin a tagged version of this repository (`vMAJOR.MINOR.PATCH`) in the project's coding-guide document.
+2. Copy or extend the baseline files of [`configs/`](../configs/). A project may tighten a rule; it must not loosen one without a suppression-file entry.
+3. Add project rules in a project profile that cites the rule it extends (for example "extends GO-CON-1"). A project rule must not restate a rule from here.
+4. A project must not renumber or reword a rule ID from here.
+
+## 6. Exceptions and suppressions
+
+A rule that a piece of code cannot meet must be an entry in `lint-suppressions.yaml` at the repository root. Each entry has: the path, the tool and rule, an owner, a reason that cites a tracked ID, and an expiry date. CI must fail on an expired or unused entry. Only the code owner adds an entry; an author never adds one to get green.
+
+```yaml
+- path: internal/parser/legacy.go
+  linter: gocognit
+  owner: architect
+  reason: "TRACK-123: replaced by the streaming parser"
+  expires: 2026-12-31
+```
+
+## 7. Review rubric
+
+For each changed file the reviewer answers, and fails the change on a "no":
+
+1. Does every name match the glossary and the contract, with no new synonym? (P-6)
+2. Is each comment on the GEN-5 list, consistent with the code, and not replaceable by a name or a type?
+3. Does every concurrent task (goroutine, thread, promise, async task, subprocess) have an owner, a stop condition and a join, and every queue a bound and a full policy? (P-1, P-2, P-3)
+4. Is ownership of every shared buffer and handle stated? (P-1)
+5. Is every error at a public boundary typed and mapped to a reason code, with no internal detail leaked? (P-4)
+6. Could any log record carry personal data, a credential or a secret?
+7. Is every input from outside the process validated before use, and does each parser have a fuzz target? (P-9)
+8. Is there a suppression, golden file or test that restates the implementation instead of the specification?
+9. Can each changed unit be built and tested without the units that depend on it, and does it import only what is allowed? (P-6, P-7)
+10. Do time, randomness and environment enter through injected dependencies, so the tests never sleep? (P-5)
+
+## 8. Versioning of this repository
+
+- A rule ID is never reused or renumbered. A withdrawn rule keeps its ID and gains the line "Withdrawn in vX.Y.Z: <reason>".
+- A new rule or a stricter rule is a MINOR version. A wording fix is a PATCH version. Removing or loosening a rule is a MAJOR version.
+- Every change is recorded in [CHANGELOG.md](../CHANGELOG.md).

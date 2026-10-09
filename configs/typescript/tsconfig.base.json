@@ -1,0 +1,31 @@
+// Baseline tsconfig (TS-TOOL-2). TypeScript 6.0.3. Projects: "extends": "<path>/tsconfig.base.json".
+// CI: tsc --noEmit.
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+
+    // TS-PRE-1
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+
+    // TS-PRE-2
+    "erasableSyntaxOnly": true,
+    // TS-MOD-2
+    "verbatimModuleSyntax": true,
+    // TS-MOD-4
+    "noUncheckedSideEffectImports": true
+  }
+}

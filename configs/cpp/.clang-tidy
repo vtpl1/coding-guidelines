@@ -1,0 +1,83 @@
+# Baseline clang-tidy configuration (CPP-TOOL-2). clang-tidy 22.1.8, same LLVM release as clang-format.
+# Third-party headers are -isystem and not analysed (CPP-TOOL-2). No NOLINT: exceptions go to lint-suppressions.yaml (GEN-7).
+# cppcoreguidelines-pro-bounds-avoid-unchecked-container-access (clang-tidy 22) stays on via cppcoreguidelines-*: CPP-SAF-3.
+# misc-include-cleaner on: CPP-MOD-4.
+---
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-avoid-do-while,
+  google-build-using-namespace,
+  google-explicit-constructor,
+  google-global-names-in-headers,
+  google-readability-casting,
+  google-runtime-int,
+  hicpp-exception-baseclass,
+  hicpp-multiway-paths-covered,
+  hicpp-no-assembler,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-identifier-length
+
+WarningsAsErrors: '*' # GEN-9
+HeaderFilterRegex: '.*/(include|src)/.*'
+SystemHeaders: false # CPP-TOOL-2
+FormatStyle: file
+
+CheckOptions:
+  # CPP-STY-1
+  - { key: readability-identifier-naming.NamespaceCase,          value: lower_case }
+  - { key: readability-identifier-naming.ClassCase,              value: CamelCase }
+  - { key: readability-identifier-naming.StructCase,             value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase,               value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantCase,       value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantPrefix,     value: k }
+  - { key: readability-identifier-naming.FunctionCase,           value: CamelCase }
+  - { key: readability-identifier-naming.MethodCase,             value: CamelCase }
+  - { key: readability-identifier-naming.VariableCase,           value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase,          value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberCase,      value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberSuffix,    value: _ }
+  - { key: readability-identifier-naming.ProtectedMemberCase,    value: lower_case }
+  - { key: readability-identifier-naming.ProtectedMemberSuffix,  value: _ }
+  - { key: readability-identifier-naming.ConstexprVariableCase,  value: CamelCase }
+  - { key: readability-identifier-naming.ConstexprVariablePrefix, value: k }
+  - { key: readability-identifier-naming.GlobalConstantCase,     value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantPrefix,   value: k }
+  - { key: readability-identifier-naming.MacroDefinitionCase,    value: UPPER_CASE }
+  - { key: readability-identifier-naming.TemplateParameterCase,  value: CamelCase }
+  # GEN-2
+  - { key: readability-function-size.LineThreshold,              value: 60 }
+  - { key: readability-function-size.StatementThreshold,         value: 40 }
+  - { key: readability-function-size.ParameterThreshold,         value: 5 }
+  - { key: readability-function-size.NestingThreshold,           value: 4 }
+  - { key: readability-function-cognitive-complexity.Threshold,  value: 15 }
+  - { key: readability-function-cognitive-complexity.IgnoreMacros, value: true }
+  # CPP-PRE-1, CPP-PRE-2, CPP-PRE-3
+  - { key: cppcoreguidelines-owning-memory.LegacyResourceProducers, value: '' }
+  - { key: cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor, value: true }
+  - { key: cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted, value: true }
+  # CPP-PRE-4
+  - { key: bugprone-unused-return-value.AllowCastToVoid,         value: false }
+  - { key: bugprone-unused-return-value.CheckedReturnTypes,      value: '::grpc::Status;::absl::Status;::absl::StatusOr;::std::expected;::std::error_code' }
+  # CPP-STY-3
+  - { key: misc-const-correctness.AnalyzeValues,                 value: true }
+  - { key: misc-const-correctness.AnalyzeReferences,             value: true }
+  - { key: performance-unnecessary-value-param.AllowedTypes,     value: '' }
+  - { key: performance-move-const-arg.CheckTriviallyCopyableMove, value: true }
+  - { key: modernize-use-std-print.PrintfLikeFunctions,          value: '' }
+  - { key: readability-implicit-bool-conversion.AllowPointerConditions, value: true }
+...

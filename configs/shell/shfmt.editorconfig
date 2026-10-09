@@ -1,0 +1,11 @@
+# shfmt settings (SH-TOOL-2, SH-STY-1). Merge into the repository .editorconfig; shfmt reads it when
+# run without flags. Equivalent flags: shfmt -i 2 -ci -bn. CI: shfmt -d .
+
+[*.sh]
+indent_style = space
+indent_size = 2
+# -ci
+switch_case_indent = true
+# -bn
+binary_next_line = true
+shell_variant = bash

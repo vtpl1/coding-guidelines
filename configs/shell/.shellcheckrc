@@ -1,0 +1,13 @@
+# Baseline ShellCheck configuration (SH-TOOL-1). ShellCheck v0.11.0.
+# Copy to the repository root. No "# shellcheck disable=": exceptions go to lint-suppressions.yaml (SH-STY-3, GEN-7).
+
+# SH-PRE-1
+shell=bash
+
+# SH-MOD-3
+source-path=SCRIPTDIR
+external-sources=true
+
+# SH-SAF-1, SH-STY-1: all optional checks, including require-variable-braces,
+# check-unassigned-uppercase, quote-safe-variables, require-double-brackets
+enable=all
