@@ -132,11 +132,14 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-3d | Does every function the change adds or changes return only after the concurrent tasks it started have stopped, except a constructor whose type's close or stop method joins them, or a function whose contract states it runs in the background and returns a handle to stop and join it? | P-3 |
 | R-3e | Is every channel, queue or stream the change closes closed only by its sending owner, never by a receiver? | P-1 |
 | R-3f | Does no code in the change depend on the order in which the runtime picks among events that are ready together (Go `select` cases), with any priority taken by a separate check first? | P-5 |
+| R-3g | Is every piece of shared mutable state the change adds or changes guarded by one mutex per invariant, locked through the scoped form its language file names (C++: `std::scoped_lock`, CPP-PRE-7), with atomics used only for counters and flags? | P-1, P-3 |
 | R-4 | Is ownership of every shared buffer and handle stated? | P-1 |
 | R-4a | Is every buffer the change passes to foreign code that keeps it after the call pinned or copied for as long as the foreign code holds it? | P-1 |
 | R-4b | Does every receiver of a buffer or slice the change passes treat it as read-only unless its type says otherwise, and is every view of a buffer that will grow clipped or copied so it cannot overwrite its parent? | P-1 |
 | R-4c | Is every buffer the change returns to a pool reset first and never used again by the code that returned it? | P-1 |
 | R-4d | Does every holder that keeps a shared buffer past the call that gave it take a counted reference and release it on every path, with an invariant comment on the owning type? | P-1 |
+| R-4e | Does every view the change adds or changes (C++: `std::span`, `std::string_view`, iterator, reference) live no longer than its owner, sit in no data member, and bind to no temporary that is destroyed before the view's last use? | P-1 |
+| R-4f | Is every handle the change acquires from a third-party or C API owned, from the call that acquires it, by the wrapper form its language file names (C++: CPP-MOD-3)? | P-1 |
 | R-5 | Is every error at a public boundary typed and mapped to a reason code, with no internal detail leaked? | P-4 |
 | R-5a | Is every error the change returns across a public boundary a typed value mapped to a stable reason code? | P-4 |
 | R-5b | Does every error returned to a client carry a status and a stable reason code, and no internal message, path or stack? | P-4, SEC-10 |
@@ -171,6 +174,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-11i | Does every process boundary the change adds (RPC, HTTP, message queue) carry W3C Trace Context injected and extracted by the transport layer, not by a handler? | OBS-11 |
 | R-11j | Does each program whose start the change adds or changes emit one INFO start record, a build-information metric with its version, commit and toolchain version, and its effective configuration with secrets redacted? | OBS-15 |
 | R-11k | Does each program whose start the change adds or changes export its language runtime's metrics (task or thread count, heap, garbage-collection pauses)? | P-11 |
+| R-11l | Does every library or plugin unit the change adds or changes write nothing to stdout or stderr, choose no logging or telemetry backend, and log and count only through the interface its host passes in? | P-8, OBS-2, OBS-4 |
 | R-12 | Does the change use only vetted cryptography and keep debug access off the public listener? | P-9 |
 | R-12a | Does every cryptographic primitive, mode and padding in the change come from a vetted library, and every security-relevant random value from a CSPRNG? | SEC-3 |
 | R-12b | Is every debug or profiling endpoint the change adds or changes (profiler, variable dump, admin handler) served on a separate listener bound to loopback or behind authentication, never on the public listener? | OBS-16 |
@@ -181,6 +185,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-13d | Does every iterator the change adds stop when its consumer stops, is every pull iterator's stop called on every path, and does every container that exposes its elements use the iterator form its language file names? | P-1 |
 | R-13e | Does the doc comment of every exported identifier the change adds or changes state its purpose, and also its preconditions, errors returned, concurrency safety and zero value wherever the identifier has them? | P-7 |
 | R-13f | Does every interface the change adds declare only the methods that the package declaring it calls? | P-7 |
+| R-13g | Does every public header or exported API the change adds or changes leave out every type of a third-party or C API that the unit wraps? | P-7 |
 | R-14 | Does every write path the change adds or changes batch its writes as the batching rule of its language file requires (Go: GO-PRE-21) and flush or sync only at the durability points the design states? | P-5 |
 | R-15 | Does every per-item path the change adds or changes in a unit the project marks hot meet the hot-path rules of its language file: no per-item allocation, no boxing of values into interface or `any` types, no deferred call inside the per-item loop, no map key built per item, and calls between hot units through concrete types? | P-2 |
 

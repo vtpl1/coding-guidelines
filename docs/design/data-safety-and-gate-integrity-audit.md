@@ -86,6 +86,21 @@ The language files (Go, C++, TypeScript, Python, shell, protobuf) are audited in
 
 New Go rows (no old enforcer): GO-TOOL-6 (GEN-17, DATA-9: Gremlins v0.6.0), GO-MOD-23 (GEN-18: proxy `.info` age check), GO-PRE-31 (DATA-1: errcheck, nilerr, nilnil `only-two: false`, nilnesserr), GO-TST-9 (GEN-14: forbidigo skip pattern, build-constraint scan), GO-TST-10 (GEN-15: assertion scan; golangci-lint v2.14.0 has no such linter).
 
+## C++ file
+
+| Rule | Old enforcer | New enforcer or rubric question | Reason |
+|---|---|---|---|
+| CPP-MOD-1 | [review] | [ci] CMake scan (no `include_directories`, `link_directories` or `link_libraries`; `target_include_directories` names only the target's own `include/` and `src/`; `target_link_libraries` names targets, never a file path); [review] R-9c, R-9b | Directory-scoped commands and path arguments in committed CMake files decide "link by name"; where each header sits is the layout question R-9c, what a target may link is R-9b |
+| CPP-MOD-3 | [review] | [review] R-4f, R-13g | "small RAII class" replaced by "holds that one handle and no other owned resource and releases it in its destructor" (§8.2); no baseline knows which headers belong to a wrapped API, so new R-4f (wrapping on acquisition) and R-13g (no wrapped type in a public header) |
+| CPP-PRE-6 | [review] | [lint] `bugprone-unsafe-functions` (`CustomFunctions`: `detach` of `std::thread` and `std::jthread`); [ci] `std::thread` scan outside listed pools; [review] R-3a | clang-tidy 22.1.8 matches member functions by qualified name (verified by a run); it does not match a constructor, so a scan finds `std::thread` objects; the stop condition and join stay R-3a |
+| CPP-PRE-7 | [review]; [ci] TSan | [lint] `modernize-use-scoped-lock`; [review] R-3g; [ci] TSan | `modernize-use-scoped-lock` (on through `modernize-*`) flags `std::lock_guard`; one mutex per invariant needs reading the invariants, and no question covered it, so R-3g was added |
+| CPP-PRE-9 | [review] | [ci] output scan of library sources; [review] R-11l | Writes to stdout or stderr are named identifiers in library sources, so a scan decides them; whether a unit chooses a backend and logs through its host's interface needs reading, and no question covered it, so R-11l was added |
+| CPP-PRE-10 | [review] | [review] R-11d | Per-item paths that count instead of logging are R-11d |
+| CPP-SAF-2 | [review]; [ci] ASan | [lint] `bugprone-dangling-handle`; [review] R-4e; [ci] ASan | `bugprone-dangling-handle` (on through `bugprone-*`) flags a `std::span` or `std::string_view` built from a temporary; views in members and iterators need reading, and no question covered views, so R-4e was added |
+| CPP-TST-2 | [review] | [ci] sleep scan of test sources; [review] R-10 | A sleep call is a named function in a test source, so a scan decides it; time entering through an injected clock is R-10 |
+
+New C++ rows (no old enforcer): CPP-TOOL-5 (GEN-17, DATA-9: Mull 0.36.0 with `mull-22`, `gitDiffRef`, `mull-runner --include-not-covered`), CPP-TOOL-6 (GEN-18: registry baseline commit at least 30 days old, added ports and pinned versions present at that commit), CPP-PRE-11 (DATA-1: `[[nodiscard]]` result types, `bugprone-unused-return-value`, `bugprone-unused-local-non-trivial-variable`, `bugprone-empty-catch` with no ignore keywords), CPP-TST-3 (GEN-14: `GTEST_SKIP`, `DISABLED_`, filter and CTest exclusion scan; platform `#if` or CMake `if` with a tracked ID), CPP-TST-4 (GEN-15: assertion scan; neither clang-tidy 22.1.8 nor GoogleTest has such a check). Decidable wording: CPP-TOOL-4 and CPP-SAF-4 state their exceptions with "unless"; CPP-PRE-2 replaces "real shared ownership" with "two or more owners can each be the last to release the object".
+
 ## Deferred to a MAJOR release
 
 None so far.

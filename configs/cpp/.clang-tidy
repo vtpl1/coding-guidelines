@@ -2,6 +2,7 @@
 # Third-party headers are -isystem and not analysed (CPP-TOOL-2). No NOLINT: exceptions go to lint-suppressions.yaml (GEN-7).
 # cppcoreguidelines-pro-bounds-avoid-unchecked-container-access (clang-tidy 22) stays on via cppcoreguidelines-*: CPP-SAF-3.
 # misc-include-cleaner on: CPP-MOD-4.
+# Enabled through the globs below and cited by rule: modernize-use-scoped-lock (CPP-PRE-7), bugprone-dangling-handle (CPP-SAF-2).
 ---
 Checks: >
   -*,
@@ -70,9 +71,15 @@ CheckOptions:
   - { key: cppcoreguidelines-owning-memory.LegacyResourceProducers, value: '' }
   - { key: cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor, value: true }
   - { key: cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted, value: true }
-  # CPP-PRE-4
+  # CPP-PRE-4, CPP-PRE-11 (DATA-1): a project adds its read-result types to CheckedReturnTypes
   - { key: bugprone-unused-return-value.AllowCastToVoid,         value: false }
   - { key: bugprone-unused-return-value.CheckedReturnTypes,      value: '::grpc::Status;::absl::Status;::absl::StatusOr;::std::expected;::std::error_code' }
+  # CPP-PRE-11 (DATA-1): an unused local status is a swallowed error; the first eight types are the check's defaults
+  - { key: bugprone-unused-local-non-trivial-variable.IncludeTypes, value: '::std::.*mutex;::std::future;::std::basic_string;::std::basic_regex;::std::basic_istringstream;::std::basic_stringstream;::std::bitset;::std::filesystem::path;::grpc::Status;::absl::Status;::absl::StatusOr;::std::expected;::std::error_code' }
+  # CPP-PRE-11 (DATA-1): no comment keyword excuses an empty catch (default '@TODO;@FIXME')
+  - { key: bugprone-empty-catch.IgnoreCatchWithKeywords,          value: '' }
+  # CPP-PRE-6: no detached thread
+  - { key: bugprone-unsafe-functions.CustomFunctions,             value: '^::std::(.*::)?j?thread::detach$,,is banned by CPP-PRE-6 (a detached thread has no join)' }
   # CPP-STY-3
   - { key: misc-const-correctness.AnalyzeValues,                 value: true }
   - { key: misc-const-correctness.AnalyzeReferences,             value: true }
