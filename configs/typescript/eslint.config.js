@@ -1,5 +1,5 @@
 // Baseline ESLint flat configuration (TS-TOOL-2). eslint 10.12.0, @eslint/js 10.0.1,
-// typescript-eslint 8.71.0, typescript 6.0.3, @vitest/eslint-plugin 1.6.28.
+// typescript-eslint 8.71.0, typescript 6.0.3, @vitest/eslint-plugin 1.6.27.
 // CI: eslint --max-warnings 0 . (TS-STY-1, GEN-9)
 // Projects: import baseline from "<path>/eslint.config.js"; export default defineConfig([...baseline, {...}]);
 // Project additions: TS-MOD-3 feature-boundary patterns in no-restricted-imports.
@@ -30,6 +30,22 @@ const restrictedSyntax = [
       "CallExpression[callee.property.name='then'] > :function.arguments:nth-child(2)[params.length=0]",
     message: "TS-PRE-11",
   },
+  // TS-PRE-11: `void error` does not use a caught error
+  {
+    selector: "CatchClause UnaryExpression[operator='void'][argument.type='Identifier']",
+    message: "TS-PRE-11",
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name=/^(catch|then)$/] > :function UnaryExpression[operator='void'][argument.type='Identifier']",
+    message: "TS-PRE-11",
+  },
+];
+
+// TS-TST-3: the union of Vitest's default `include` and Jest's default `testMatch`
+const testFiles = [
+  "**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+  "**/__tests__/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
 ];
 
 const restrictedImports = {
@@ -181,15 +197,15 @@ export default defineConfig([
   },
 
   {
-    files: ["**/*.test.ts", "**/*.spec.ts"],
+    files: testFiles,
     plugins: { vitest },
     rules: {
-      // TS-TST-3, GEN-14: no skipped, focused, todo or commented-out test; no node:test
+      // TS-TST-3, GEN-14: no skipped, focused, todo or commented-out Vitest or Jest test.
+      // node:test files are not matched by these rules; the TS-TST-3 CI scan covers them
       "vitest/no-disabled-tests": "error",
       "vitest/no-focused-tests": "error",
       "vitest/no-commented-out-tests": "error",
       "vitest/warn-todo": "error",
-      "vitest/no-import-node-test": "error",
       // TS-TST-4, GEN-15: every test asserts, every expect is complete and unconditional
       "vitest/expect-expect": "error",
       "vitest/valid-expect": "error",
