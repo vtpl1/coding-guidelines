@@ -69,7 +69,8 @@ class EnforcerMapParseTests(unittest.TestCase):
         self.assertEqual(enforcer_map(Path("x.md"), GO_RULES), [])
 
     def test_enforcer_map_reads_only_the_first_table_under_the_heading(self) -> None:
-        text = _go_file(["| GO-TOOL-1 | a | ci |"]) + "\n| Other | T |\n|---|---|\n| GO-PRE-1 | x |\n"
+        second = "\n| Other | T |\n|---|---|\n| GO-PRE-1 | x |\n"
+        text = _go_file(["| GO-TOOL-1 | a | ci |"]) + second
         self.assertEqual([cell for _, cell in enforcer_map(Path("go.md"), text)], ["GO-TOOL-1"])
 
 
