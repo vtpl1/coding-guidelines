@@ -42,7 +42,14 @@ ignore = true # workspace crates are `publish = false` (RS-MOD-1)
 
 [bans]
 multiple-versions = "deny" # RS-MOD-2; clippy::multiple_crate_versions checks the same
-skip = [] # the same crates as clippy.toml `allowed-duplicate-crates` (RS-TOOL-3)
+# The same crates as clippy.toml `allowed-duplicate-crates` (RS-TOOL-3, RS-TOOL-6), except a crate whose
+# second version is used only on a target outside graph.targets (cargo-deny reports such a skip as unmatched).
+# Approved by the repository owner on 2026-11-01; any addition by a project is a GEN-19 change.
+skip = [
+  # thiserror 2.0.21 and futures-macro 0.3.34 use syn 3, chrono's windows-implement still uses syn 2.
+  # owner: repository owner; expires: 2027-11-01
+  { crate = "syn@2", reason = "RS-TOOL-6: ecosystem move from syn 2 to syn 3; owner-approved 2026-11-01, expires 2027-11-01" },
+]
 wildcards = "deny" # RS-MOD-2
 allow-wildcard-paths = true # workspace path dependencies carry no version
 deny = [
@@ -60,17 +67,40 @@ deny = [
 skip-tree = []
 
 [bans.build]
-# RS-TOOL-6, GEN-19: the crates allowed to run a build script. The list starts empty; each entry is
-# owner-approved and names an exact version, for example { name = "ring", version = "=0.17.14" }.
+# RS-TOOL-6, GEN-19: the crates allowed to run a build script, by name and version requirement (a major
+# version; a name alone for the windows_* import-library crates). This list was approved by the repository
+# owner on 2026-11-01; any entry a project adds is a GEN-19 change.
 # include-workspace = true below makes the list cover workspace crates' build.rs too.
-allow-build-scripts = []
+allow-build-scripts = [
+  { name = "proc-macro2", version = "1" }, # detects the compiler's proc_macro features
+  { name = "quote", version = "1" }, # detects the compiler version
+  { name = "libc", version = "0.2" }, # sets cfg flags for the target's libc version
+  { name = "thiserror", version = "2" }, # probes the compiler for error_generic_member_access
+  { name = "serde", version = "1" }, # detects the compiler version
+  { name = "serde_core", version = "1" }, # detects the compiler version
+  { name = "num-traits", version = "0.2" }, # probes the compiler with autocfg
+  { name = "crossbeam-utils", version = "0.8" }, # detects the target's atomics
+  { name = "crc32fast", version = "1" }, # detects the compiler's CRC intrinsics
+  { name = "libmimalloc-sys", version = "0.1" }, # compiles mimalloc's C code (RS-SAF-7)
+  { name = "windows_x86_64_msvc" }, # adds the bundled import library to the link path
+  { name = "windows_aarch64_msvc" }, # adds the bundled import library to the link path
+  { name = "windows_x86_64_gnu" }, # adds the bundled import library to the link path
+  { name = "windows_i686_msvc" }, # adds the bundled import library to the link path
+  { name = "ring", version = "0.17" }, # compiles the C and assembly of the rustls crypto provider (RS-SAF-3)
+  { name = "rustls", version = "0.23" }, # sets the read_buf cfg on a nightly compiler only (RS-SAF-3)
+]
 executables = "deny"
 interpreted = "deny"
 enable-builtin-globs = true
 include-dependencies = true
 include-workspace = true
 include-archives = true
-bypass = []
+# Files that the builtin globs flag but that no build script runs: ring's perlasm generators (the assembly
+# is pregenerated in the package) and untrusted's maintainer scripts. Owner-approved 2026-11-01 with the list.
+bypass = [
+  { crate = "ring@0.17", allow-globs = ["crypto/**/*.pl"] },
+  { crate = "untrusted@0.9", allow-globs = ["mk/*"] },
+]
 
 [sources]
 # RS-TOOL-6: crates.io only.
