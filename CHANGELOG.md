@@ -2,6 +2,10 @@
 
 > Every change to a rule, its enforcer or a baseline configuration, newest first. Versioning: [common coding guidelines §8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository).
 
+## 1.0.0 (unreleased)
+
+- GEN-20 widened (loosening, owner-approved 2026-11-01): a product written in Rust may write its own host tools (installers, updaters, maintenance, setup, health and diagnostics tools) and its own build code (`build.rs`, `xtask`, the workspace boundaries script) in Rust, in place of Go, under a new item (f). Four conditions, all decidable: each tool is an additional binary in the product's Cargo workspace that reuses the product's crates for configuration, paths, version and manifest types, service names, signature verification and the status client (a duplicate in a tool is a finding); it is synchronous, with no async runtime and a blocking HTTP client where it needs HTTP, and a tool that replaces files keeps the last good version and rolls back on a failed update; it meets every Rust rule, including the platform floor and the ban on `unsafe`; a tool shared by products in several languages (for example a fleet-wide updater) stays Go. Items (a) and (b) name (f) as their exception; (c), (d) and (e) are unchanged. The `[ci]` script-language scan also fails on a Rust host tool or build-code package whose dependency tree holds `tokio`, `async-std` or `smol`, and R-9i asks the four conditions. Reason: a Rust product's tools share its code instead of duplicating it in a second language, mature Rust self-update and signature crates exist, and a product needs one toolchain. This is the loosening that makes the release MAJOR (v1.0.0, common section 8).
+
 ## 0.4.0 (2026-11-01)
 
 - New principle P-13 "Data is never lost silently" and an objective bullet for it.

@@ -2,7 +2,7 @@
 
 > The rules for code that deletes, overwrites, truncates, drops, prunes or evicts data, which every language guideline builds on. Read by every implementer and verifier session, human or agent, working on code that destroys data, including the verifier sessions checking it.
 
-**Version:** 0.4.0 (2026-11-01). Base: [common coding guidelines](common-coding-guidelines.md), principle P-13. Projects list their units that destroy data in the "Critical paths" table of their project profile (DATA-10).
+**Version:** 1.0.0 (unreleased). Base: [common coding guidelines](common-coding-guidelines.md), principle P-13. Projects list their units that destroy data in the "Critical paths" table of their project profile (DATA-10).
 
 ## 1. Why data safety needs rules of its own
 

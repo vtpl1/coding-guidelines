@@ -2,7 +2,7 @@
 
 > The observability rules every language guideline builds on: logs, metrics, traces and health. Read by every implementer and verifier session, human or agent, working on code that runs as a service or a long-lived process, and by operators who write its dashboards and alerts.
 
-**Version:** 0.4.0 (2026-11-01). Base: [common coding guidelines](common-coding-guidelines.md), principle P-11. Projects record their telemetry schema (log keys, metric names, span names, reason codes) in their project profile.
+**Version:** 1.0.0 (unreleased). Base: [common coding guidelines](common-coding-guidelines.md), principle P-11. Projects record their telemetry schema (log keys, metric names, span names, reason codes) in their project profile.
 
 ## 1. Why observability belongs to predictability
 
