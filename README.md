@@ -64,15 +64,15 @@ The hook is a Python script (`.githooks/pre-commit`, with the shebang `#!/usr/bi
 - Windows: Git for Windows starts hooks through its bundled shell, which honours the shebang and finds `python3` on the path. The Python install manager and the Microsoft Store Python provide `python3`; an older python.org installer provides only `python` and `py`, so add a `python3` alias or copy of `python.exe` to a directory on the path.
 - Linux and macOS: `python3` is the standard name; `python` often does not exist.
 
-The hook does not need `tools/.venv` to be active. It runs the `gate` command of `guidelines_check` (the same as `python -m guidelines_check gate`), which finds the pinned tools in `tools/.venv` (`Scripts` on Windows, `bin` elsewhere) and starts each one by its full path. If `tools/.venv` is missing, the hook prints the setup lines above and exits with 2.
+The hook does not need `tools/.venv` to be active, but the `python3` that starts it must be 3.12 or later even when the venv exists: the hook imports the gate (standard library only) into that interpreter, and it exits with 2 and a message if `python3` is older. The gate (the same as `python -m guidelines_check gate`) finds the pinned tools in `tools/.venv` (`Scripts` on Windows, `bin` elsewhere) and starts each one by its full path. If `tools/.venv` is missing, the hook prints the setup lines above and exits with 2.
 
 The gate runs these in order and stops at the first failure (exit 1; exit 0 when all pass):
 
 ```sh
-ruff check --ignore-noqa tools
-ruff format --check tools
+ruff check --ignore-noqa tools .githooks/pre-commit
+ruff format --check tools .githooks/pre-commit
 cd tools
-mypy --config-file ../configs/python/mypy.ini guidelines_check tests
+mypy --config-file ../configs/python/mypy.ini guidelines_check tests ../.githooks/pre-commit
 python -m unittest discover -s tests
 python -m guidelines_check
 python -m guidelines_check report
@@ -80,6 +80,8 @@ python -m guidelines_check report
 
 To run the gate without a commit, run `.githooks/pre-commit` or `python -m guidelines_check gate` from `tools/`.
 
-The first three use the pinned tools in `tools/.venv`. The last three run the unit tests, the rule checks and the gate-weakening report.
+The hook script is checked like the rest of `tools/` (it takes its ruff settings from `.githooks/ruff.toml`). The first three use the pinned tools in `tools/.venv`. The last three run the unit tests, the rule checks and the gate-weakening report.
+
+Each step's output is shown when the step ends, not while it runs, and a failing step's own output comes before the `pre-commit: ERROR` line.
 
 In v0.4.0 the gate-weakening report does not block a commit. The hook prints it, and the owner reads it there.

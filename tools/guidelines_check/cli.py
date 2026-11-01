@@ -6,8 +6,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from guidelines_check.checks import CHECKS, ENABLED
-from guidelines_check.gate import run_gate
-from guidelines_check.gitref import GitError, default_base, load_repo_at, run_program
+from guidelines_check.gate import main as run_gate
+from guidelines_check.gitref import GitError, default_base, load_repo_at
 from guidelines_check.model import Finding, Repo
 from guidelines_check.parse import VERSION_LINE, load_repo
 from guidelines_check.weakening import check_release, find_changes, render_report
@@ -106,7 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stderr.write(f"not a guidelines repository (no guidelines/ directory): {root}\n")
         return 2
     if args.command == "gate":
-        return run_gate(root, run_program, sys.stdout, sys.stderr)
+        return run_gate(root)
     if args.command == "report":
         return _run_report(root, args.base, args.summary)
     repo = load_repo(root)

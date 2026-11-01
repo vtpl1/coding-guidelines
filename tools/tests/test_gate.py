@@ -1,6 +1,9 @@
 """Tests for the pre-commit gate: step order, failure handling, environment and the hook file."""
 
+import ast
 import contextlib
+import importlib.machinery
+import importlib.util
 import io
 import os
 import shutil
@@ -11,6 +14,7 @@ import unittest
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import ModuleType
 
 from guidelines_check.cli import main
 from guidelines_check.gate import (
@@ -20,16 +24,24 @@ from guidelines_check.gate import (
     find_venv_bin,
     run_gate,
 )
-from guidelines_check.gitref import run_git, run_program
+from guidelines_check.gate import main as gate_main
+from guidelines_check.gitref import GitError, run_git, run_program
 
 SUFFIX = ".exe" if os.name == "nt" else ""
 REPOSITORY = Path(__file__).resolve().parents[2]
 EXPECTED_STEPS = [
-    ("ruff check", ["ruff", "check", "--ignore-noqa", "tools"], "root"),
-    ("ruff format", ["ruff", "format", "--check", "tools"], "root"),
+    ("ruff check", ["ruff", "check", "--ignore-noqa", "tools", ".githooks/pre-commit"], "root"),
+    ("ruff format", ["ruff", "format", "--check", "tools", ".githooks/pre-commit"], "root"),
     (
         "mypy",
-        ["mypy", "--config-file", "../configs/python/mypy.ini", "guidelines_check", "tests"],
+        [
+            "mypy",
+            "--config-file",
+            "../configs/python/mypy.ini",
+            "guidelines_check",
+            "tests",
+            "../.githooks/pre-commit",
+        ],
         "tools",
     ),
     ("unit tests", ["python", "-m", "unittest", "discover", "-s", "tests"], "tools"),
@@ -83,6 +95,15 @@ def _run_gate(root: Path, runner: FakeRunner) -> tuple[int, str, str]:
 def _labels(err: str) -> list[str]:
     prefix = "pre-commit: INFO: "
     return [line[len(prefix) :] for line in err.splitlines() if line.startswith(prefix)]
+
+
+def _load_hook(path: Path) -> ModuleType:
+    loader = importlib.machinery.SourceFileLoader("pre_commit_hook", str(path))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    assert spec is not None, path
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
 
 
 class FindVenvBinTests(unittest.TestCase):
@@ -158,7 +179,7 @@ class RunGateTests(unittest.TestCase):
             runner = FakeRunner(time_out_at="ruff format")
             code, _, err = _run_gate(root, runner)
             self.assertEqual(code, EXIT_FAILED)
-            self.assertIn("pre-commit: ERROR: ruff format timed out", err)
+            self.assertIn("pre-commit: ERROR: ruff format timed out after 120s", err)
             self.assertEqual(len(runner.calls), 2)
 
     def test_program_that_cannot_start_fails_the_step(self) -> None:
@@ -170,6 +191,50 @@ class RunGateTests(unittest.TestCase):
             self.assertEqual(code, EXIT_FAILED)
             self.assertIn("pre-commit: ERROR: mypy could not start", err)
             self.assertEqual(len(runner.calls), 3)
+
+    def test_tool_output_is_flushed_before_the_error_line(self) -> None:
+        events: list[str] = []
+
+        class Recorder(io.StringIO):
+            def write(self, text: str, /) -> int:
+                events.append(f"write {text.strip()}")
+                return super().write(text)
+
+            def flush(self) -> None:
+                events.append("flush")
+
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _make_venv(root, "bin")
+            runner = FakeRunner(fail_at="mypy")
+            code = run_gate(root, runner, Recorder(), Recorder())
+            self.assertEqual(code, EXIT_FAILED)
+            diagnostics = events.index("write step stderr text")
+            error = events.index("write pre-commit: ERROR: mypy failed")
+            self.assertIn("flush", events[diagnostics + 1 : error])
+
+    def test_gate_runs_the_same_from_another_working_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as raw, tempfile.TemporaryDirectory() as elsewhere:
+            repo = Path(raw) / "repo"
+            repo.mkdir()
+            _make_venv(repo, "bin")
+            runner = FakeRunner()
+            previous = Path.cwd()
+            os.chdir(elsewhere)
+            try:
+                with (
+                    contextlib.redirect_stdout(io.StringIO()),
+                    contextlib.redirect_stderr(io.StringIO()),
+                ):
+                    code = gate_main(Path(os.path.relpath(repo)), runner)
+            finally:
+                os.chdir(previous)
+            self.assertEqual(code, EXIT_OK)
+            self.assertEqual(len(runner.calls), len(EXPECTED_STEPS))
+            root = repo.resolve()
+            for argv, cwd, _ in runner.calls:
+                self.assertTrue(Path(argv[0]).is_absolute(), argv[0])
+                self.assertIn(cwd, (root, root / "tools"))
 
     def test_report_output_is_printed(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -208,8 +273,12 @@ class RunGateTests(unittest.TestCase):
             code, _, err = _run_gate(root, runner)
             self.assertEqual(code, EXIT_ENVIRONMENT)
             self.assertEqual(runner.calls, [])
-            self.assertIn("mypy", err)
-            self.assertIn("--require-hashes", err)
+            self.assertEqual(
+                err,
+                "pre-commit: ERROR: tools/.venv has no mypy; run: python -m venv tools/.venv && "
+                "tools/.venv/Scripts/python -m pip install --require-hashes "
+                "-r tools/requirements-dev.txt (POSIX: tools/.venv/bin/python)\n",
+            )
 
 
 class RunProgramTests(unittest.TestCase):
@@ -278,8 +347,24 @@ class HookFileTests(unittest.TestCase):
         self.assertEqual(first_line, b"#!/usr/bin/env python3")
 
     def test_hook_is_executable_in_the_index(self) -> None:
-        listing = run_git(REPOSITORY, "ls-files", "-s", "--", ".githooks/pre-commit")
+        try:
+            listing = run_git(REPOSITORY, "ls-files", "-s", "--", ".githooks/pre-commit")
+        except GitError as failure:
+            self.fail(f"cannot read the git index to check the hook's mode: {failure}")
         self.assertTrue(listing.startswith(b"100755 "), listing)
+
+    def test_hook_compiles(self) -> None:
+        source = self.hook.read_text(encoding="utf-8")
+        compile(ast.parse(source, str(self.hook)), str(self.hook), "exec")
+
+    def test_hook_names_the_python_it_needs(self) -> None:
+        hook = _load_hook(self.hook)
+        self.assertEqual(
+            hook.old_python_message((3, 11, 9)),
+            "needs Python 3.12 or later on the path as python3, found 3.11.9",
+        )
+        self.assertEqual(hook.old_python_message((3, 12, 0)), "")
+        self.assertEqual(hook.old_python_message((3, 14, 7)), "")
 
     def test_hook_without_a_venv_exits_2_with_instructions(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

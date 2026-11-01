@@ -14,20 +14,25 @@ MINIMUM_PYTHON = (3, 12)
 EXIT_ENVIRONMENT = 2
 
 
+def old_python_message(version: tuple[int, ...]) -> str:
+    """Return why ``version`` is too old to run the gate, or an empty string if it is not."""
+    if version[:2] >= MINIMUM_PYTHON:
+        return ""
+    wanted = ".".join(str(part) for part in MINIMUM_PYTHON)
+    found = ".".join(str(part) for part in version)
+    return f"needs Python {wanted} or later on the path as python3, found {found}"
+
+
 def main() -> int:
     """Run the gate for the repository this file lives in; return its exit code."""
-    if sys.version_info < MINIMUM_PYTHON:
-        sys.stderr.write(
-            f"pre-commit: ERROR: needs Python {MINIMUM_PYTHON[0]}.{MINIMUM_PYTHON[1]} or later "
-            f"on the path as python3, found {sys.version.split()[0]}\n"
-        )
+    problem = old_python_message(tuple(sys.version_info[:3]))
+    if problem:
+        sys.stderr.write(f"pre-commit: ERROR: {problem}\n")
         return EXIT_ENVIRONMENT
-    for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(errors="replace")
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "tools"))
-    cli = importlib.import_module("guidelines_check.cli")
-    return int(cli.main(["--root", str(root), "gate"]))
+    gate = importlib.import_module("guidelines_check.gate")
+    return int(gate.main(root))
 
 
 if __name__ == "__main__":

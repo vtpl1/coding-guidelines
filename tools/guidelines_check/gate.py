@@ -1,11 +1,15 @@
 """The pre-commit gate: lint, type-check, test and self-check this repository, in order."""
 
+import io
 import shutil
 import subprocess
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, TextIO
+
+from guidelines_check.gitref import run_program
 
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -27,6 +31,8 @@ _SETUP = (
     "python -m venv tools/.venv && tools/.venv/Scripts/python -m pip install --require-hashes "
     "-r tools/requirements-dev.txt (POSIX: tools/.venv/bin/python)"
 )
+_HOOK = ".githooks/pre-commit"
+_LINTED = ("tools", _HOOK)  # ruff reads .githooks/ruff.toml for the hook
 _FAST_SECONDS = 120
 _SLOW_SECONDS = 600
 
@@ -72,11 +78,18 @@ def build_steps(root: Path, tools: dict[str, str]) -> list[Step]:
     ruff, mypy, python = tools["ruff"], tools["mypy"], tools["python"]
     package_root = root / "tools"
     return [
-        Step("ruff check", (ruff, "check", "--ignore-noqa", "tools"), root, _FAST_SECONDS),
-        Step("ruff format", (ruff, "format", "--check", "tools"), root, _FAST_SECONDS),
+        Step("ruff check", (ruff, "check", "--ignore-noqa", *_LINTED), root, _FAST_SECONDS),
+        Step("ruff format", (ruff, "format", "--check", *_LINTED), root, _FAST_SECONDS),
         Step(
             "mypy",
-            (mypy, "--config-file", "../configs/python/mypy.ini", "guidelines_check", "tests"),
+            (
+                mypy,
+                "--config-file",
+                "../configs/python/mypy.ini",
+                "guidelines_check",
+                "tests",
+                f"../{_HOOK}",
+            ),
             package_root,
             _SLOW_SECONDS,
         ),
@@ -98,7 +111,9 @@ def build_steps(root: Path, tools: dict[str, str]) -> list[Step]:
 
 def _relay(stdout: bytes | None, stderr: bytes | None, out: TextIO, err: TextIO) -> None:
     out.write((stdout or b"").decode("utf-8", errors="replace"))
+    out.flush()
     err.write((stderr or b"").decode("utf-8", errors="replace"))
+    err.flush()
 
 
 def run_gate(root: Path, runner: Runner, out: TextIO, err: TextIO) -> int:
@@ -135,6 +150,18 @@ def run_gate(root: Path, runner: Runner, out: TextIO, err: TextIO) -> int:
     return EXIT_OK
 
 
+def main(root: Path, runner: Runner = run_program) -> int:
+    """Run the gate for the repository at ``root`` on the real standard streams.
+
+    Returns the hook's exit code (see ``run_gate``). Tool output that the console's code page
+    cannot show is replaced, not raised as an error.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="replace")
+    return run_gate(root.resolve(), runner, sys.stdout, sys.stderr)
+
+
 __all__ = [
     "EXIT_ENVIRONMENT",
     "EXIT_FAILED",
@@ -143,5 +170,6 @@ __all__ = [
     "Step",
     "build_steps",
     "find_venv_bin",
+    "main",
     "run_gate",
 ]
