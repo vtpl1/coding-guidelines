@@ -1,60 +1,34 @@
-#!/usr/bin/env bash
-# Pre-commit gate: lints and tests the self-check tool, runs it, and prints the
-# gate-weakening report. Usage: git config core.hooksPath .githooks
-# Exit codes: 0 all steps passed; 1 a step failed; 2 the tool environment is missing.
-set -euo pipefail
-shopt -s inherit_errexit
+#!/usr/bin/env python3
+"""Pre-commit gate: lints and tests the self-check tool, runs it, prints the weakening report.
 
-# Writes "pre-commit: <LEVEL>: <message>" to stderr.
-# Arguments: level, message. Output: stderr only. Exit code: 0.
-log() {
-  printf 'pre-commit: %s: %s\n' "$1" "$2" >&2
-}
+The steps are in tools/guidelines_check/gate.py; this file finds the repository and starts them.
+Usage: git config core.hooksPath .githooks
+Exit codes: 0 all steps passed; 1 a step failed; 2 the tool environment is missing.
+"""
 
-# Prints the virtual environment's script directory, or nothing if there is none.
-# Arguments: repository root. Output: the directory on stdout, or nothing. Exit code: 0.
-find_venv_bin() {
-  local root="$1"
-  if [[ -d "${root}/tools/.venv/Scripts" ]]; then
-    printf '%s\n' "${root}/tools/.venv/Scripts"
-  elif [[ -d "${root}/tools/.venv/bin" ]]; then
-    printf '%s\n' "${root}/tools/.venv/bin"
-  fi
-}
+import importlib
+import sys
+from pathlib import Path
 
-# Logs the step label, runs the command, and ends the hook with exit 1 if it fails.
-# Arguments: label, then the command and its arguments. Output: the command's own output.
-# Exit code: 0 when the command succeeds; the hook exits 1 otherwise.
-run_step() {
-  local label="$1"
-  shift
-  log INFO "${label}"
-  if ! "$@"; then
-    log ERROR "${label} failed"
-    exit 1
-  fi
-}
+MINIMUM_PYTHON = (3, 12)
+EXIT_ENVIRONMENT = 2
 
-# Runs every gate step in order from the repository root.
-# Arguments: none. Output: each step's output. Exit codes: 0 all passed; 1 a step failed;
-# 2 tools/.venv is missing.
-main() {
-  local root bin
-  root="$(git rev-parse --show-toplevel)"
-  bin="$(find_venv_bin "${root}")"
-  if [[ -z "${bin}" ]]; then
-    log ERROR "tools/.venv is missing; run: python -m venv tools/.venv && tools/.venv/Scripts/python -m pip install --require-hashes -r tools/requirements-dev.txt (POSIX: tools/.venv/bin/python)"
-    exit 2
-  fi
-  local ruff="${bin}/ruff" mypy="${bin}/mypy" python="${bin}/python"
-  cd "${root}"
-  run_step "ruff check" "${ruff}" check --ignore-noqa tools
-  run_step "ruff format" "${ruff}" format --check tools
-  cd tools
-  run_step "mypy" "${mypy}" --config-file ../configs/python/mypy.ini guidelines_check tests
-  run_step "unit tests" "${python}" -m unittest discover -s tests
-  run_step "guidelines_check" "${python}" -m guidelines_check
-  run_step "gate-weakening report" "${python}" -m guidelines_check report
-}
 
-main "$@"
+def main() -> int:
+    """Run the gate for the repository this file lives in; return its exit code."""
+    if sys.version_info < MINIMUM_PYTHON:
+        sys.stderr.write(
+            f"pre-commit: ERROR: needs Python {MINIMUM_PYTHON[0]}.{MINIMUM_PYTHON[1]} or later "
+            f"on the path as python3, found {sys.version.split()[0]}\n"
+        )
+        return EXIT_ENVIRONMENT
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors="replace")
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    cli = importlib.import_module("guidelines_check.cli")
+    return int(cli.main(["--root", str(root), "gate"]))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,6 +3,7 @@
 import os
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 
 from guidelines_check.model import Repo
@@ -59,19 +60,35 @@ class RefError(GitError):
         self.ref = ref
 
 
+def run_program(
+    argv: Sequence[str], *, cwd: Path, timeout: float
+) -> "subprocess.CompletedProcess[bytes]":
+    """Run ``argv`` (an executable's full path, then its arguments) in ``cwd``; return its output.
+
+    The one place in this package that starts a program: no shell, a timeout, and the environment
+    without the variables that point git at another repository (a git hook sets them). Raises
+    ``subprocess.CalledProcessError`` on a non-zero exit and ``subprocess.TimeoutExpired`` when
+    the program does not finish in ``timeout`` seconds; both carry the captured output as bytes.
+    """
+    env = {name: value for name, value in os.environ.items() if name not in _REPOSITORY_ENV}
+    return subprocess.run(
+        list(argv),
+        check=True,
+        capture_output=True,
+        timeout=timeout,
+        env=env,
+        cwd=cwd,
+    )
+
+
 def run_git(root: Path, *args: str) -> bytes:
     """Run git in ``root`` and return its stdout; raise ``GitError`` if it fails."""
     executable = shutil.which("git")
     if executable is None:
         raise GitMissingError
-    env = {name: value for name, value in os.environ.items() if name not in _REPOSITORY_ENV}
     try:
-        result = subprocess.run(
-            [executable, "-C", str(root), *args],
-            check=True,
-            capture_output=True,
-            timeout=_TIMEOUT_SECONDS,
-            env=env,
+        result = run_program(
+            [executable, "-C", str(root), *args], cwd=root, timeout=_TIMEOUT_SECONDS
         )
     except subprocess.TimeoutExpired as failure:
         raise GitTimeoutError(args[0], _TIMEOUT_SECONDS) from failure

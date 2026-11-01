@@ -59,9 +59,14 @@ git config core.hooksPath .githooks
 
 On Linux and macOS, use `tools/.venv/bin/python` in place of `tools/.venv/Scripts/python`.
 
-The hook is a Bash script and needs Bash 4.4 or later. The Bash that ships with macOS is older, so install a newer one and put it first on the path.
+The hook is a Python script (`.githooks/pre-commit`, with the shebang `#!/usr/bin/env python3`) and needs no Bash, so it runs the same on Windows, Linux and macOS. Git starts it, and it needs `python3` on the path with Python 3.12 or later:
 
-The hook runs these in order and stops at the first failure:
+- Windows: Git for Windows starts hooks through its bundled shell, which honours the shebang and finds `python3` on the path. The Python install manager and the Microsoft Store Python provide `python3`; an older python.org installer provides only `python` and `py`, so add a `python3` alias or copy of `python.exe` to a directory on the path.
+- Linux and macOS: `python3` is the standard name; `python` often does not exist.
+
+The hook does not need `tools/.venv` to be active. It runs the `gate` command of `guidelines_check` (the same as `python -m guidelines_check gate`), which finds the pinned tools in `tools/.venv` (`Scripts` on Windows, `bin` elsewhere) and starts each one by its full path. If `tools/.venv` is missing, the hook prints the setup lines above and exits with 2.
+
+The gate runs these in order and stops at the first failure (exit 1; exit 0 when all pass):
 
 ```sh
 ruff check --ignore-noqa tools
@@ -72,6 +77,8 @@ python -m unittest discover -s tests
 python -m guidelines_check
 python -m guidelines_check report
 ```
+
+To run the gate without a commit, run `.githooks/pre-commit` or `python -m guidelines_check gate` from `tools/`.
 
 The first three use the pinned tools in `tools/.venv`. The last three run the unit tests, the rule checks and the gate-weakening report.
 
