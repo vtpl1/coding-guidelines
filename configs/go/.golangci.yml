@@ -36,7 +36,7 @@ linters:
   enable:
     - govet
     - staticcheck
-    - errcheck # GO-PRE-1, GO-PRE-22
+    - errcheck # GO-PRE-1, GO-PRE-22, GO-PRE-31
     - ineffassign
     - unused
     - unconvert
@@ -60,8 +60,9 @@ linters:
     - wrapcheck # GO-PRE-2
     - err113 # GO-PRE-3
     - errname # GO-PRE-3
-    - nilerr # GO-PRE-4
-    - nilnil # GO-PRE-4
+    - nilerr # GO-PRE-4, GO-PRE-31
+    - nilnil # GO-PRE-4, GO-PRE-31
+    - nilnesserr # GO-PRE-4, GO-PRE-31 (DATA-1)
     - errchkjson
     - ireturn # GO-MOD-5
     - containedctx # GO-PRE-9
@@ -102,6 +103,7 @@ linters:
     - thelper # GO-TST-2
     - tparallel # GO-TST-2
     - usetesting # GO-TST-2
+    - testableexamples # GO-TST-7
     - nolintlint # GEN-7
 
   settings:
@@ -115,6 +117,8 @@ linters:
       check-type-assertions: true # GO-PRE-1
       check-blank: true # GO-PRE-1
       disable-default-exclusions: false
+    nilnil:
+      only-two: false # GO-PRE-4, GO-PRE-31: also `nil, nil, ..., nil`
     errorlint:
       errorf: true # GO-PRE-2
       errorf-multi: true
@@ -169,6 +173,9 @@ linters:
           msg: GO-PRE-24, GO-MOD-3
         - pattern: ^otel\.Set(TracerProvider|MeterProvider|TextMapPropagator)$
           msg: GO-PRE-26, OBS-2
+        - pattern: ^testing\.(T|B|F|TB)\.(Skip|Skipf|SkipNow)$
+          pkg: ^testing$
+          msg: GO-TST-9, GEN-14; a platform test uses a GOOS/GOARCH build constraint citing a tracked ID (GEN-11)
     revive:
       severity: error
       enable-all-rules: false
@@ -176,7 +183,11 @@ linters:
         - name: exported # GO-MOD-7
           arguments: [checkPrivateReceivers, sayRepetitiveInsteadOfStutters]
         - name: package-comments
-        - name: var-naming # GO-MOD-1, GO-STY-4
+        - name: var-naming # GO-STY-4
+        - name: package-naming # GO-MOD-1 (revive v1.17.0: var-naming no longer checks package names)
+          arguments:
+            - user-defined-bad-names: [util, common, misc, helpers, manager, api, types, interfaces] # GO-MOD-1
+              skip-collision-with-common-std: true # GO-MOD-1 bans no standard-library name
         - name: receiver-naming # GO-STY-3
         - name: error-naming
         - name: error-strings

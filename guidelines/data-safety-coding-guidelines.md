@@ -35,7 +35,9 @@ Two patterns set the bar. A syncer deletes on a standby only after a successful,
 
 ## 4. Per-language rules that implement these
 
-None yet. Each language file adds its rules for DATA-1 and DATA-9, and a line in its own enforcer map.
+Each language file adds its rules for DATA-1 and DATA-9, and a line in its own enforcer map.
+
+- Go ([Go coding guidelines](go-coding-guidelines.md)): GO-PRE-31 (DATA-1: typed complete, empty, partial and failed results; errcheck, nilerr, nilnil, nilnesserr), GO-TOOL-6 (DATA-9: Gremlins on the units listed under DATA-10).
 
 ## 5. Rule-to-enforcer map
 

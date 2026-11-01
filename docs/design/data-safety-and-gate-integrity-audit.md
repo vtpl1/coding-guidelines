@@ -47,6 +47,45 @@
 
 The language files (Go, C++, TypeScript, Python, shell, protobuf) are audited in their own tasks and add their rows here.
 
+## Go file
+
+| Rule | Old enforcer | New enforcer or rubric question | Reason |
+|---|---|---|---|
+| GO-TOOL-5 | [review] | [ci] tool scan (no `tools.go`, no `//go:build tools`, no `go run` or `go install` of `<module>@<version>` in build or CI files, each `tool` line's binary called only as `go tool <name>`) | Each part of the rule is a file name, a build constraint or a command line in a committed file, so a scan decides it |
+| GO-MOD-1 | [lint] revive `var-naming`; [review] | [lint] revive `package-naming` (`user-defined-bad-names`); [review] R-1a, R-1c | revive v1.17.0 (golangci-lint v2.14.0) moved package-name checks from `var-naming` to `package-naming`, so the old citation checked nothing; the banned list is now lint; "named for what it provides" and "singular" need reading (R-1a glossary noun, new R-1c form) |
+| GO-MOD-2 | [review] | [ci] regenerate and `git diff --exit-code` over `gen/`; [review] R-9c | CI proves generated code is unedited; where each file sits needs reading the layout (new R-9c) |
+| GO-MOD-5 | [lint] ireturn | [lint] ireturn; [review] R-13f | "small interface" replaced by "only the methods that package calls" (§8.2); no linter counts the methods a package calls, so new R-13f checks it |
+| GO-MOD-6 | [review] | [review] R-13a | Whether every method works on the zero value needs reading the type; no question covered exported API contracts, so R-13 was added |
+| GO-MOD-7 | [lint] revive `exported`; [review] | [lint] revive `exported`; [review] R-13e | Lint checks a doc comment exists, not that it states the contract |
+| GO-MOD-9 | [lint] staticcheck `SA1019`; [review] | [lint] staticcheck `SA1019`; [review] R-13b | Lint finds uses of deprecated identifiers, not a method added to an implemented interface or a missing `//go:fix inline` |
+| GO-MOD-10 | [review] | [review] R-13c | Whether code repeats across two or more types needs reading the code |
+| GO-MOD-11 | [review] | [review] R-13d | Iterator stop and `stop` calls on every path need reading the code |
+| GO-MOD-13 | [review] | [review] R-9d | "much smaller dependency set" replaced by "at most half the `require` lines" (§8.2); whether a part ships or versions on its own is in the project's release plan, not code |
+| GO-PRE-6 | [review]; [test] | [review] R-5c; [test] | No baseline knows the project's interceptor package, so forbidding `connect.NewError`/`status.Error` elsewhere would need a project path; new R-5c checks the single mapping layer |
+| GO-PRE-7 | [lint] modernize `waitgroupgo`, govet `waitgroup`; [review]; [test] GO-TST-4 | [lint] modernize `waitgroupgo`, govet `waitgroup`; [review] R-3a; [test] GO-TST-4 | Lint finds old WaitGroup idioms, not a goroutine without a join |
+| GO-PRE-8 | [review] | [review] R-3d | "Prefer synchronous functions" rewritten as a must-with-exceptions rule (§8.2); new R-3d checks it |
+| GO-PRE-10 | [review] | [review] R-3b | Queue bound and full policy is R-3b |
+| GO-PRE-11 | [review] | [review] R-3e | No linter tracks which goroutine sends on a channel; new R-3e |
+| GO-PRE-12 | [review] | [review] R-3f | Reliance on `select` order is a property of the surrounding logic; new R-3f |
+| GO-PRE-16 | [review] | [review] R-6a | R-6a widened to runtime labels printed in crash traces |
+| GO-PRE-19 | [review]; [test] log scan | [review] R-6b; [test] log scan | Self-redacting types are R-6b |
+| GO-PRE-21 | [review]; [test] power-cut tests where durability matters | [review] R-14; [test] power-cut tests where durability matters | Durability points are stated in the design; no question covered batching and sync placement, so R-14 was added |
+| GO-PRE-27 | [review]; [test] | [review] R-11i, R-11f; [test] | Transport-level propagation is R-11i; route-template span names follow the semantic conventions (R-11f) |
+| GO-PRE-30 | [review] | [review] R-11k, R-11b | Runtime metrics per program are new R-11k; per-channel, pool and `errgroup` metrics are R-11b |
+| GO-SAF-4 | [lint] govet `cgocall`; [review] | [lint] govet `cgocall`; [review] R-4a | `cgocall` finds pointer passing, not memory C keeps after the call; new R-4a |
+| GO-SAF-5 | [review] | [review] R-4b | Read-only use and clipping depend on what the receiver does; new R-4b |
+| GO-SAF-6 | [review]; [test] | [review] R-4c; [test] | Use after return to a pool needs reading the returner; new R-4c |
+| GO-SAF-10 | [lint] gosec `G304`; [review] | [lint] gosec `G304`; [review] R-7c | `G304` flags variable paths, not a missing `os.Root`; R-7c widened to root-confined file APIs |
+| GO-SAF-11 | [review] | [review] R-7d | "should" gains its exception (§8.2); a depguard ban on v1 would make the rule a must, so the choice stays with the verifier (new R-7d) |
+| GO-PERF-3 | [lint] gocritic `hugeParam`, `rangeValCopy`; [review] | [lint] gocritic `hugeParam`, `rangeValCopy`, `deferInLoop`; [review] R-15 | `deferInLoop` was already enabled for this rule; boxing and per-item map keys need reading the hot path; new R-15 |
+| GO-PERF-4 | [review]; [test] use-after-release build tag | [review] R-4d; [test] use-after-release build tag | Retain on keep needs reading the holder; new R-4d |
+| GO-TST-1 | [review] | [review] R-8a | Whether a test name is a sentence about behaviour needs reading it; new R-8a |
+| GO-TST-5 | [review] | [review] R-8b, R-T3 | Whether a specification fixes an output byte for byte is in the specification; regenerated golden files are R-T3 |
+| GO-TST-7 | [ci] `go test` | [ci] `go test`; [lint] testableexamples | An example without `// Output:` compiles but never runs; testableexamples finds it |
+| GO-TST-8 | [review] | [review] R-10 | Injected time and randomness in tests is R-10 |
+
+New Go rows (no old enforcer): GO-TOOL-6 (GEN-17, DATA-9: Gremlins v0.6.0), GO-MOD-23 (GEN-18: proxy `.info` age check), GO-PRE-31 (DATA-1: errcheck, nilerr, nilnil `only-two: false`, nilnesserr), GO-TST-9 (GEN-14: forbidigo skip pattern, build-constraint scan), GO-TST-10 (GEN-15: assertion scan; golangci-lint v2.14.0 has no such linter).
+
 ## Deferred to a MAJOR release
 
 None so far.
