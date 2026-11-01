@@ -44,7 +44,7 @@ Details: [common coding guidelines §5](guidelines/common-coding-guidelines.md#5
 
 ## Changing a guideline
 
-Open a pull request that changes the rule, its enforcer and the baseline configuration together, with a CHANGELOG entry and the version bump of [§8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository). Each rule cites the primary source it rests on. A deleted, withdrawn or weakened rule needs a MAJOR version and a CHANGELOG entry that names it, and appears in the gate-weakening report.
+Open a pull request that changes the rule, its enforcer and the baseline configuration together, with a CHANGELOG entry and the version bump of [§8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository). Each rule cites the primary source it rests on. A deleted, withdrawn or weakened rule needs a MAJOR version, a CHANGELOG entry that names it, and the repository owner's approval; in v0.4.0 the owner gives it by reviewing the gate-weakening report before the release.
 
 ## Checking this repository
 

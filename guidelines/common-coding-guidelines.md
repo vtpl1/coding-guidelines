@@ -78,7 +78,7 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 | GEN-16 | A change must not remove an assertion, widen a tolerance, change an expected value or regenerate a golden file, unless its brief names the behaviour change that requires it. The verifier session lists every such edit in its report with the brief item that allows it | P-5 | [ci] diff scan |
 | GEN-17 | The tests of every unit listed under critical paths in the project profile must fail when its code is changed. CI must run mutation testing on those units with the tool named in each language file. Each surviving mutant on a changed line must be killed by a new test or recorded as equivalent with a one-line reason. Score floors stay in the process guidelines. DATA-9 is the destructive-code case of this rule | P-5 | [ci] per language file |
 | GEN-18 | A new direct dependency must exist on its official registry under the exact name used, have been published at least 30 days before it is added, carry a licence on the project's allow list, and have a one-line reason in the change that says why the standard library or an existing dependency does not serve. The 30-day floor does not apply to a security fix that names the advisory. Each language file names the tool or setting that enforces the age floor where one exists | P-7 | [ci] dependency diff check |
-| GEN-19 | An agent session must not add, extend or renew an entry in `lint-suppressions.yaml`, loosen a baseline configuration, or add to a test-exclusion list on its own. Each such change needs the owner's approval of a one-paragraph summary: rule, scope, reason, expiry. In v0.4.0 the change appears in the gate-weakening report that the owner reviews; the gate does not block it | P-10 | [ci] gate-weakening report |
+| GEN-19 | An agent session must not add, extend or renew an entry in `lint-suppressions.yaml`, loosen a baseline configuration, or add to a test-exclusion list on its own. Each such change needs the approval of the repository owner (not the `owner` field of an entry) of a one-paragraph summary: rule, scope, reason, expiry. In v0.4.0 the approval is checked from the gate's report, not from the diff: the project's own gate must list each such change in its output for the owner (§6). The gate does not block the change | P-10 | [ci] gate-weakening report |
 
 ## 5. Adopting these guidelines in a project
 
@@ -89,18 +89,19 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 
 ## 6. Exceptions and suppressions
 
-A rule that a piece of code cannot meet must be an entry in `lint-suppressions.yaml` at the repository root. Each entry has: the path, the tool and rule (`linter:`) or, for a rule that no linter checks, a rule ID (`rule:`), an owner, a reason that cites a tracked ID, and an expiry date. The `owner` field names the role accountable for removing the entry. The expiry must be at most 12 months ahead, and the owner may renew it.
+A rule that a piece of code cannot meet must be an entry in `lint-suppressions.yaml` at the repository root. Each entry has: the path; either `linter:` (the tool) with `rule:` (the tool's rule name) or, for a guideline rule that no linter checks, `guideline:` with that rule's ID; an owner; a reason that cites a tracked ID; and an expiry date. The `owner` field names the role accountable for removing the entry; it is not the repository owner who approves the entry (GEN-19). The expiry must be at most 12 months after the date the entry is added or renewed, and the owner may renew it.
 
-CI must fail on an expired entry, and on an unused `linter:` entry. The unused-entry check does not apply to a `rule:` entry; the verifier session checks that the code at `path` still needs it. Only the code owner adds an entry; an author never adds one to get green (GEN-19). In v0.4.0 every entry added, extended or renewed appears in the gate-weakening report that the owner reviews in the pre-commit hook output.
+CI must fail on an expired entry, and on an unused `linter:` entry. The unused-entry check does not apply to a `guideline:` entry; the verifier session checks that the code at `path` still needs it. Only the code owner adds an entry; an author never adds one to get green (GEN-19). In v0.4.0 the gate does not block an entry. In a project, the project's own gate must list every added, extended or renewed entry, loosened baseline setting and test exclusion in its output for the owner; the scanner for this is not shipped in v0.4.0.
 
 ```yaml
 - path: internal/parser/legacy.go
   linter: gocognit
+  rule: cognitive-complexity
   owner: parser-maintainer
   reason: "TRACK-123: replaced by the streaming parser"
   expires: 2026-12-31
 - path: internal/api/legacy_names.go
-  rule: GEN-13
+  guideline: GEN-13
   owner: parser-maintainer
   reason: "TRACK-456: names fixed by a legacy wire format"
   expires: 2026-12-31
@@ -126,5 +127,5 @@ For each changed file the verifier session answers, in its report, and fails the
 
 - A rule ID is never reused or renumbered. A withdrawn rule keeps its ID and gains the line "Withdrawn in vX.Y.Z: <reason>".
 - A new rule or a stricter rule is a MINOR version. A wording fix is a PATCH version. Removing or loosening a rule is a MAJOR version.
-- A deleted, withdrawn or weakened rule needs a MAJOR version and a CHANGELOG entry that names the rule and the reason, and appears in the gate-weakening report. A weakened rule is a row whose [lint] enforcer becomes [review], whose limit gets looser, or whose "must" becomes "should".
+- A deleted, withdrawn or weakened rule needs a MAJOR version, a CHANGELOG entry that names the rule and the reason, and the repository owner's approval; in v0.4.0 the owner gives it by reviewing the gate-weakening report before the release. A weakened rule is a row whose [lint] enforcer becomes [review], whose limit gets looser, or whose "must" becomes "should".
 - Every change is recorded in [CHANGELOG.md](../CHANGELOG.md).

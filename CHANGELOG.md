@@ -7,7 +7,8 @@
 - New principle P-13 "Data is never lost silently" and an objective bullet for it.
 - New rules GEN-14 to GEN-19: no disabled tests, no assertion-free tests, no silent edits to assertions or golden files, mutation testing of critical paths, a vetting check for new dependencies, and owner approval of every change that weakens a gate.
 - Verifier wording: every guideline file is read by implementer and verifier sessions, human or agent; `[review]` means the verifier session answers the rubric question the rule cites; TS-TOOL-3 is a baseline change under GEN-19.
-- Suppressions (common §6): an entry may name `rule:` with a rule ID, the unused-entry check applies only to `linter:` entries, expiry is at most 12 months and renewable, and the example owner is a role.
+- Suppressions (common §6): an entry for a rule no linter checks names `guideline:` with a rule ID instead of `linter:` and `rule:`, the unused-entry check applies only to `linter:` entries, expiry is at most 12 months after the date the entry is added or renewed and renewable, in a project the gate must list every added, extended or renewed entry, loosened baseline and test exclusion for the owner (the scanner is not shipped in v0.4.0), and the example owner is a role.
+- A deleted, withdrawn or weakened rule needs a MAJOR version, a CHANGELOG entry naming it and the repository owner's approval, given in v0.4.0 by reviewing the gate-weakening report before the release (common §8, README "Changing a guideline").
 - Gate-weakening report: `python -m guidelines_check report` lists every rule of this repository that is deleted, withdrawn or weakened since a base tag. It detects and reports; it does not block.
 
 ## 0.3.0 (2026-10-09)
