@@ -174,9 +174,9 @@ New general rules in common §4, numbered after GEN-13 **[call]**:
 | GEN-16 | A change must not remove an assertion, widen a tolerance, change an expected value, or regenerate a golden file, unless its brief names the behaviour change that requires it. The verifier lists every such edit in its report with the brief item that allows it | P-5 | [review] R-T; [ci] a diff scan that lists changed assertion lines for the verifier |
 | GEN-17 | The tests of every unit listed under critical paths in the project profile must fail when its code is changed: CI runs mutation testing on those units with the tool named in each language file, and each surviving mutant on a changed line is killed by a new test or recorded as equivalent with a one-line reason. Score floors stay in the process guidelines. DATA-9 becomes the destructive-code case of this rule | P-5 | [ci] per language file; [review] R-T |
 | GEN-18 | A new direct dependency must: exist on its official registry under the exact name used; have been published at least 30 days before it is added, unless the change is a security fix that names the advisory **[call]**; carry a licence on the project's allow list; and have a one-line reason in the change that says why the standard library or an existing dependency does not serve. Each language file names the tool or setting that enforces the age floor where one exists | P-7 | [ci] dependency diff check; [review] R-T |
-| GEN-19 | No agent session may add, extend or renew an entry in `lint-suppressions.yaml`, loosen a baseline configuration, or add to a test-exclusion list on its own. Each such change needs the owner's approval of a one-paragraph summary (rule, scope, reason, expiry), recorded as §8.6 describes. An agent may propose the change; the gate fails until the approval exists | P-10 | [ci] approval check (§8.6); [review] R-T |
+| GEN-19 | No agent session may add, extend or renew an entry in `lint-suppressions.yaml`, loosen a baseline configuration, or add to a test-exclusion list on its own. Each such change needs the owner's approval of a one-paragraph summary (rule, scope, reason, expiry). In v0.4.0 the gate detects and reports every such change for the owner (§8.6); it does not block | P-10 | [ci] gate-weakening report (§8.6); [review] R-T |
 
-GEN-19 keeps a human decision where common §6 had one ("only the code owner adds an entry") and makes it checkable, so it is not a loosening.
+GEN-19 keeps the human decision common §6 already had ("only the code owner adds an entry") and adds a report that makes every such change visible, so it is not a loosening.
 
 ### 8.2 Every rule decidable
 
@@ -202,7 +202,7 @@ A script in this repository (Python standard library only, so it needs no instal
 
 ### 8.5 Changes to the guidelines themselves
 
-With agents also editing this repository, a change that loosens or withdraws a rule is the cheapest way to make every project's gate green. The self-check of §8.4 therefore also fails when a rule row is deleted, a [lint] enforcer becomes [review], a number in a rule gets looser, or a "must" becomes "should", unless the change bumps the MAJOR version and its CHANGELOG entry names the rule. Such a change also needs the owner's approval, recorded as §8.6 describes.
+With agents also editing this repository, a change that loosens or withdraws a rule is the cheapest way to make every project's gate green. The self-check of §8.4 therefore also fails when a rule row is deleted, a [lint] enforcer becomes [review], a number in a rule gets looser, or a "must" becomes "should", unless the change bumps the MAJOR version and its CHANGELOG entry names the rule. Such a change also needs the owner's approval; in v0.4.0 it appears in the gate-weakening report (§8.6).
 
 ### 8.6 The few human checkpoints (owner, 2026-11-01)
 
@@ -213,7 +213,9 @@ The owner decided that very few human checkpoints remain. Everything else is don
 | A project suppression entry, a loosened baseline setting, or a test exclusion | a one-paragraph summary: rule, scope, reason, expiry | GEN-19 |
 | A loosened or withdrawn rule in this repository (a MAJOR version) | the CHANGELOG entry naming the rule and the reason | §8.5 |
 
-The approval must be recorded where an agent session cannot write it, and the gate must check it **[call]**: an approving review by the owner's own account on the repository host for a file protected by `CODEOWNERS`, or a commit signed with a key only the owner holds where there is no host review. Agents commit under the owner's name in some repositories, so the commit author alone is not proof. The process guidelines pick the mechanism per repository; this repository states only that the approval must be outside an agent's reach and checked by the gate.
+**v0.4.0: detection only (owner, 2026-11-01).** Agent sessions use the owner's own repository-host account, and the host plan offers no branch protection for private repositories, so no approval can yet be recorded outside an agent's reach. In v0.4.0 the gate therefore does not block: it produces a **gate-weakening report** listing every change that would need the owner's approval (each rule deleted, withdrawn or weakened in this repository, and in projects every suppression entry, loosened baseline setting or test exclusion). The report is printed by the local hook and written to the CI job summary, and the owner reviews it with the final product.
+
+**From v0.5.0: signed releases (owner, 2026-11-01).** The owner will sign releases with a hardware security key, so an approval becomes a signature only the owner can make. That is a separate design.
 
 ### 8.7 What the owner checks in the final product
 
