@@ -65,6 +65,6 @@ Predictable code states its bounds, owners, lifetimes and failure classes (P-1 t
 | OBS-2, OBS-4, OBS-13, OBS-16 | sloglint, spancheck, forbidigo, depguard, gosec `G108`; ruff `LOG`, `G`; ESLint `no-console`, `no-restricted-imports` | lint |
 | OBS-1 | telemetry schema check in CI | test |
 | OBS-7, OBS-8, OBS-11, OBS-14, OBS-17 | in-memory exporter tests, health tests | test |
-| OBS-3, OBS-5, OBS-6, OBS-9, OBS-10, OBS-12, OBS-15, OBS-18 | rubric questions R-11b to R-11d and R-11f to R-11j (R-7a and R-6a for OBS-12) | review |
+| OBS-1, OBS-3, OBS-5, OBS-6, OBS-8 to OBS-12, OBS-15, OBS-16, OBS-18 | rubric questions R-11a to R-11j, R-12b (R-7a and R-6a for OBS-12) | review |
 
 Per-language rules that implement these: [Go §3.3](go-coding-guidelines.md#33-logging-metrics-and-tracing), CPP-PRE-9, CPP-PRE-10, TS-PRE-9, TS-PRE-10, TS-SAF-4, PY-PRE-9, SH-PRE-7, SH-SAF-4, PB-PRE-9 to PB-PRE-11.

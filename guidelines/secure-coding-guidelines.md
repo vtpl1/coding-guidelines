@@ -28,6 +28,7 @@
 |---|---|---|
 | SEC-1, SEC-2 | schema validation, fuzz targets, contract tests | lint, test |
 | SEC-3 to SEC-7, SEC-11 | gosec, ruff `S` rules, ESLint restrictions, secret scan, bidichk | lint, ci |
+| SEC-3, SEC-5 | rubric questions R-12a, R-7c | review |
 | SEC-8, SEC-10 | log scan, contract tests, rubric questions R-6a, R-6b, R-5b | test, review |
 | SEC-9 | tests for the denied, unverifiable and unavailable cases | test |
 | SEC-12 | lockfile verification, licence gate, vulnerability scan | ci |

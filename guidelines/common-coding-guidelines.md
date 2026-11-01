@@ -109,7 +109,7 @@ CI must fail on an expired entry, and on an unused `linter:` entry. The unused-e
 
 ## 7. Review rubric
 
-Each question has a stable ID that rules and verifier findings cite (`[review] R-4`). For each changed file the verifier session answers, in its report, every question that applies to the change, and fails the change on a "no". An unanswered question counts as "no". Each question is phrased so that "no" names a defect and the evidence is in the diff or the repository. A question about something the change does not contain (no concurrent task, no new dependency) is answered "yes: none in the change". A question with lettered sub-questions is "yes" only when every sub-question is "yes". An ID is never reused or renumbered; a new question takes the next free number in its block, and only when no existing question covers the rule. The general block holds at most 25 top-level questions; further distinctions are lettered sub-questions.
+Each question has a stable ID that rules and verifier findings cite (`[review] R-4`). For each changed file the verifier session answers, in its report, every question that applies to the change, and fails the change on a "no". An unanswered question counts as "no". Each question is phrased so that "no" names a defect, and its evidence comes from the diff, the repository, the brief or the gate's output. A question about something the change does not contain (no concurrent task, no new dependency) is answered "yes: none in the change", naming the files or lines checked. A question with lettered sub-questions is "yes" only when every sub-question is "yes". An ID is never reused or renumbered; a new question takes the next free number in its block, and only when no existing question covers the rule. The general block holds at most 25 top-level questions; further distinctions are lettered sub-questions.
 
 ### 7.1 General questions (every change)
 
@@ -121,9 +121,9 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-2 | Is each comment on the GEN-5 list, consistent with the code, and not replaceable by a name, a type, a named constant or an extracted function, so that with every comment except contracts removed a reader still knows what each changed function does? | P-12, GEN-5, GEN-6, GEN-13 |
 | R-2a | Is each comment the change adds or edits one of the kinds GEN-5 lists? | GEN-5 |
 | R-2b | Does every comment beside changed code agree with the code after the change? | GEN-6 |
-| R-2c | Could no comment in the change be replaced by a name, a type, a named constant or an extracted function? | GEN-5, GEN-13 |
+| R-2c | Is every comment in the change one that no name, type, named constant or extracted function could replace? | GEN-5, GEN-13 |
 | R-2d | With every comment except contracts removed, do the name, signature and types of each changed function state what it does? | P-12, GEN-13 |
-| R-2e | Does every function, method, variable, parameter and field name the change adds state purpose or meaning rather than type or implementation, with a single letter only for a loop index, a short lambda parameter or where the language file allows it? | GEN-13 |
+| R-2e | Does every function, method, variable, parameter and field name the change adds or renames state purpose or meaning rather than type or implementation, with a single letter only for a loop index, a short lambda parameter or where the language file allows it? | GEN-13 |
 | R-3 | Does every concurrent task have an owner, a stop condition and a join, and every queue a bound and a full policy? | P-1, P-2, P-3 |
 | R-3a | Does every concurrent task the change starts (goroutine, thread, promise, async task, subprocess) have an owner, a stop condition and a join? | P-1, P-3 |
 | R-3b | Does every queue the change adds or changes have a numeric bound and a stated full policy? | P-2 |
@@ -134,7 +134,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-5b | Does every error returned to a client carry a status and a stable reason code, and no internal message, path or stack? | P-4, SEC-10 |
 | R-6 | Is every log record free of personal data, credentials and secrets? | SEC-8 |
 | R-6a | Is every log record, span attribute and baggage entry the change adds or edits free of personal data, credentials, secrets and whole requests? | SEC-8, OBS-12 |
-| R-6b | Does every type the change adds that holds such a value redact itself when formatted? | SEC-8 |
+| R-6b | Does every type the change adds or changes that holds such a value redact itself when formatted? | SEC-8 |
 | R-7 | Is every input from outside the process validated before use, and does each parser have a fuzz target? | P-9 |
 | R-7a | Is every input from outside the process (including inbound trace context and baggage) parsed into a typed value and validated before use? | P-9, OBS-12 |
 | R-7b | Does each parser the change adds or changes have a fuzz target? | P-9 |
@@ -145,23 +145,23 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
 | R-10 | Do time, randomness and environment enter through injected dependencies, so the tests never sleep? | P-5 |
 | R-11 | Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? | P-11 |
-| R-11a | Does each request type or operation the change adds to a service export latency, traffic, errors and saturation, with errors labelled by reason code, never by message? | OBS-8 |
-| R-11b | Does each queue, pool and buffer the change adds export its depth, its capacity and a counter for each full-policy action, and each task scope its in-flight count? | P-2, P-3, OBS-9 |
+| R-11a | Does each request type or operation the change adds or changes in a service export latency, traffic, errors and saturation, with errors labelled by reason code, never by message? | OBS-8 |
+| R-11b | Does each queue, pool and buffer the change adds or changes export its depth, its capacity and a counter for each full-policy action, and each task scope its in-flight count? | P-2, P-3, OBS-9 |
 | R-11c | Does every metric label value the change adds come from a closed set, with no identifier (user, request, session, device, file path, raw URL, error message) as a value? | OBS-10 |
 | R-11d | Does every per-item path the change adds or changes (frame, packet, row) count instead of logging, log a state change once or at a bounded rate, and export through a bounded queue that drops with a counter and never blocks the work? | OBS-18 |
 | R-11e | Is every log event name and key, metric name, unit and label, span name and reason code the change adds or renames listed in the telemetry schema, and does every rename or removal follow the project's API versioning? | OBS-1 |
 | R-11f | Do the names and units the change adds follow the OpenTelemetry semantic conventions where one exists, in SI base units, with durations as histograms and counters that only increase? | OBS-3 |
-| R-11g | Does every log record the change adds use the level whose fixed meaning OBS-5 gives for its event, with rejected client input never at ERROR? | OBS-5 |
+| R-11g | Does every log record the change adds or changes use the level whose fixed meaning OBS-5 gives for its event, with rejected client input never at ERROR? | OBS-5 |
 | R-11h | Is every error the change handles logged once, by the code that stops propagating it, and never by code that returns it? | OBS-6 |
 | R-11i | Does every process boundary the change adds (RPC, HTTP, message queue) carry W3C Trace Context injected and extracted by the transport layer, not by a handler? | OBS-11 |
 | R-11j | Does each program whose start the change adds or changes emit one INFO start record, a build-information metric with its version, commit and toolchain version, and its effective configuration with secrets redacted? | OBS-15 |
-| R-12 | Does the change use only vetted security mechanisms? | P-9 |
+| R-12 | Does the change use only vetted cryptography and keep debug access off the public listener? | P-9 |
 | R-12a | Does every cryptographic primitive, mode and padding in the change come from a vetted library, and every security-relevant random value from a CSPRNG? | SEC-3 |
-| R-12b | Is every debug or profiling endpoint the change adds (profiler, variable dump, admin handler) served on a separate listener bound to loopback or behind authentication, never on the public listener? | OBS-16 |
+| R-12b | Is every debug or profiling endpoint the change adds or changes (profiler, variable dump, admin handler) served on a separate listener bound to loopback or behind authentication, never on the public listener? | OBS-16 |
 
 ### 7.2 Destructive code (R-D)
 
-These questions apply to every change in a unit listed under DATA-10, and to every destructive operation a change adds outside such a unit; R-D10 applies to every change. Terms are those of the [data-safety coding guidelines](data-safety-coding-guidelines.md) §2: a deletion is classified by what its selection depends on, not by its name. For each "yes" the verifier session gives `path:line` evidence in its report: the line of the read, check, bound, test or statement that makes it true.
+These questions apply to every change in a unit listed under DATA-10, and to every destructive operation a change adds or changes outside such a unit; R-D10 applies to every change. Terms are those of the [data-safety coding guidelines](data-safety-coding-guidelines.md) §2: a deletion is classified by what its selection depends on, not by its name. For each "yes" the verifier session gives `path:line` evidence in its report: the line of the read, check, bound, test or statement that makes it true. A "yes: none in the change" names the files or lines checked.
 
 | Id | Question | Rules |
 |---|---|---|
@@ -191,8 +191,9 @@ These questions apply to every change in a unit listed under DATA-10, and to eve
 | R-D7c | Is logging of destructive operations per batch or per state change, never per item? | DATA-7, OBS-18 |
 | R-D8 | Does each destructive path have tests that use fakes to inject each failure (the read fails, times out, returns empty, returns partial, the process stops between steps), each asserting that nothing beyond the policy was destroyed? | DATA-8 |
 | R-D9 | Did mutation testing run on the changed units listed under DATA-10, and is every surviving mutant on a changed line killed by a new test or recorded as equivalent with a one-line reason? | DATA-9, GEN-17 |
-| R-D10 | Does every destructive operation the change adds sit in a unit named for that purpose and listed in the "Critical paths" table of the project profile against CA-6? | DATA-10 |
-| R-D11 | Does each unit that both reads an authority and destroys data state its failure direction, is that direction *keep data* unless the unit is a policy deletion within DATA-3 and DATA-4 that states *free space*, and does a *keep data* unit do nothing and alert on a failed, partial or out-of-range read? | DATA-11, SEC-9 |
+| R-D10 | Does every destructive operation the change adds or changes sit in a unit named for that purpose and listed in the "Critical paths" table of the project profile against CA-6? | DATA-10 |
+| R-D10a | Does every deletion the change treats as not destructive delete only a cache or derived data that the code itself rebuilds from a source it names? | DATA-10 |
+| R-D11 | Does each unit that both reads an authority and destroys data state its failure direction, is that direction *keep data* unless the unit is a policy deletion within DATA-3 and DATA-4 that states *free space*, and does a *keep data* unit do nothing and alert on a failed, timed-out, partial or out-of-range read? | DATA-11, SEC-9 |
 
 ### 7.3 Test and gate integrity (R-T)
 
