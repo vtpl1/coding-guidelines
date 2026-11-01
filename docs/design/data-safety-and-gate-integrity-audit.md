@@ -25,6 +25,7 @@
 | DATA-5 | [review] | [review] R-D5 | Whether data can be rebuilt from a named source, or its removal is stated as intended, is in documents, not code |
 | DATA-6 | [review]; [test] crash-point tests where the store allows | [review] R-D6; [test] crash-point tests where the store allows | Crash-safe ordering and its stated reason need reading the code; not every store allows crash-point tests |
 | DATA-7 | [review]; [test] OBS-17 | [review] R-D7; [test] OBS-17 | Tests prove the counters fire; the verifier checks every destructive operation has them |
+| DATA-8 | [test] | [test]; [review] R-D8 | Final review: tests prove each injected failure, and the verifier checks that every failure DATA-8 lists (including the authority-identity, confirmation, clock and filesystem cases of ruling R31) has its test; no `[test]` mark is removed |
 | DATA-9 | [ci] per language file; [review] | [ci] per language file; [review] R-D9 | CI runs mutation testing; the verifier checks each surviving mutant is killed or recorded |
 | DATA-10 | [review] | [review] R-D10 | Whether a unit is listed under critical paths is in the project profile |
 | DATA-11 | [review] | [review] R-D11 | The stated failure direction is a design choice no tool can check |
@@ -85,7 +86,7 @@ The language files (Go, C++, TypeScript, Python, shell, protobuf) are audited in
 | GO-TST-7 | [ci] `go test` | [ci] `go test`; [lint] testableexamples | An example without `// Output:` compiles but never runs; testableexamples finds it |
 | GO-TST-8 | [review] | [review] R-10a | R-10 asks for injected time and randomness, not the specific in-memory server and test-random hook, so R-10a was added |
 
-New Go rows (no old enforcer): GO-TOOL-6 (GEN-17, DATA-9: Gremlins v0.6.0), GO-MOD-23 (GEN-18: proxy `.info` age check), GO-PRE-31 (DATA-1: errcheck, nilerr, nilnil `only-two: false`, nilnesserr), GO-TST-9 (GEN-14: forbidigo skip pattern, build-constraint scan), GO-TST-10 (GEN-15: assertion scan; golangci-lint v2.14.0 has no such linter). GO-MOD-24 (GEN-20, ruling R24: a tool that GEN-20 puts in Go is a `cmd/<name>` binary built with `CGO_ENABLED=0`, linted and tested like any other package; `[ci]` `CGO_ENABLED=0` build of every `cmd/` binary that imports, directly or transitively, no GO-SAF-2 allow-listed package, `[review]` R-9i).
+New Go rows (no old enforcer): GO-TOOL-6 (GEN-17, DATA-9: Gremlins v0.6.0), GO-MOD-23 (GEN-18: module index age check, the `Timestamp` proxy.golang.org first cached the version, with the proxy `.info` `Time` only as a fallback after the final review; index API checked at https://index.golang.org/ on 2026-11-01), GO-PRE-31 (DATA-1: errcheck, nilerr, nilnil `only-two: false`, nilnesserr), GO-TST-9 (GEN-14: forbidigo skip pattern, build-constraint scan), GO-TST-10 (GEN-15: assertion scan; golangci-lint v2.14.0 has no such linter). GO-MOD-24 (GEN-20, ruling R24: a tool that GEN-20 puts in Go is a `cmd/<name>` binary built with `CGO_ENABLED=0`, linted and tested like any other package; `[ci]` `CGO_ENABLED=0` build of every `cmd/` binary that imports, directly or transitively, no GO-SAF-2 allow-listed package, `[review]` R-9i).
 
 ## C++ file
 
