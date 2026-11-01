@@ -72,6 +72,28 @@ class LintCitedTests(unittest.TestCase):
         files["configs/README.md"] = _readme("| a | t | GO-PRE-1 to GO-PRE-5 | x |\n")
         self.assertEqual(_run("lint-cited", files), [])
 
+    def test_lint_cited_range_endpoints_alone_do_not_cover_the_middle(self) -> None:
+        files = _go(*(_rule(f"GO-PRE-{n}") for n in range(1, 4)))
+        files["configs/README.md"] = _readme("| a | t | GO-PRE-1, GO-PRE-3 | x |\n")
+        found = _run("lint-cited", files)
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0][2].startswith("GO-PRE-2 "))
+
+    def test_lint_cited_ignores_readme_prose(self) -> None:
+        files = _go(_rule("GO-PRE-1"), _rule("GO-PRE-2"))
+        files["configs/README.md"] = (
+            _readme("| a | t | GO-PRE-1 | x |\n")
+            + "\n## Rules no baseline file can express\n\n- GO-PRE-2 is covered by review.\n"
+        )
+        found = _run("lint-cited", files)
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0][2].startswith("GO-PRE-2 "))
+
+    def test_lint_cited_ignores_ids_in_other_readme_columns(self) -> None:
+        files = _go(_rule("GO-PRE-1"))
+        files["configs/README.md"] = _readme("| GO-PRE-1 | GO-PRE-1 | GEN-2 | GO-PRE-1 |\n")
+        self.assertEqual(len(_run("lint-cited", files)), 1)
+
     def test_lint_cited_accepts_wildcard_in_readme_column(self) -> None:
         files = _go(_rule("GO-STY-1"), _rule("GO-STY-2"))
         files["configs/README.md"] = _readme("| a | t | GO-STY-* | x |\n")
@@ -99,9 +121,7 @@ class LintCitedTests(unittest.TestCase):
     def test_lint_cited_expands_ranges_only_in_the_rules_enforced_column(self) -> None:
         files = _go(*(_rule(f"GO-PRE-{n}") for n in range(1, 4)))
         files["configs/README.md"] = _readme("| a | GO-PRE-1 to GO-PRE-3 | GEN-2 | x |\n")
-        found = _run("lint-cited", files)
-        self.assertEqual(len(found), 1)
-        self.assertTrue(found[0][2].startswith("GO-PRE-2 "))
+        self.assertEqual(len(_run("lint-cited", files)), 3)
 
     def test_lint_cited_skips_per_language_file_and_non_lint_rules(self) -> None:
         files = _go(
@@ -151,12 +171,24 @@ class ReviewRubricTests(unittest.TestCase):
         files = self._files(_rule("GO-PRE-1", enforcer="[lint]"))
         self.assertEqual(_run("review-rubric", files), [])
 
-    def test_review_rubric_reports_every_review_rule_for_a_numbered_list(self) -> None:
-        files = _go(_rule("GO-PRE-1", enforcer="[review] R-1"))
+    def test_review_rubric_reports_the_rubric_source_once_for_a_numbered_list(self) -> None:
+        files = _go(
+            _rule("GO-PRE-1", enforcer="[review] R-1"),
+            _rule("GO-PRE-2", enforcer="[review]"),
+        )
         files["guidelines/common-coding-guidelines.md"] = "## 7. Review rubric\n\n1. Q?\n"
         found = _run("review-rubric", files)
+        self.assertEqual(len(found), 2)
+        self.assertEqual(found[0][0], "common-coding-guidelines.md")
+        self.assertIn("no rubric questions found", found[0][2])
+        self.assertEqual(found[1][0], "go.md")
+        self.assertIn("GO-PRE-2", found[1][2])
+
+    def test_review_rubric_reports_a_missing_common_file_once(self) -> None:
+        files = _go(_rule("GO-PRE-1", enforcer="[review] R-1"))
+        found = _run("review-rubric", files)
         self.assertEqual(len(found), 1)
-        self.assertIn("R-1", found[0][2])
+        self.assertEqual(found[0][0], "common-coding-guidelines.md")
 
 
 class ObligationWordsTests(unittest.TestCase):
@@ -217,6 +249,10 @@ class ShouldConditionsTests(unittest.TestCase):
         )
         found = _run("should-conditions", files)
         self.assertEqual([line for _, line, _ in found], [6])
+
+    def test_should_conditions_ignores_an_exception_word_in_a_code_span(self) -> None:
+        files = _go(_rule("GO-PRE-1", text="A handler should log; do not write `except:` blocks."))
+        self.assertEqual(len(_run("should-conditions", files)), 1)
 
     def test_should_conditions_is_case_insensitive(self) -> None:
         files = _go(_rule("GO-PRE-1", text="Should the value be cached? Unless stale."))

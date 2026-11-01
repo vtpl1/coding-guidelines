@@ -11,6 +11,7 @@ from guidelines_check.model import Finding, Repo
 from guidelines_check.parse import (
     RUBRIC_ID,
     VERSION_LINE,
+    _SEPARATOR_ROW,
     enforcer_map,
     expand_item,
     prose_lines,
@@ -205,8 +206,8 @@ def check_links(repo: Repo) -> list[Finding]:
                     findings.append(Finding("links", path, line, message))
     return findings
 
+
 _RULES_ENFORCED_HEADER = "rules enforced"
-_SEPARATOR = re.compile(r"^\|?\s*:?-{3,}:?\s*\|")
 _RUBRIC_ID_TOKEN = re.compile(rf"(?<![\w-]){RUBRIC_ID}(?![\w-])")
 _OBLIGATION_WORDS = re.compile(
     r"\b(shall|required to|ought|need to|needs to|have to|has to|mandatory|recommended)\b",
@@ -226,7 +227,7 @@ def _readme_cited(repo: Repo, known: list[str]) -> set[str]:
     for _, line in prose_lines(text):
         if not line.lstrip().startswith("|"):
             column = None
-        elif _SEPARATOR.match(line.strip()) and previous.lstrip().startswith("|"):
+        elif _SEPARATOR_ROW.match(line.strip()) and previous.lstrip().startswith("|"):
             header = [cell.lower() for cell in split_row(previous)]
             has_column = _RULES_ENFORCED_HEADER in header
             column = header.index(_RULES_ENFORCED_HEADER) if has_column else None
@@ -240,12 +241,19 @@ def _readme_cited(repo: Repo, known: list[str]) -> set[str]:
 
 
 def check_lint_cited(repo: Repo) -> list[Finding]:
-    """Report [lint] rules that no baseline config or configs/README.md row cites."""
+    """Report [lint] rules that no baseline config or configs/README.md row cites.
+
+    The README cites a rule only through its "Rules enforced" column; any other file
+    under ``configs/`` cites a rule by mentioning its ID.
+    """
     known = [rule.id for rule in repo.rules]
     cited = _readme_cited(repo, known)
     configs_dir = repo.root / "configs"
+    readme_path = configs_dir / "README.md"
     config_text = "\n".join(
-        text for path, text in repo.files.items() if configs_dir in path.parents
+        text
+        for path, text in repo.files.items()
+        if configs_dir in path.parents and path != readme_path
     )
     findings: list[Finding] = []
     for rule in repo.rules:
@@ -262,9 +270,12 @@ def check_lint_cited(repo: Repo) -> list[Finding]:
 
 def check_review_rubric(repo: Repo) -> list[Finding]:
     """Report [review] rules that name no rubric question or name one that does not exist."""
-    common = repo.files.get(repo.root.joinpath(*_COMMON), "")
-    known = rubric_ids(common)
+    common_path = repo.root.joinpath(*_COMMON)
+    known = rubric_ids(repo.files.get(common_path, ""))
     findings: list[Finding] = []
+    if not known:
+        message = "no rubric questions found under the 'Review rubric' heading"
+        findings.append(Finding("review-rubric", common_path, 1, message))
     for rule in repo.rules:
         if rule.withdrawn or "[review]" not in rule.enforcer:
             continue
@@ -273,7 +284,7 @@ def check_review_rubric(repo: Repo) -> list[Finding]:
             message = f"{rule.id} is [review] but names no rubric question (R-n)"
             findings.append(Finding("review-rubric", rule.path, rule.line, message))
         for question in dict.fromkeys(named):
-            if question not in known:
+            if known and question not in known:
                 message = f"{rule.id} names {question}, which is not in the review rubric"
                 findings.append(Finding("review-rubric", rule.path, rule.line, message))
     return findings
