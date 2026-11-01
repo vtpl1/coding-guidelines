@@ -2,7 +2,7 @@
 
 > Rules for Bash and POSIX shell scripts. Read by every implementer and verifier session, human or agent, working on a `.sh` file, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.3.0 (2026-10-09). Base: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
+**Version:** 0.4.0 (2026-11-01). Base: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
 
 The `[ci]` scans below read the syntax tree that `shfmt --to-json` prints ([shfmt manual](https://github.com/mvdan/sh/blob/master/cmd/shfmt/shfmt.1.scd) on 2026-11-01); the project runs them, and v0.4.0 does not ship them. A shell file is every `*.sh` file and every file whose shebang names a shell (SH-TST-2); a library is a `*.lib.sh` file (SH-MOD-3). SH-SAF-3 and SH-SAF-6 also apply to the inline glue that GEN-20 (d)(4) allows in a CI workflow step, Makefile recipe, Dockerfile `RUN` instruction or `package.json` script, which is not a shell file, and the GEN-20 scan applies their checks to it.
 

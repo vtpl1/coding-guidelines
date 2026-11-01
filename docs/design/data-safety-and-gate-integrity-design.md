@@ -190,7 +190,7 @@ Applied to every change, one question per rule of §8.1. Examples: "Does this ch
 
 ### 8.4 This repository checks itself [call]
 
-A script in this repository (Python standard library only, so it needs no install; the PY rules apply to it) runs from a pre-commit hook and a GitHub Actions workflow. It fails when:
+A script in this repository (Python standard library only, so it needs no install; the PY rules apply to it) runs from a pre-commit hook (this account has no CI, owner ruling 2026-11-01). It fails when:
 
 - a rule ID appears twice, or a withdrawn ID is reused (common §8);
 - a rule in a language file is missing from that file's rule-to-enforcer map, or the map names a rule that does not exist;
@@ -213,7 +213,7 @@ The owner decided that very few human checkpoints remain. Everything else is don
 | A project suppression entry, a loosened baseline setting, or a test exclusion | a one-paragraph summary: rule, scope, reason, expiry | GEN-19 |
 | A loosened or withdrawn rule in this repository (a MAJOR version) | the CHANGELOG entry naming the rule and the reason | §8.5 |
 
-**v0.4.0: detection only (owner, 2026-11-01).** Agent sessions use the owner's own repository-host account, and the host plan offers no branch protection for private repositories, so no approval can yet be recorded outside an agent's reach. In v0.4.0 the gate therefore does not block: it produces a **gate-weakening report** listing every change that would need the owner's approval (each rule deleted, withdrawn or weakened in this repository, and in projects every suppression entry, loosened baseline setting or test exclusion). The report is printed by the local hook and written to the CI job summary, and the owner reviews it with the final product.
+**v0.4.0: detection only (owner, 2026-11-01).** Agent sessions use the owner's own repository-host account, and the host plan offers no branch protection for private repositories, so no approval can yet be recorded outside an agent's reach. In v0.4.0 the gate therefore does not block: it produces a **gate-weakening report** listing every change that would need the owner's approval (each rule deleted, withdrawn or weakened in this repository, and in projects every suppression entry, loosened baseline setting or test exclusion). The report is printed by the local pre-commit hook, and the owner reviews it with the final product.
 
 **From v0.5.0: signed releases (owner, 2026-11-01).** The owner will sign releases with a hardware security key, so an approval becomes a signature only the owner can make. That is a separate design.
 
@@ -227,7 +227,7 @@ The owner reviews behaviour, not code, so the product must make its behaviour ch
 - `guidelines/shell-coding-guidelines.md`: the destructive-operation rule of §6.5.
 - Common §4: GEN-14 to GEN-19; §7: block R-T; every file: the "should" conditions and vague-word fixes of §8.2; each language file: rows and baseline settings that enforce GEN-14, GEN-15, GEN-17 and GEN-18 where a tool exists.
 - Common §6: the approval requirement of §8.6.
-- `tools/` self-check script, `.githooks/pre-commit`, a `.github/workflows/` job, and a README section on running them (§8.4).
+- `tools/` self-check script, `.githooks/pre-commit`, and a README section on running them (§8.4).
 - `guidelines/data-safety-coding-guidelines.md`: new.
 - Each language file: DATA rows and enforcer-map lines (§6.5); enforcers changed by the audit (§7.2); version lines.
 - `configs/`: baseline changes for any rule moved to [lint], with the rule IDs cited.

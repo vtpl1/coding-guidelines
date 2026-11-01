@@ -2,7 +2,7 @@
 
 > Rules for Python code: scripts, tools and the code of Python projects. Read by every implementer and verifier session, human or agent, working on Python code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.3.0 (2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only. Python scripts and tools are used only where GEN-20 allows it (GEN-20 does not govern a product's own code): tooling inside a Python project, test harnesses, data, ML and research work, and a build, release, packaging, code-generation or CI job that depends on a library that exists only for Python; the project profile names that scope. Code that runs on a customer site or target host is Go even in a Python project (GEN-20 (a)).
+**Version:** 0.4.0 (2026-11-01). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only. Python scripts and tools are used only where GEN-20 allows it (GEN-20 does not govern a product's own code): tooling inside a Python project, test harnesses, data, ML and research work, and a build, release, packaging, code-generation or CI job that depends on a library that exists only for Python; the project profile names that scope. Code that runs on a customer site or target host is Go even in a Python project (GEN-20 (a)).
 
 ## 1. Tools
 

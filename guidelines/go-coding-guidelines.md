@@ -2,7 +2,7 @@
 
 > Rules for Go code: package and module design, multi-module repositories, errors, concurrency, memory safety, performance and testing. Read by every implementer and verifier session, human or agent, working on Go code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.3.0 (2026-10-09), written against Go 1.27. Bases: [Go memory model](https://go.dev/ref/mem), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), [module layout](https://go.dev/doc/modules/layout), [go.mod reference](https://go.dev/ref/mod). [Effective Go](https://go.dev/doc/effective_go) is background only: it is not updated for generics, modules or iterators. The [Google Go Style Guide](https://google.github.io/styleguide/go/) is a secondary reference. Go adds a performance section (§5) to the common section order.
+**Version:** 0.4.0 (2026-11-01), written against Go 1.27. Bases: [Go memory model](https://go.dev/ref/mem), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), [module layout](https://go.dev/doc/modules/layout), [go.mod reference](https://go.dev/ref/mod). [Effective Go](https://go.dev/doc/effective_go) is background only: it is not updated for generics, modules or iterators. The [Google Go Style Guide](https://google.github.io/styleguide/go/) is a secondary reference. Go adds a performance section (§5) to the common section order.
 
 ## 1. Tools
 
@@ -157,7 +157,7 @@ A project tags the packages that run per item on a throughput-critical path (per
 | GO-TST-2 | Helpers call `t.Helper()` first; temporary paths, environment and contexts come from `t.TempDir`, `t.Setenv` and `t.Context` | [lint] thelper, usetesting, tparallel |
 | GO-TST-3 | No sleeping tests: synchronise on channels, an injected clock or `testing/synctest` | [lint] forbidigo `time.Sleep` |
 | GO-TST-4 | Concurrent units are tested inside `synctest.Test`, which uses a fake clock, joins every goroutine in the bubble and fails on deadlock (`go doc testing/synctest`). Code that blocks on real I/O uses a goroutine-leak check instead. Soak runs record the `goroutineleak` profile (Go 1.27) | [test] |
-| GO-TST-5 | Golden files under `testdata/` only for outputs a specification fixes byte for byte, regenerated with an `-update` flag and reviewed as a specification change | [review] R-8b, R-T3 |
+| GO-TST-5 | Golden files under `testdata/` only for outputs a specification fixes byte for byte, regenerated using an `-update` flag and reviewed as a specification change | [review] R-8b, R-T3 |
 | GO-TST-6 | Every parser and protocol decoder has a native fuzz target (`FuzzXxx`) with a seed corpus in `testdata/fuzz/`; a crash becomes a regression seed | [ci] |
 | GO-TST-7 | Examples are `Example…` functions that compile and run, never code in comments. An example without an `// Output:` comment is compiled but not run, so each has one ([testableexamples](https://github.com/maratori/testableexamples) on 2026-11-01) | [ci] `go test`; [lint] testableexamples |
 | GO-TST-8 | Network code under `synctest` uses `httptest.NewTestServer`; deterministic crypto tests use `testing/cryptotest.SetGlobalRandom` | [review] R-10a |

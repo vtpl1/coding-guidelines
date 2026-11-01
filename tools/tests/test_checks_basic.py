@@ -115,9 +115,21 @@ class VersionsTests(unittest.TestCase):
 
 
 class RegistryTests(unittest.TestCase):
-    def test_enabled_checks_are_registered(self) -> None:
-        self.assertEqual(ENABLED, ("unique-ids", "versions", "enforcer-map", "links"))
-        self.assertTrue(set(ENABLED) <= set(CHECKS))
+    def test_every_registered_check_is_enabled_by_default(self) -> None:
+        self.assertEqual(
+            ENABLED,
+            (
+                "unique-ids",
+                "versions",
+                "enforcer-map",
+                "links",
+                "lint-cited",
+                "review-rubric",
+                "obligation-words",
+                "should-conditions",
+            ),
+        )
+        self.assertEqual(set(ENABLED), set(CHECKS))
 
 
 class CliTests(unittest.TestCase):

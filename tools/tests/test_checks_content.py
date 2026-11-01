@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from guidelines_check.checks import CHECKS, ENABLED, PENDING
+from guidelines_check.checks import CHECKS
 from guidelines_check.parse import load_repo, rubric_ids
 from tests.repo_fixture import make_repo
 
@@ -259,16 +259,6 @@ class ShouldConditionsTests(unittest.TestCase):
         self.assertEqual(_run("should-conditions", files), [])
         files = _go(_rule("GO-PRE-1", text="SHOULD cache."))
         self.assertEqual(len(_run("should-conditions", files)), 1)
-
-
-class PendingTests(unittest.TestCase):
-    def test_pending_checks_are_registered_but_not_enabled(self) -> None:
-        self.assertEqual(
-            PENDING, ("lint-cited", "review-rubric", "obligation-words", "should-conditions")
-        )
-        for name in PENDING:
-            self.assertIn(name, CHECKS)
-            self.assertNotIn(name, ENABLED)
 
 
 if __name__ == "__main__":

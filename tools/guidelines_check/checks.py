@@ -326,6 +326,4 @@ CHECKS: dict[str, Check] = {
     "should-conditions": check_should_conditions,
 }
 
-ENABLED: tuple[str, ...] = ("unique-ids", "versions", "enforcer-map", "links")
-
-PENDING: tuple[str, ...] = ("lint-cited", "review-rubric", "obligation-words", "should-conditions")
+ENABLED: tuple[str, ...] = tuple(CHECKS)
