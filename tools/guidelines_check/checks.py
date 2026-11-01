@@ -3,6 +3,7 @@
 import os
 import re
 from collections.abc import Callable
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -10,6 +11,7 @@ from guidelines_check.model import Finding, Repo
 from guidelines_check.parse import (
     _SEPARATOR_ROW,
     RUBRIC_ID,
+    SUPPRESSIONS_FILE,
     VERSION_LINE,
     enforcer_map,
     expand_item,
@@ -87,12 +89,33 @@ def check_versions(repo: Repo) -> list[Finding]:
     return findings
 
 
+_NO_MAP = (
+    "no rule-to-enforcer map table (a heading containing 'Rule-to-enforcer map' "
+    "with a table under it)"
+)
+
+
+def _needs_map(repo: Repo, path: Path) -> bool:
+    """Return whether ``path`` is a guideline file other than the common file."""
+    guidelines_dir = repo.root / "guidelines"
+    return (
+        guidelines_dir in path.parents
+        and path.suffix == ".md"
+        and path != repo.root.joinpath(*_COMMON)
+    )
+
+
 def check_enforcer_map(repo: Repo) -> list[Finding]:
-    """Report map entries that name no rule of the file and rules the map leaves out."""
+    """Report a guideline file without a map, map entries that name no rule, rules left out.
+
+    Every file under ``guidelines/`` except the common file must have the map.
+    """
     findings: list[Finding] = []
     for path, text in repo.files.items():
         rows = enforcer_map(path, text)
         if not rows:
+            if _needs_map(repo, path):
+                findings.append(Finding("enforcer-map", path, 1, _NO_MAP))
             continue
         rules = [rule for rule in repo.rules if rule.path == path]
         known = [rule.id for rule in rules]
@@ -315,6 +338,90 @@ def check_should_conditions(repo: Repo) -> list[Finding]:
     return findings
 
 
+_SUPPRESSION_START = re.compile(r"^- ([A-Za-z_]+):(?: (.*))?$")
+_SUPPRESSION_FIELD = re.compile(r"^  ([A-Za-z_]+):(?: (.*))?$")
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_QUOTES = ('"', "'")
+_QUOTED_MIN = 2  # the two quote characters
+
+Field = tuple[int, str]
+
+
+def _scalar(raw: str | None) -> str:
+    """Return a YAML scalar without its quotes or a trailing comment; empty if there is none."""
+    value = (raw or "").strip()
+    if len(value) >= _QUOTED_MIN and value[0] in _QUOTES and value[-1] == value[0]:
+        return value[1:-1]
+    return value.split(" #", 1)[0].strip()
+
+
+def _suppression_entries(
+    path: Path, text: str
+) -> tuple[list[tuple[int, dict[str, Field]]], list[Finding]]:
+    """Parse the list of flat mappings in ``lint-suppressions.yaml``.
+
+    The shape is closed: each entry starts with ``- key: value`` and continues with
+    ``  key: value`` lines; blank lines, ``#`` comments and an empty list ``[]`` are allowed.
+    Any other line is a finding, so a file this parser cannot read never passes silently.
+    """
+    entries: list[tuple[int, dict[str, Field]]] = []
+    findings: list[Finding] = []
+    for number, line in enumerate(text.split("\n"), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or (stripped == "[]" and not entries):
+            continue
+        start = _SUPPRESSION_START.match(line.rstrip())
+        field = _SUPPRESSION_FIELD.match(line.rstrip())
+        match = start or field
+        value = _scalar(match.group(2)) if match is not None else ""
+        if match is None or not value or (field is not None and not entries):
+            message = f"cannot parse {stripped!r}: expected '- key: value' or '  key: value'"
+            findings.append(Finding("suppression-expiry", path, number, message))
+            continue
+        if start is not None:
+            entries.append((number, {}))
+        fields = entries[-1][1]
+        key = match.group(1)
+        if key in fields:
+            message = f"cannot parse {stripped!r}: '{key}' appears twice in one entry"
+            findings.append(Finding("suppression-expiry", path, number, message))
+            continue
+        fields[key] = (number, value)
+    return entries, findings
+
+
+def check_suppression_expiry(repo: Repo, today: date | None = None) -> list[Finding]:
+    """Report an entry of ``lint-suppressions.yaml`` whose expiry date is before ``today``.
+
+    Also reports an entry without a readable ``expires:`` date and any line the parser cannot
+    read. A repository without the file has no entries. ``today`` defaults to the UTC date.
+    """
+    path = repo.root / SUPPRESSIONS_FILE
+    text = repo.files.get(path)
+    if text is None:
+        return []
+    current = today if today is not None else datetime.now(tz=UTC).date()
+    entries, findings = _suppression_entries(path, text)
+    for start, fields in entries:
+        subject = f"entry for {fields.get('path', (start, '(no path)'))[1]}"
+        if "expires" not in fields:
+            message = f"{subject} has no 'expires:' field"
+            findings.append(Finding("suppression-expiry", path, start, message))
+            continue
+        line, value = fields["expires"]
+        try:
+            expires = date.fromisoformat(value) if _ISO_DATE.match(value) else None
+        except ValueError:
+            expires = None
+        if expires is None:
+            message = f"{subject}: expires {value!r} is not a YYYY-MM-DD date"
+            findings.append(Finding("suppression-expiry", path, line, message))
+        elif expires < current:
+            message = f"{subject} expired on {expires.isoformat()} (today is {current.isoformat()})"
+            findings.append(Finding("suppression-expiry", path, line, message))
+    return findings
+
+
 CHECKS: dict[str, Check] = {
     "unique-ids": check_unique_ids,
     "versions": check_versions,
@@ -324,6 +431,7 @@ CHECKS: dict[str, Check] = {
     "review-rubric": check_review_rubric,
     "obligation-words": check_obligation_words,
     "should-conditions": check_should_conditions,
+    "suppression-expiry": check_suppression_expiry,
 }
 
 ENABLED: tuple[str, ...] = tuple(CHECKS)

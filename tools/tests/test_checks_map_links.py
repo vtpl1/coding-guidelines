@@ -117,8 +117,30 @@ class EnforcerMapCheckTests(unittest.TestCase):
         text = _go_file(["| GO-TOOL-1, GO-PRE-1 | a | ci |"], rules)
         self.assertEqual(self._run({"guidelines/go-coding-guidelines.md": text}), [])
 
-    def test_enforcer_map_ignores_files_without_a_map(self) -> None:
+    def test_enforcer_map_does_not_need_a_map_in_the_common_file(self) -> None:
         self.assertEqual(self._run({"guidelines/common-coding-guidelines.md": GO_RULES}), [])
+
+    def test_enforcer_map_reports_a_language_file_without_a_map(self) -> None:
+        text = "# Go\n\n" + GO_RULES
+        findings = self._run({"guidelines/go-coding-guidelines.md": text})
+        self.assertEqual(
+            findings,
+            [
+                (
+                    "go-coding-guidelines.md",
+                    1,
+                    "no rule-to-enforcer map table (a heading containing "
+                    "'Rule-to-enforcer map' with a table under it)",
+                )
+            ],
+        )
+
+    def test_enforcer_map_reports_a_map_heading_without_a_table(self) -> None:
+        text = "# Go\n\n" + GO_RULES + "\n## 8. Rule-to-enforcer map\n\nTo do.\n"
+        findings = self._run({"guidelines/go-coding-guidelines.md": text})
+        self.assertEqual(
+            [(name, line) for name, line, _ in findings], [("go-coding-guidelines.md", 1)]
+        )
 
     def test_enforcer_map_does_not_accept_an_id_defined_in_another_file(self) -> None:
         other = "| GEN-1 | A rule. | P-1 | [review] |\n"

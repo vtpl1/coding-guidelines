@@ -44,7 +44,14 @@ def _build_parser() -> argparse.ArgumentParser:
     report.add_argument(
         "--summary", type=Path, metavar="PATH", help="also append the report to this file"
     )
-    commands.add_parser("gate", help="run the pre-commit gate: lint, types, tests, checks, report")
+    gate = commands.add_parser(
+        "gate", help="run the pre-commit gate: lint, types, tests, checks, report"
+    )
+    gate.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="check the working tree even when files the checks read differ from the index",
+    )
     return parser
 
 
@@ -106,7 +113,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stderr.write(f"not a guidelines repository (no guidelines/ directory): {root}\n")
         return 2
     if args.command == "gate":
-        return run_gate(root)
+        return run_gate(root, allow_dirty=args.allow_dirty)
     if args.command == "report":
         return _run_report(root, args.base, args.summary)
     repo = load_repo(root)

@@ -12,8 +12,9 @@ RULE_PREFIXES: frozenset[str] = frozenset(
 
 VERSION_LINE = re.compile(r"^\*\*Version:\*\*\s+(\d+\.\d+\.\d+)", re.MULTILINE)
 _RULE_ID = re.compile(rf"^({'|'.join(sorted(RULE_PREFIXES))})-([A-Z]+-)?[0-9]+$")
-_WITHDRAWN = re.compile(r"Withdrawn in v\d+\.\d+\.\d+:")
-_TOP_LEVEL_FILES = ("README.md", "CHANGELOG.md")
+_WITHDRAWN = re.compile(r"^Withdrawn in v\d+\.\d+\.\d+:")  # the rule cell begins with it
+SUPPRESSIONS_FILE = "lint-suppressions.yaml"
+_TOP_LEVEL_FILES = ("README.md", "CHANGELOG.md", SUPPRESSIONS_FILE)
 _SEPARATOR_ROW = re.compile(r"^\|?\s*:?-{3,}:?\s*\|")
 _FENCE = re.compile(r"^ {0,3}(```|~~~)")
 _MAP_HEADERS = frozenset({"rule", "rules"})
@@ -86,7 +87,7 @@ def _rule_from_row(path: Path, number: int, cells: list[str]) -> Rule | None:
         text=cells[1],
         principle=cells[2] if len(cells) >= _CELLS_WITH_PRINCIPLE else None,
         enforcer=cells[-1],
-        withdrawn=_WITHDRAWN.search(cells[1]) is not None,
+        withdrawn=_WITHDRAWN.match(cells[1]) is not None,
     )
 
 

@@ -127,6 +127,7 @@ class RegistryTests(unittest.TestCase):
                 "review-rubric",
                 "obligation-words",
                 "should-conditions",
+                "suppression-expiry",
             ),
         )
         self.assertEqual(set(ENABLED), set(CHECKS))

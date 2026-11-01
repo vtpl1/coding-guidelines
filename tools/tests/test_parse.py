@@ -26,8 +26,9 @@ IGNORED_TEXT = """| ID | Principle | Enforcer |
 | GO-PRE-1 | A real rule. | P-4 | [lint] |
 """
 
-WITHDRAWN_TEXT = """| GEN-9 | Old. Withdrawn in v0.5.0: superseded by GEN-10. | P-1 | [review] |
+WITHDRAWN_TEXT = """| GEN-9 | Withdrawn in v0.5.0: superseded by GEN-10. | P-1 | [review] |
 | GEN-10 | Live rule. | P-1 | [review] |
+| GEN-11 | Live rule that quotes the marker "Withdrawn in v0.5.0: x" later. | P-1 | [review] |
 """
 
 
@@ -76,7 +77,10 @@ class ParseRulesTests(unittest.TestCase):
 
     def test_parse_rules_marks_withdrawn(self) -> None:
         rules = parse_rules(Path("common.md"), WITHDRAWN_TEXT)
-        self.assertEqual([(r.id, r.withdrawn) for r in rules], [("GEN-9", True), ("GEN-10", False)])
+        self.assertEqual(
+            [(r.id, r.withdrawn) for r in rules],
+            [("GEN-9", True), ("GEN-10", False), ("GEN-11", False)],
+        )
 
 
 class LoadRepoTests(unittest.TestCase):

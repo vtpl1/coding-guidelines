@@ -10,7 +10,8 @@ from guidelines_check.model import Repo
 from guidelines_check.parse import decode_text, in_scope, repo_from_files
 
 _TIMEOUT_SECONDS = 30
-_REPOSITORY_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY")
+_INDEX_ENV = "GIT_INDEX_FILE"
+_REPOSITORY_ENV = ("GIT_DIR", "GIT_WORK_TREE", _INDEX_ENV, "GIT_OBJECT_DIRECTORY")
 
 
 class GitError(Exception):
@@ -61,16 +62,19 @@ class RefError(GitError):
 
 
 def run_program(
-    argv: Sequence[str], *, cwd: Path, timeout: float
+    argv: Sequence[str], *, cwd: Path, timeout: float, keep_index: bool = False
 ) -> "subprocess.CompletedProcess[bytes]":
     """Run ``argv`` (an executable's full path, then its arguments) in ``cwd``; return its output.
 
     The one place in this package that starts a program: no shell, a timeout, and the environment
-    without the variables that point git at another repository (a git hook sets them). Raises
+    without the variables that point git at another repository (a git hook sets them).
+    ``keep_index`` passes ``GIT_INDEX_FILE`` on, so git compares against the index the commit is
+    made from (``git commit -a`` hands the hook a temporary index). Raises
     ``subprocess.CalledProcessError`` on a non-zero exit and ``subprocess.TimeoutExpired`` when
     the program does not finish in ``timeout`` seconds; both carry the captured output as bytes.
     """
-    env = {name: value for name, value in os.environ.items() if name not in _REPOSITORY_ENV}
+    dropped = set(_REPOSITORY_ENV) - ({_INDEX_ENV} if keep_index else set())
+    env = {name: value for name, value in os.environ.items() if name not in dropped}
     return subprocess.run(
         list(argv),
         check=True,

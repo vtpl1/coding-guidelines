@@ -15,14 +15,17 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
+from unittest import mock
 
 from guidelines_check.cli import main
 from guidelines_check.gate import (
     EXIT_ENVIRONMENT,
     EXIT_FAILED,
     EXIT_OK,
+    GATED_PATHS,
     find_venv_bin,
     run_gate,
+    uncommitted_paths,
 )
 from guidelines_check.gate import main as gate_main
 from guidelines_check.gitref import GitError, run_git, run_program
@@ -62,19 +65,27 @@ def _make_venv(root: Path, layout: str, tools: Sequence[str] = ("ruff", "mypy", 
 
 @dataclass
 class FakeRunner:
-    """Stands in for ``run_program``: records every call and fails or times out on request."""
+    """Stands in for ``run_program``: records every call and fails or times out on request.
+
+    Git calls (the working-tree check) go to ``git_calls`` with their ``keep_index`` flag; every
+    other call goes to ``calls``.
+    """
 
     fail_at: str | None = None
     time_out_at: str | None = None
     cannot_start_at: str | None = None
     outputs: dict[str, bytes] = field(default_factory=dict)
     calls: list[tuple[list[str], Path, float]] = field(default_factory=list)
+    git_calls: list[tuple[list[str], Path, bool]] = field(default_factory=list)
 
     def __call__(
-        self, argv: Sequence[str], *, cwd: Path, timeout: float
+        self, argv: Sequence[str], *, cwd: Path, timeout: float, keep_index: bool = False
     ) -> "subprocess.CompletedProcess[bytes]":
-        self.calls.append((list(argv), cwd, timeout))
         name = Path(argv[0]).stem
+        if name == "git":
+            self.git_calls.append((list(argv), cwd, keep_index))
+        else:
+            self.calls.append((list(argv), cwd, timeout))
         key = " ".join([name, *argv[1:]])
         stdout = b"".join(data for fragment, data in self.outputs.items() if fragment in key)
         if self.cannot_start_at is not None and self.cannot_start_at in key:
@@ -86,9 +97,9 @@ class FakeRunner:
         return subprocess.CompletedProcess(list(argv), 0, stdout, b"")
 
 
-def _run_gate(root: Path, runner: FakeRunner) -> tuple[int, str, str]:
+def _run_gate(root: Path, runner: FakeRunner, *, allow_dirty: bool = False) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
-    code = run_gate(root, runner, out, err)
+    code = run_gate(root, runner, out, err, allow_dirty=allow_dirty)
     return code, out.getvalue(), err.getvalue()
 
 
@@ -281,6 +292,162 @@ class RunGateTests(unittest.TestCase):
             )
 
 
+_REAL_WHICH = shutil.which
+
+
+def _which_without_git(name: str, path: str | None = None) -> str | None:
+    return None if name == "git" else _REAL_WHICH(name, path=path)
+
+
+_GIT_MISSING = "git is not installed or not on PATH"
+_IDENTITY = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
+
+
+def _committed_repo(root: Path) -> str:
+    """Make ``root`` a git repository with README.md committed; return git's full path."""
+    git = shutil.which("git")
+    if git is None:
+        raise AssertionError(_GIT_MISSING)
+    (root / "guidelines").mkdir()
+    (root / "README.md").write_bytes(b"one\n")
+    run_git(root, "init", "-q")
+    run_git(root, "add", ".")
+    run_git(root, *_IDENTITY, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "base")
+    return git
+
+
+class WorkingTreeTests(unittest.TestCase):
+    """The checks read the files on disk, so the gate refuses files that differ from the index."""
+
+    def test_clean_tree_asks_git_with_the_hook_index_then_runs_every_step(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _make_venv(root, "bin")
+            runner = FakeRunner()
+            code, _, _ = _run_gate(root, runner)
+            self.assertEqual(code, EXIT_OK)
+            self.assertEqual(len(runner.calls), len(EXPECTED_STEPS))
+            commands = [argv[1:] for argv, _, _ in runner.git_calls]
+            self.assertEqual(
+                commands,
+                [
+                    ["--no-optional-locks", "diff", "--name-only", "-z", "--", *GATED_PATHS],
+                    [
+                        "--no-optional-locks",
+                        "ls-files",
+                        "--others",
+                        "--exclude-standard",
+                        "-z",
+                        "--",
+                        *GATED_PATHS,
+                    ],
+                ],
+            )
+            self.assertTrue(all(keep for _, _, keep in runner.git_calls))
+            self.assertTrue(all(cwd == root for _, cwd, _ in runner.git_calls))
+
+    def test_gated_paths_are_every_path_the_checks_read(self) -> None:
+        self.assertEqual(
+            GATED_PATHS,
+            (
+                "guidelines",
+                "configs",
+                "tools",
+                "README.md",
+                "CHANGELOG.md",
+                "lint-suppressions.yaml",
+                ".githooks",
+            ),
+        )
+
+    def test_unstaged_change_fails_before_any_tool_runs(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _make_venv(root, "bin")
+            runner = FakeRunner(outputs={"diff --name-only": b"README.md\0tools/x.py\0"})
+            code, _, err = _run_gate(root, runner)
+            self.assertEqual(code, EXIT_FAILED)
+            self.assertEqual(runner.calls, [])
+            self.assertIn("pre-commit: ERROR: ", err)
+            self.assertIn("unstaged changes: README.md, tools/x.py", err)
+            self.assertIn("--allow-dirty", err)
+
+    def test_untracked_file_fails_before_any_tool_runs(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _make_venv(root, "bin")
+            runner = FakeRunner(outputs={"ls-files --others": b"guidelines/new.md\0"})
+            code, _, err = _run_gate(root, runner)
+            self.assertEqual(code, EXIT_FAILED)
+            self.assertEqual(runner.calls, [])
+            self.assertIn("untracked files: guidelines/new.md", err)
+
+    def test_allow_dirty_skips_the_check_and_says_so(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _make_venv(root, "bin")
+            runner = FakeRunner(outputs={"diff --name-only": b"README.md\0"})
+            code, _, err = _run_gate(root, runner, allow_dirty=True)
+            self.assertEqual(code, EXIT_OK)
+            self.assertEqual(runner.git_calls, [])
+            self.assertEqual(len(runner.calls), len(EXPECTED_STEPS))
+            self.assertIn("pre-commit: WARNING: --allow-dirty", err)
+
+    def test_git_failure_fails_the_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _make_venv(root, "bin")
+            runner = FakeRunner(fail_at="diff --name-only")
+            code, _, err = _run_gate(root, runner)
+            self.assertEqual(code, EXIT_FAILED)
+            self.assertEqual(runner.calls, [])
+            self.assertIn("pre-commit: ERROR: cannot compare the working tree", err)
+
+    def test_missing_git_exits_2(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _make_venv(root, "bin")
+            runner = FakeRunner()
+            with mock.patch("guidelines_check.gate.shutil.which", _which_without_git):
+                code, _, err = _run_gate(root, runner)
+            self.assertEqual(code, EXIT_ENVIRONMENT)
+            self.assertEqual(runner.calls, [])
+            self.assertIn("git is not installed", err)
+
+    def test_real_git_reports_unstaged_and_untracked_files_under_gated_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            git = _committed_repo(root)
+            self.assertEqual(uncommitted_paths(root, git, run_program), ([], []))
+            (root / "README.md").write_bytes(b"two\n")
+            run_git(root, "add", "README.md")
+            (root / "notes.txt").write_bytes(b"outside the gated paths\n")
+            self.assertEqual(uncommitted_paths(root, git, run_program), ([], []))
+            (root / "README.md").write_bytes(b"three\n")
+            (root / "guidelines" / "new.md").write_bytes(b"new\n")
+            self.assertEqual(
+                uncommitted_paths(root, git, run_program), (["README.md"], ["guidelines/new.md"])
+            )
+
+    def test_real_git_compares_against_the_index_the_hook_was_given(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            git = _committed_repo(root)
+            (root / "README.md").write_bytes(b"two\n")
+            other_index = root / ".git" / "other-index"
+            shutil.copy(root / ".git" / "index", other_index)
+            with mock.patch.dict(os.environ, {"GIT_INDEX_FILE": str(other_index)}):
+                run_program(
+                    [git, "-C", str(root), "add", "README.md"],
+                    cwd=root,
+                    timeout=30,
+                    keep_index=True,
+                )
+                staged_elsewhere = uncommitted_paths(root, git, run_program)
+            self.assertEqual(staged_elsewhere, ([], []))
+            self.assertEqual(uncommitted_paths(root, git, run_program), (["README.md"], []))
+
+
 class RunProgramTests(unittest.TestCase):
     def test_returns_stdout_bytes(self) -> None:
         result = run_program(
@@ -326,6 +493,15 @@ class RunProgramTests(unittest.TestCase):
                 os.environ["GIT_INDEX_FILE"] = previous
         self.assertEqual(result.stdout.decode("utf-8").strip(), "unset")
 
+    def test_keep_index_passes_on_only_the_hook_index(self) -> None:
+        code = "import os; print(os.environ.get('GIT_INDEX_FILE'), os.environ.get('GIT_DIR'))"
+        hook_env = {"GIT_INDEX_FILE": "somewhere", "GIT_DIR": "elsewhere"}
+        with mock.patch.dict(os.environ, hook_env):
+            result = run_program(
+                [sys.executable, "-c", code], cwd=Path.cwd(), timeout=30, keep_index=True
+            )
+        self.assertEqual(result.stdout.decode("utf-8").split(), ["somewhere", "None"])
+
 
 class GateCommandTests(unittest.TestCase):
     def test_gate_command_exits_2_without_a_venv(self) -> None:
@@ -335,6 +511,16 @@ class GateCommandTests(unittest.TestCase):
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 code = main(["--root", str(root), "gate"])
+            self.assertEqual(code, EXIT_ENVIRONMENT)
+            self.assertIn("tools/.venv is missing", err.getvalue())
+
+    def test_gate_command_accepts_allow_dirty(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            (root / "guidelines").mkdir()
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code = main(["--root", str(root), "gate", "--allow-dirty"])
             self.assertEqual(code, EXIT_ENVIRONMENT)
             self.assertIn("tools/.venv is missing", err.getvalue())
 
