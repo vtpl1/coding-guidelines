@@ -54,7 +54,7 @@
 | GO-MOD-21 | Standard library first, including `uuid` (Go 1.27) and `encoding/json/v2`. A new third-party module passes the project's licence and intake check | P-7 | [lint] depguard; [ci] |
 | GO-MOD-22 | Denied imports: `log` (use `log/slog`), `io/ioutil`, `github.com/pkg/errors`, weak crypto packages (`crypto/md5`, `crypto/sha1`, `crypto/des`, `crypto/rc4` outside non-security use), `go.uber.org/automaxprocs` | P-7 | [lint] depguard |
 | GO-MOD-23 | GEN-18 in Go: Go has no setting that refuses a module version younger than an age. CI checks every module the change adds as a direct `require` (no `// indirect`) through the module proxy's `$GOPROXY/<module>/@v/<version>.info` endpoint, with the module path case-encoded ([GOPROXY protocol](https://go.dev/ref/mod#goproxy-protocol) on 2026-11-01). The check fails when the version is not found (the module does not exist under that name or version), when the `Time` field is missing, or when `Time` is less than 30 days before the date of the change. A change that names the security advisory it fixes is exempt from the 30-day floor only: a version that is not found still fails, and the licence and one-line reason of GEN-18 are still required. `Time` is the version's commit time, which its author sets, so the verifier session still answers R-T5b | P-7 | [ci] proxy `.info` age check; [review] R-T5a, R-T5b, R-T5c, R-T5d |
-| GO-MOD-24 | GEN-20 in Go: a tool that GEN-20 puts in Go (an installer, updater, maintenance, setup, health, diagnostics, build, release, packaging, code-generation or CI tool) is a `cmd/<name>` binary of a module of the repository, laid out as GO-MOD-2 says, built as one static binary with `CGO_ENABLED=0` unless a package on the allow-list of GO-SAF-2 needs cgo, and linted and tested by the rules of this file like any other package | P-6 | [ci] `CGO_ENABLED=0` build of every `cmd/` binary; [review] R-9i |
+| GO-MOD-24 | GEN-20 in Go: a tool that GEN-20 puts in Go (an installer, updater, maintenance, setup, health, diagnostics, build, release, packaging, code-generation or CI tool) is a `cmd/<name>` binary of a module of the repository, laid out as GO-MOD-2 says, built as one static binary with `CGO_ENABLED=0` unless a package on the allow-list of GO-SAF-2 needs cgo, and linted and tested by the rules of this file like any other package | P-6 | [ci] `CGO_ENABLED=0` build of every `cmd/` binary that imports no package on the GO-SAF-2 allow-list; [review] R-9i |
 
 ## 3. Predictability
 
@@ -171,13 +171,12 @@ A project tags the packages that run per item on a throughput-critical path (per
 | GO-STY-*, GO-TOOL-2, GO-TOOL-4 | gofumpt, goimports, lll, revive, modernize, `go fix -diff` | lint, ci |
 | GO-TOOL-5, GO-TOOL-6 | tool scan, `go tool gremlins unleash --diff` on critical-path packages | ci |
 | GO-MOD-1, GO-MOD-3 to GO-MOD-5, GO-MOD-7, GO-MOD-8, GO-MOD-12, GO-MOD-18, GO-MOD-19, GO-MOD-21, GO-MOD-22 | revive, forbidigo, depguard, ireturn, protogetter, gomoddirectives | lint |
-| GO-MOD-2, GO-MOD-14 to GO-MOD-17, GO-MOD-20, GO-MOD-23 | regenerate-and-diff of `gen/`, `go.mod` scan, `GOWORK=off` run, `go mod verify`, `go mod tidy -diff`, proxy `.info` age check | ci |
+| GO-MOD-2, GO-MOD-14 to GO-MOD-17, GO-MOD-20, GO-MOD-23, GO-MOD-24 | regenerate-and-diff of `gen/`, `go.mod` scan, `GOWORK=off` run, `go mod verify`, `go mod tidy -diff`, proxy `.info` age check, `CGO_ENABLED=0` build of `cmd/` binaries | ci |
 | GO-PRE-1 to GO-PRE-5, GO-PRE-31 | errcheck, errorlint, wrapcheck, err113, errname, nilnil, nilerr, nilnesserr, forbidigo | lint |
 | GO-PRE-7, GO-PRE-9, GO-PRE-13 to GO-PRE-15 | govet, contextcheck, containedctx, noctx, forbidigo, modernize | lint |
 | GO-PRE-17, GO-PRE-18, GO-PRE-20, GO-PRE-26, GO-PRE-29 | sloglint, spancheck, forbidigo, depguard, gosec | lint |
 | GO-PRE-22, GO-PRE-23, GO-PRE-24, GO-PRE-25 | errcheck, bodyclose, sqlclosecheck, rowserrcheck, forbidigo, exhaustive | lint |
 | GO-SAF-1, GO-SAF-2 | `go test -race`, `-asan`, allow-list check | ci |
-| GO-MOD-24 | `CGO_ENABLED=0` build of every `cmd/` binary | ci |
 | GO-TOOL-1, GO-TOOL-3 | `GOTOOLCHAIN=local` build, toolchain version check, `go vet`, `govulncheck`, `go test -race` per platform | ci |
 | GO-SAF-3, GO-SAF-4, GO-SAF-7 to GO-SAF-10 | govet, modernize, forbidigo, gosec | lint |
 | GO-PERF-1 to GO-PERF-3 | benchmarks with allocs budget, depguard hot profile, gocritic `hugeParam`, `rangeValCopy`, `deferInLoop` | test, lint |
