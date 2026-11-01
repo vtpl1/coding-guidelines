@@ -9,7 +9,7 @@ RULE_PREFIXES: frozenset[str] = frozenset(
     {"GEN", "GO", "CPP", "TS", "PY", "SH", "PB", "SEC", "OBS", "DATA"}
 )
 
-_RULE_ID = re.compile(r"^(GEN|GO|CPP|TS|PY|SH|PB|SEC|OBS|DATA)-([A-Z]+-)?[0-9]+$")
+_RULE_ID = re.compile(rf"^({'|'.join(sorted(RULE_PREFIXES))})-([A-Z]+-)?[0-9]+$")
 _WITHDRAWN = re.compile(r"Withdrawn in v\d+\.\d+\.\d+:")
 _TOP_LEVEL_FILES = ("README.md", "CHANGELOG.md")
 _SEPARATOR_ROW = re.compile(r"^\|?\s*:?-{3,}:?\s*\|")
@@ -78,7 +78,8 @@ def _rule_from_row(path: Path, number: int, cells: list[str]) -> Rule | None:
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    """Read UTF-8 text without a BOM; text mode already turns CRLF into LF."""
+    return path.read_text(encoding="utf-8-sig")
 
 
 def load_repo(root: Path) -> Repo:

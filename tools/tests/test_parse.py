@@ -2,7 +2,6 @@
 
 import tempfile
 import unittest
-from dataclasses import astuple
 from pathlib import Path
 
 from guidelines_check.parse import RULE_PREFIXES, load_repo, parse_rules, split_row
@@ -82,16 +81,23 @@ class ParseRulesTests(unittest.TestCase):
 
 class LoadRepoTests(unittest.TestCase):
     def test_load_repo_handles_crlf_and_bom(self) -> None:
+        text = "| GEN-1 | First line rule. | P-1 | [review] |\n" + GO_TEXT
         with tempfile.TemporaryDirectory() as raw:
-            lf = make_repo(Path(raw) / "lf", {"guidelines/go.md": GO_TEXT})
-            crlf = make_repo(
-                Path(raw) / "crlf",
-                {"guidelines/go.md": "﻿" + GO_TEXT.replace("\n", "\r\n")},
+            root = make_repo(
+                Path(raw), {"guidelines/go.md": "﻿" + text.replace("\n", "\r\n")}
             )
-            expected = [astuple(r)[:1] + astuple(r)[2:] for r in load_repo(lf).rules]
-            actual = [astuple(r)[:1] + astuple(r)[2:] for r in load_repo(crlf).rules]
-            self.assertEqual(len(expected), 2)
-            self.assertEqual(actual, expected)
+            repo = load_repo(root)
+            loaded = repo.files[root / "guidelines" / "go.md"]
+            self.assertNotIn("\r", loaded)
+            self.assertNotIn("﻿", loaded)
+            self.assertEqual(
+                [(r.id, r.line, r.enforcer) for r in repo.rules],
+                [
+                    ("GEN-1", 1, "[review]"),
+                    ("GO-TOOL-1", 6, "[ci]"),
+                    ("GO-PRE-1", 10, "[lint] errcheck"),
+                ],
+            )
 
     def test_load_repo_collects_expected_files(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

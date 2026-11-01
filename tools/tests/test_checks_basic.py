@@ -91,6 +91,15 @@ class VersionsTests(unittest.TestCase):
             )
             self.assertEqual(CHECKS["versions"](load_repo(root)), [])
 
+    def test_versions_says_missing_when_readme_is_absent(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = make_repo(Path(raw), {"guidelines/a.md": _guideline("0.4.0")})
+            findings = CHECKS["versions"](load_repo(root))
+            self.assertEqual(
+                [(f.path.name, f.message) for f in findings],
+                [("README.md", "README.md is missing")],
+            )
+
     def test_versions_flags_guideline_without_version_line(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = make_repo(
@@ -138,6 +147,20 @@ class CliTests(unittest.TestCase):
             code, _, err = self._run(["--root", str(clean), "--check", "no-such-check"])
             self.assertEqual(code, 2)
             self.assertIn("no-such-check", err)
+
+    def test_cli_rejects_nonexistent_root(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            missing = Path(raw) / "no-such-dir"
+            code, out, err = self._run(["--root", str(missing)])
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn(str(missing), err)
+
+    def test_cli_rejects_root_without_guidelines_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = make_repo(Path(raw), {"README.md": _guideline("0.4.0")})
+            code, out, err = self._run(["--root", str(root)])
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn(str(root), err)
 
     def test_cli_rejects_unknown_option(self) -> None:
         self.assertEqual(self._run(["--bogus"])[0], 2)

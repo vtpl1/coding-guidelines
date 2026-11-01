@@ -59,7 +59,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 2
 
-    repo = load_repo(args.root.resolve())
+    root = args.root.resolve()
+    if not (root / "guidelines").is_dir():
+        print(f"not a guidelines repository (no guidelines/ directory): {root}", file=sys.stderr)
+        return 2
+    repo = load_repo(root)
     findings: list[Finding] = []
     for name in names:
         findings.extend(CHECKS[name](repo))

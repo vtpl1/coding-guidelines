@@ -42,7 +42,9 @@ def _version_of(text: str) -> tuple[str, int] | None:
 def check_versions(repo: Repo) -> list[Finding]:
     """Report guideline versions that differ from the README and a missing changelog entry."""
     readme_path = repo.root / "README.md"
-    readme = _version_of(repo.files.get(readme_path, ""))
+    if readme_path not in repo.files:
+        return [Finding("versions", readme_path, 1, "README.md is missing")]
+    readme = _version_of(repo.files[readme_path])
     if readme is None:
         return [Finding("versions", readme_path, 1, "README.md has no '**Version:** X.Y.Z' line")]
     expected = readme[0]
