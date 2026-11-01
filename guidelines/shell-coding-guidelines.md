@@ -61,6 +61,7 @@
 | Rules | Check | Kind |
 |---|---|---|
 | SH-TOOL-1, SH-SAF-1, SH-SAF-2, SH-SAF-5, SH-STY-1 | ShellCheck | lint |
+| SH-STY-3, SH-TST-2 | suppression scan, ShellCheck job over every shell file | ci |
 | SH-TOOL-2 | shfmt `-d` | lint |
 | SH-MOD-1 | line-count check, rubric | ci, review |
-| SH-PRE-*, SH-SAF-3, SH-SAF-4 | rubric | review |
+| SH-MOD-2, SH-MOD-3, SH-PRE-*, SH-SAF-3, SH-SAF-4, SH-STY-2, SH-TST-1 | rubric | review |

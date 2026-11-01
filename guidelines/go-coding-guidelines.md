@@ -162,15 +162,16 @@ A project tags the packages that run per item on a throughput-critical path (per
 
 | Rules | Check | Kind |
 |---|---|---|
-| GO-STY-*, GO-TOOL-4 | gofumpt, goimports, lll, revive, modernize, `go fix -diff` | lint, ci |
-| GO-MOD-1, GO-MOD-3 to GO-MOD-5, GO-MOD-7, GO-MOD-8, GO-MOD-12, GO-MOD-18, GO-MOD-19, GO-MOD-22 | revive, forbidigo, depguard, ireturn, protogetter, gomoddirectives | lint |
+| GO-STY-*, GO-TOOL-2, GO-TOOL-4 | gofumpt, goimports, lll, revive, modernize, `go fix -diff` | lint, ci |
+| GO-MOD-1, GO-MOD-3 to GO-MOD-5, GO-MOD-7, GO-MOD-8, GO-MOD-12, GO-MOD-18, GO-MOD-19, GO-MOD-21, GO-MOD-22 | revive, forbidigo, depguard, ireturn, protogetter, gomoddirectives | lint |
 | GO-MOD-14 to GO-MOD-17, GO-MOD-20 | `go.mod` scan, `GOWORK=off` run, `go mod verify`, `go mod tidy -diff` | ci |
 | GO-PRE-1 to GO-PRE-5 | errcheck, errorlint, wrapcheck, err113, errname, nilnil, nilerr, forbidigo | lint |
 | GO-PRE-7, GO-PRE-9, GO-PRE-13 to GO-PRE-15 | govet, contextcheck, containedctx, noctx, forbidigo, modernize | lint |
 | GO-PRE-17, GO-PRE-18, GO-PRE-20, GO-PRE-26, GO-PRE-29 | sloglint, spancheck, forbidigo, depguard, gosec | lint |
 | GO-PRE-22, GO-PRE-23, GO-PRE-24, GO-PRE-25 | errcheck, bodyclose, sqlclosecheck, rowserrcheck, forbidigo, exhaustive | lint |
 | GO-SAF-1, GO-SAF-2 | `go test -race`, `-asan`, allow-list check | ci |
+| GO-TOOL-1, GO-TOOL-3 | `GOTOOLCHAIN=local` build, toolchain version check, `go vet`, `govulncheck`, `go test -race` per platform | ci |
 | GO-SAF-3, GO-SAF-4, GO-SAF-7 to GO-SAF-10 | govet, modernize, forbidigo, gosec | lint |
 | GO-PERF-1, GO-PERF-2 | benchmarks with allocs budget, depguard hot profile | test, lint |
 | GO-TST-2, GO-TST-3, GO-TST-6, GO-TST-7 | thelper, usetesting, forbidigo, fuzz presence check | lint, ci |
-| GO-MOD-2, GO-MOD-6, GO-MOD-9 to GO-MOD-11, GO-MOD-13, GO-PRE-6, GO-PRE-8, GO-PRE-10 to GO-PRE-12, GO-PRE-16, GO-PRE-19, GO-PRE-21, GO-PRE-27, GO-PRE-28, GO-PRE-30, GO-SAF-5, GO-SAF-6, GO-SAF-11, GO-PERF-3 to GO-PERF-6, GO-TST-1, GO-TST-4, GO-TST-5, GO-TST-8 | rubric and tests | review, test |
+| GO-MOD-2, GO-MOD-6, GO-MOD-9 to GO-MOD-11, GO-MOD-13, GO-PRE-6, GO-PRE-8, GO-PRE-10 to GO-PRE-12, GO-PRE-16, GO-PRE-19, GO-PRE-21, GO-PRE-27, GO-PRE-28, GO-PRE-30, GO-TOOL-5, GO-SAF-5, GO-SAF-6, GO-SAF-11, GO-PERF-3 to GO-PERF-6, GO-TST-1, GO-TST-4, GO-TST-5, GO-TST-8 | rubric and tests | review, test |

@@ -69,6 +69,6 @@
 
 | Rules | Check | Kind |
 |---|---|---|
-| CPP-PRE-1 to CPP-PRE-5, CPP-PRE-8, CPP-SAF-1, CPP-SAF-7, CPP-STY-* | clang-tidy, clang-format | lint |
-| CPP-TOOL-*, CPP-SAF-3 to CPP-SAF-6, CPP-SAF-8 | CMake presets, sanitizer and fuzz jobs | ci |
-| CPP-MOD-1, CPP-MOD-3, CPP-PRE-6, CPP-PRE-7, CPP-PRE-9, CPP-PRE-10, CPP-SAF-2 | rubric, TSan, ASan | review, ci |
+| CPP-MOD-2, CPP-MOD-4, CPP-PRE-1 to CPP-PRE-5, CPP-PRE-8, CPP-SAF-1, CPP-SAF-7, CPP-STY-* | clang-tidy, clang-format | lint |
+| CPP-TOOL-*, CPP-SAF-3 to CPP-SAF-6, CPP-SAF-8, CPP-TST-1 | CMake presets, sanitizer and fuzz jobs | ci |
+| CPP-MOD-1, CPP-MOD-3, CPP-PRE-6, CPP-PRE-7, CPP-PRE-9, CPP-PRE-10, CPP-SAF-2, CPP-TST-2 | rubric, TSan, ASan | review, ci |

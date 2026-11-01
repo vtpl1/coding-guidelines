@@ -116,7 +116,7 @@ class VersionsTests(unittest.TestCase):
 
 class RegistryTests(unittest.TestCase):
     def test_enabled_checks_are_registered(self) -> None:
-        self.assertEqual(ENABLED, ("unique-ids", "versions"))
+        self.assertEqual(ENABLED, ("unique-ids", "versions", "enforcer-map", "links"))
         self.assertTrue(set(ENABLED) <= set(CHECKS))
 
 

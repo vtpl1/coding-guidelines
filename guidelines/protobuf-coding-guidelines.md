@@ -67,8 +67,8 @@ A contract is the strongest seam in a system (P-7): every rule here keeps it sta
 
 | Rules | Check | Kind |
 |---|---|---|
-| PB-MOD-1, PB-MOD-2, PB-PRE-4, PB-STY-1, PB-STY-2, PB-STY-4 | buf lint (`STANDARD`, `COMMENTS`), buf format | lint |
+| PB-TOOL-1, PB-MOD-1, PB-MOD-2, PB-PRE-4, PB-STY-1, PB-STY-2, PB-STY-4 | buf lint (`STANDARD`, `COMMENTS`), buf format | lint |
 | PB-PRE-1, PB-PRE-2 | buf breaking | lint |
-| PB-SAF-1, PB-PRE-8 | protovalidate rules, validation tests | lint, test |
+| PB-SAF-1, PB-PRE-8, PB-TST-2 | protovalidate rules, validation tests | lint, test |
 | PB-TOOL-2, PB-MOD-4, PB-TST-1 | generator pin check, hash check, round-trip tests | ci |
-| PB-PRE-3, PB-PRE-5 to PB-PRE-7, PB-PRE-9 to PB-PRE-11, PB-SAF-2 to PB-SAF-4 | rubric, contract and health tests | review, test |
+| PB-MOD-3, PB-STY-3, PB-PRE-3, PB-PRE-5 to PB-PRE-7, PB-PRE-9 to PB-PRE-11, PB-SAF-2 to PB-SAF-4 | rubric, contract and health tests | review, test |

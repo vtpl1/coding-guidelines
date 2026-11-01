@@ -67,8 +67,8 @@
 
 | Rules | Check | Kind |
 |---|---|---|
-| PY-TOOL-2, PY-PRE-9, PY-STY-*, PY-SAF-* | ruff with the baseline rule set | lint |
-| PY-PRE-1, PY-PRE-8 | mypy strict | lint |
+| PY-TOOL-2, PY-MOD-2, PY-MOD-3, PY-PRE-2 to PY-PRE-4, PY-PRE-7, PY-PRE-9, PY-STY-*, PY-SAF-* | ruff with the baseline rule set | lint |
+| PY-TOOL-3, PY-PRE-1, PY-PRE-8 | mypy strict | lint |
 | PY-MOD-5 | `pip install --require-hashes` or lock file install | ci |
-| PY-TST-* | test matrix on Linux and Windows | ci |
+| PY-TOOL-1, PY-TST-* | test matrix on Linux and Windows | ci |
 | PY-MOD-1, PY-MOD-4, PY-PRE-5, PY-PRE-6 | rubric | review |

@@ -1,6 +1,7 @@
 """Read the guidelines repository and parse its Markdown rule tables."""
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
 
 from guidelines_check.model import Repo, Rule
@@ -14,6 +15,10 @@ _WITHDRAWN = re.compile(r"Withdrawn in v\d+\.\d+\.\d+:")
 _TOP_LEVEL_FILES = ("README.md", "CHANGELOG.md")
 _SEPARATOR_ROW = re.compile(r"^\|?\s*:?-{3,}:?\s*\|")
 _MAP_HEADERS = frozenset({"rule", "rules"})
+_MAP_HEADING = "rule-to-enforcer map"
+_ID_PARTS = re.compile(r"^((?:[A-Z]+-)+)([0-9]+)$")
+_WILDCARD = re.compile(r"^((?:[A-Z]+-)+)\*$")
+_RANGE = re.compile(r"^(\S+)\s+to\s+(\S+)$")
 
 
 def split_row(line: str) -> list[str]:
@@ -75,6 +80,101 @@ def _rule_from_row(path: Path, number: int, cells: list[str]) -> Rule | None:
         enforcer=cells[-1],
         withdrawn=_WITHDRAWN.search(cells[1]) is not None,
     )
+
+
+def _drop_notes(spec: str) -> str:
+    """Remove text in parentheses (a note after an ID), keeping nesting balanced."""
+    kept: list[str] = []
+    depth = 0
+    for char in spec:
+        if char == "(":
+            depth += 1
+        elif char == ")" and depth > 0:
+            depth -= 1
+        elif depth == 0:
+            kept.append(char)
+    return "".join(kept)
+
+
+def expand_item(item: str, known: Sequence[str]) -> set[str]:
+    """Expand one ID, ``A to B`` range or wildcard; raise ``ValueError(item)`` if none match."""
+    wildcard = _WILDCARD.match(item)
+    if wildcard is not None:
+        matched = {name for name in known if name.startswith(wildcard.group(1))}
+    elif (span := _RANGE.match(item)) is not None:
+        low, high = _ID_PARTS.match(span.group(1)), _ID_PARTS.match(span.group(2))
+        if (
+            low is None
+            or high is None
+            or low.group(1) != high.group(1)
+            or span.group(1) not in known
+            or span.group(2) not in known
+        ):
+            raise ValueError(item)
+        first, last = int(low.group(2)), int(high.group(2))
+        matched = set()
+        for name in known:
+            parts = _ID_PARTS.match(name)
+            if parts is not None and parts.group(1) == low.group(1):
+                if first <= int(parts.group(2)) <= last:
+                    matched.add(name)
+    else:
+        matched = {item} if item in known else set()
+    if not matched:
+        raise ValueError(item)
+    return matched
+
+
+def spec_items(spec: str) -> list[str]:
+    """Return the comma-separated items of a map cell, notes removed."""
+    return [item.strip() for item in _drop_notes(spec).split(",") if item.strip()]
+
+
+def expand_spec(spec: str, known: Sequence[str]) -> set[str]:
+    """Return the rule IDs a rule-to-enforcer map cell names.
+
+    Items are comma separated. An item is an ID, ``A to B`` (same prefix and
+    section, inclusive by number), ``PREFIX-SECTION-*`` or ``PREFIX-*``. Text in
+    parentheses is a note and is ignored. An item that names no ID in ``known``
+    raises ``ValueError`` carrying that item.
+    """
+    expanded: set[str] = set()
+    for item in spec_items(spec):
+        expanded |= expand_item(item, known)
+    return expanded
+
+
+def enforcer_map(path: Path, text: str) -> list[tuple[int, str]]:
+    """Return ``(line, rules cell)`` for each row of the rule-to-enforcer map table.
+
+    The map is the first table under a heading containing "Rule-to-enforcer map";
+    the result is empty when ``text`` has no such heading or no table under it.
+    ``path`` is accepted for symmetry with ``parse_rules``.
+    """
+    del path
+    rows: list[tuple[int, str]] = []
+    in_heading = False
+    in_table = False
+    previous = ""
+    for number, line in enumerate(text.split("\n"), start=1):
+        stripped = line.lstrip()
+        if stripped.startswith("#"):
+            if in_table:
+                break
+            in_heading = _MAP_HEADING in stripped.lower()
+        elif not in_heading:
+            pass
+        elif stripped.startswith("|"):
+            if in_table:
+                cells = split_row(line)
+                if cells:
+                    rows.append((number, cells[0]))
+            elif _SEPARATOR_ROW.match(stripped) and previous.lstrip().startswith("|"):
+                in_table = True
+        elif in_table:
+            break
+        previous = line
+    return rows
 
 
 def _read(path: Path) -> str:
