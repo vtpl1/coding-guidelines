@@ -45,7 +45,18 @@ multiple-versions = "deny" # RS-MOD-2; clippy::multiple_crate_versions checks th
 skip = [] # the same crates as clippy.toml `allowed-duplicate-crates` (RS-TOOL-3)
 wildcards = "deny" # RS-MOD-2
 allow-wildcard-paths = true # workspace path dependencies carry no version
-deny = []
+deny = [
+  # RS-PRE-5: tokio is the only async runtime.
+  { crate = "async-std", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "async-executor", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "glommio", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "monoio", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "smol", reason = "RS-PRE-5: tokio is the only async runtime" },
+  # RS-SAF-3: TLS through rustls; these link a system C library and break the static build (RS-SAF-7).
+  { crate = "native-tls", reason = "RS-SAF-3: TLS through rustls" },
+  { crate = "openssl", reason = "RS-SAF-3: TLS through rustls" },
+  { crate = "openssl-sys", reason = "RS-SAF-3: TLS through rustls" },
+]
 skip-tree = []
 
 [bans.build]
