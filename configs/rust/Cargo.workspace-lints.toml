@@ -9,6 +9,8 @@ unreachable_pub = "deny" # RS-MOD-5
 missing_debug_implementations = "deny" # P-11: every public type can be logged by `{:?}`
 unused_crate_dependencies = "deny" # RS-MOD-2, GEN-18: no dependency nobody uses
 unused_must_use = "deny" # P-4, RS-PRE-2, RS-PRE-3: a `#[must_use]` result is never dropped silently
+# RS-TST-7: the model-checking cfgs of loom and shuttle are declared, so any other unknown cfg name fails.
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(loom)", "cfg(shuttle)"] }
 
 [workspace.lints.clippy]
 # Groups at deny with priority -1, so a named lint below overrides its group (RS-TOOL-2).
@@ -17,14 +19,15 @@ correctness = { level = "deny", priority = -1 }
 suspicious = { level = "deny", priority = -1 } # await_holding_lock, await_holding_refcell_ref, let_underscore_future: RS-PRE-2, RS-PRE-8
 complexity = { level = "deny", priority = -1 } # too_many_arguments, excessive_nesting: GEN-2 (RS-TOOL-3)
 perf = { level = "deny", priority = -1 }
-style = { level = "deny", priority = -1 } # missing_safety_doc: RS-SAF-2
-pedantic = { level = "deny", priority = -1 } # too_many_lines: GEN-2 (RS-TOOL-3)
+style = { level = "deny", priority = -1 } # missing_safety_doc: RS-SAF-2; upper_case_acronyms, wrong_self_convention: RS-STY-1; assertions_on_constants: RS-TST-4
+pedantic = { level = "deny", priority = -1 } # too_many_lines: GEN-2 (RS-TOOL-3); ignore_without_reason: RS-TST-3; should_panic_without_expect: RS-TST-4
 cargo = { level = "deny", priority = -1 } # multiple_crate_versions, wildcard_dependencies: RS-MOD-2
 
 # Named restriction lints (RS-TOOL-2).
 allow_attributes = "deny" # GEN-7, RS-TOOL-7: no inline `#[allow]`
 allow_attributes_without_reason = "deny" # GEN-7, RS-TOOL-7
 as_conversions = "deny" # P-4, RS-SAF-6: numeric conversions through `From`/`TryFrom`
+cfg_not_test = "deny" # GEN-14, RS-TST-3: no code hidden from the test build by `cfg(not(test))`
 cognitive_complexity = "deny" # GEN-2 (RS-TOOL-3)
 dbg_macro = "deny" # P-11, RS-PRE-12
 exit = "deny" # P-8, RS-PRE-4: the agent ends only by returning its exit code from `main`
@@ -34,6 +37,7 @@ indexing_slicing = "deny" # P-4, RS-PRE-1: `get` and pattern matching instead of
 let_underscore_must_use = "deny" # P-4, RS-PRE-2, RS-PRE-3
 map_err_ignore = "deny" # P-4, RS-PRE-1: `map_err(|_| …)` drops the source error
 mem_forget = "deny" # P-1
+min_ident_chars = "deny" # GEN-13, RS-STY-2: single-letter names only where clippy.toml allows them
 multiple_unsafe_ops_per_block = "deny" # P-1, RS-SAF-2 (FFI exception route)
 panic = "deny" # P-4, RS-PRE-1
 panic_in_result_fn = "deny" # P-4, RS-PRE-1

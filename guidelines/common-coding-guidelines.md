@@ -174,6 +174,8 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-8c | Does every test the change adds or changes pass in any order and leave no global listener, timer, mock, stubbed global or environment variable behind? | P-5 |
 | R-8d | Does every test the change adds or changes create its temporary files and directories only through the API or fixture its language file names (Python: `tempfile` or `tmp_path`, PY-TST-3), inside the test's own directory, never at a fixed path? | P-5 |
 | R-8e | Does every script the change adds or changes that changes a host, as its language file defines it (shell: SH-TST-1), have a dry-run mode that prints each change instead of making it, or a test that runs it in a disposable container? | P-5 |
+| R-8f | Does every state machine, planner and piece of code that synchronises threads itself (atomics, a lock-free structure, its own lock or queue) that the change adds or changes have the property-based or model-checking tests its language file names (Rust: RS-TST-6, RS-TST-7)? | P-5 |
+| R-8g | Does every rewrite the change adds or changes of a service whose outputs must match a legacy service's exactly have parity tests that replay recorded legacy inputs and compare every file, database row and wire message byte for byte, with each difference fixed or listed as a deliberate, documented change (Rust: RS-TST-9)? | P-5, P-13 |
 | R-9 | Can each changed unit be built and tested without the units that depend on it, does it import only what is allowed, and does importing it do no work? | P-6, P-7, P-8 |
 | R-9a | Can each changed unit be built and tested without the units that depend on it? | P-6 |
 | R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
