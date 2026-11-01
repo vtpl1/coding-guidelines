@@ -9,9 +9,9 @@ from urllib.parse import unquote
 
 from guidelines_check.model import Finding, Repo
 from guidelines_check.parse import (
+    _SEPARATOR_ROW,
     RUBRIC_ID,
     VERSION_LINE,
-    _SEPARATOR_ROW,
     enforcer_map,
     expand_item,
     prose_lines,
@@ -162,9 +162,9 @@ def _exists_exactly(path: Path, root: Path) -> bool:
     if not path.exists():
         return False
     for current in (path, *path.parents):
-        if current == root or current == current.parent:
+        if current in (root, current.parent):
             break
-        if current.name not in os.listdir(current.parent):
+        if current.name not in {entry.name for entry in current.parent.iterdir()}:
             return False
     return True
 

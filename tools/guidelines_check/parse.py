@@ -23,6 +23,8 @@ _WILDCARD = re.compile(r"^((?:[A-Z]+-)+)\*$")
 _RANGE = re.compile(r"^(\S+)\s+to\s+(\S+)$")
 _ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*)$")
 _RUBRIC_HEADING = "review rubric"
+_MIN_RULE_CELLS = 3  # ID, rule text, enforcer
+_CELLS_WITH_PRINCIPLE = 4  # ID, rule text, principle, enforcer
 RUBRIC_ID = r"R-(?:D|T)?[0-9]+[a-z]?"
 _RUBRIC_CELL = re.compile(rf"^{RUBRIC_ID}$")
 
@@ -75,14 +77,14 @@ def parse_rules(path: Path, text: str) -> list[Rule]:
 
 
 def _rule_from_row(path: Path, number: int, cells: list[str]) -> Rule | None:
-    if len(cells) < 3 or not _RULE_ID.match(cells[0]):
+    if len(cells) < _MIN_RULE_CELLS or not _RULE_ID.match(cells[0]):
         return None
     return Rule(
         id=cells[0],
         path=path,
         line=number,
         text=cells[1],
-        principle=cells[2] if len(cells) >= 4 else None,
+        principle=cells[2] if len(cells) >= _CELLS_WITH_PRINCIPLE else None,
         enforcer=cells[-1],
         withdrawn=_WITHDRAWN.search(cells[1]) is not None,
     )
@@ -121,9 +123,12 @@ def expand_item(item: str, known: Sequence[str]) -> set[str]:
         matched = set()
         for name in known:
             parts = _ID_PARTS.match(name)
-            if parts is not None and parts.group(1) == low.group(1):
-                if first <= int(parts.group(2)) <= last:
-                    matched.add(name)
+            if (
+                parts is not None
+                and parts.group(1) == low.group(1)
+                and first <= int(parts.group(2)) <= last
+            ):
+                matched.add(name)
     else:
         matched = {item} if item in known else set()
     if not matched:

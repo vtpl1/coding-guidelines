@@ -73,7 +73,6 @@ class EnforcerMapParseTests(unittest.TestCase):
         text = _go_file(["| GO-TOOL-1 | a | ci |"]) + second
         self.assertEqual([cell for _, cell in enforcer_map(Path("go.md"), text)], ["GO-TOOL-1"])
 
-
     def test_enforcer_map_ignores_hash_lines_inside_fenced_code(self) -> None:
         table = "| Rules | Check | Kind |\n|---|---|---|\n| GO-PRE-1 | x | lint |\n"
         fenced_heading = f"```\n## 8. Rule-to-enforcer map\n\n{table}```\n"

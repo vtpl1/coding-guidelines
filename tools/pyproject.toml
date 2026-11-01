@@ -11,3 +11,16 @@ dependencies = []
 
 [tool.setuptools]
 packages = ["guidelines_check"]
+
+[tool.ruff]
+extend = "../configs/python/ruff.toml"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+
+[tool.ruff.lint.per-file-ignores]
+# Owner-approved exception, see lint-suppressions.yaml (ruff S603, expires 2027-11-01).
+"guidelines_check/gitref.py" = ["S603"]

@@ -1,0 +1,6 @@
+- path: tools/guidelines_check/gitref.py
+  linter: ruff
+  rule: S603
+  owner: repository owner
+  reason: "Owner-approved 2026-11-01: git runs as an argument vector from shutil.which with no shell (PY-SAF-1); ruff S603 accepts only literal arguments"
+  expires: 2027-11-01

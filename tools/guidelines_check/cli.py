@@ -63,13 +63,13 @@ def _run_report(root: Path, base: str | None, summary: Path | None) -> int:
         base_ref = base if base is not None else default_base(root)
         base_repo = load_repo_at(root, base_ref)
     except GitError as failure:
-        print(failure, file=sys.stderr)
+        sys.stderr.write(f"{failure}\n")
         return 2
     head_repo = load_repo(root)
     base_version, head_version = _readme_version(base_repo), _readme_version(head_repo)
     if base_version is None or head_version is None:
         where = base_ref if base_version is None else "the working tree"
-        print(f"README.md at {where} has no '**Version:** X.Y.Z' line", file=sys.stderr)
+        sys.stderr.write(f"README.md at {where} has no '**Version:** X.Y.Z' line\n")
         return 2
     changes = find_changes(base_repo, head_repo)
     text = render_report(changes, base_ref)
@@ -79,7 +79,7 @@ def _run_report(root: Path, base: str | None, summary: Path | None) -> int:
     rendered = [finding.render(root) for finding in findings]
     if rendered:
         text += "\n## Release check\n\n" + "".join(f"- {line}\n" for line in rendered)
-    print(text, end="")
+    sys.stdout.write(text)
     if summary is not None:
         with summary.open("a", encoding="utf-8") as handle:
             handle.write(text)
@@ -96,15 +96,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     names: list[str] = args.check or list(ENABLED)
     unknown = [name for name in names if name not in CHECKS]
     if unknown:
-        print(
-            f"unknown check: {', '.join(unknown)} (available: {', '.join(CHECKS)})",
-            file=sys.stderr,
-        )
+        sys.stderr.write(f"unknown check: {', '.join(unknown)} (available: {', '.join(CHECKS)})\n")
         return 2
 
     root = args.root.resolve()
     if not (root / "guidelines").is_dir():
-        print(f"not a guidelines repository (no guidelines/ directory): {root}", file=sys.stderr)
+        sys.stderr.write(f"not a guidelines repository (no guidelines/ directory): {root}\n")
         return 2
     if args.command == "report":
         return _run_report(root, args.base, args.summary)
@@ -115,5 +112,5 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.file:
         findings = _only_in(findings, args.file)
     for finding in findings:
-        print(finding.render(repo.root))
+        sys.stdout.write(f"{finding.render(repo.root)}\n")
     return 1 if findings else 0

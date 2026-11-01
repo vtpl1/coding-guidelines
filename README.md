@@ -45,3 +45,30 @@ Details: [common coding guidelines §5](guidelines/common-coding-guidelines.md#5
 ## Changing a guideline
 
 Open a pull request that changes the rule, its enforcer and the baseline configuration together, with a CHANGELOG entry and the version bump of [§8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository). Each rule cites the primary source it rests on.
+
+## Checking this repository
+
+A pre-commit hook checks every commit. Set it up once:
+
+```sh
+python -m venv tools/.venv
+tools/.venv/Scripts/python -m pip install --require-hashes -r tools/requirements-dev.txt
+git config core.hooksPath .githooks
+```
+
+On Linux and macOS, use `tools/.venv/bin/python` in place of `tools/.venv/Scripts/python`.
+
+The hook runs these in order and stops at the first failure:
+
+```sh
+ruff check --ignore-noqa tools
+ruff format --check tools
+mypy tools/guidelines_check tools/tests
+cd tools && python -m unittest discover -s tests
+python -m guidelines_check
+python -m guidelines_check report
+```
+
+The first three use the pinned tools in `tools/.venv`. The last three run the unit tests, the rule checks and the gate-weakening report.
+
+In v0.4.0 the gate-weakening report does not block a commit. The hook prints it, and the owner reads it there.

@@ -83,9 +83,7 @@ class LoadRepoTests(unittest.TestCase):
     def test_load_repo_handles_crlf_and_bom(self) -> None:
         text = "| GEN-1 | First line rule. | P-1 | [review] |\n" + GO_TEXT
         with tempfile.TemporaryDirectory() as raw:
-            root = make_repo(
-                Path(raw), {"guidelines/go.md": "﻿" + text.replace("\n", "\r\n")}
-            )
+            root = make_repo(Path(raw), {"guidelines/go.md": "﻿" + text.replace("\n", "\r\n")})
             repo = load_repo(root)
             loaded = repo.files[root / "guidelines" / "go.md"]
             self.assertNotIn("\r", loaded)

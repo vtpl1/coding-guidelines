@@ -2,19 +2,24 @@
 
 import contextlib
 import io
-import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 from guidelines_check.cli import main
-from guidelines_check.gitref import RefError, default_base, load_repo_at
+from guidelines_check.gitref import (
+    GitMissingError,
+    RefError,
+    default_base,
+    load_repo_at,
+    run_git,
+)
 from guidelines_check.model import Finding
 from guidelines_check.parse import load_repo
-from guidelines_check.weakening import Change, check_release, find_changes, render_report
+from guidelines_check.weakening import Change, Kind, check_release, find_changes, render_report
 from tests.repo_fixture import make_repo
 
+GIT_MISSING = "git is not installed"
 GO_PATH = "guidelines/go-coding-guidelines.md"
 README = "# Guidelines\n\n**Version:** 0.3.0 (2026-10-09).\n"
 CHANGELOG = "# Changelog\n\n## 0.3.0 (2026-10-09)\n\n- Initial.\n"
@@ -34,16 +39,11 @@ BASE_ROWS = [
 
 
 def _git(root: Path, *args: str) -> None:
-    executable = shutil.which("git")
-    if executable is None:
-        raise unittest.SkipTest("git is not installed")
     identity = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"]
-    subprocess.run(  # noqa: S603 - argument list, resolved executable, test fixture
-        [executable, *identity, "-c", "commit.gpgsign=false", "-C", str(root), *args],
-        check=True,
-        capture_output=True,
-        timeout=30,
-    )
+    try:
+        run_git(root, *identity, "-c", "commit.gpgsign=false", *args)
+    except GitMissingError as failure:
+        raise unittest.SkipTest(GIT_MISSING) from failure
 
 
 def _git_repo(
@@ -187,7 +187,7 @@ class GitRefTests(unittest.TestCase):
             root = _git_repo(Path(raw))
             _rewrite(root, BASE_ROWS[1:])
             base = load_repo_at(root, "v0.3.0")
-            self.assertEqual([rule.id for rule in base.rules][0], "GO-PRE-1")
+            self.assertEqual(next(rule.id for rule in base.rules), "GO-PRE-1")
             self.assertEqual(base.root, root)
 
 
@@ -207,8 +207,14 @@ class CheckReleaseTests(unittest.TestCase):
 
     def test_every_non_number_kind_needs_a_major_bump(self) -> None:
         mentioned = "# Changelog\n\n## 0.4.0\n\n- GO-PRE-1 changed.\n\n## 0.3.0\n"
-        for kind in ("deleted", "withdrawn", "enforcer-weakened", "obligation-weakened"):
-            change = Change(kind, "GO-PRE-1", "before", "after")  # type: ignore[arg-type]
+        kinds: tuple[Kind, ...] = (
+            "deleted",
+            "withdrawn",
+            "enforcer-weakened",
+            "obligation-weakened",
+        )
+        for kind in kinds:
+            change = Change(kind, "GO-PRE-1", "before", "after")
             with self.subTest(kind=kind):
                 findings = _release([change], "0.3.0", "0.4.0", mentioned)
                 self.assertEqual(len(findings), 1)

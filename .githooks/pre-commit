@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Pre-commit gate: lints and tests the self-check tool, runs it, and prints the
+# gate-weakening report. Usage: git config core.hooksPath .githooks
+# Exit codes: 0 all steps passed; 1 a step failed; 2 the tool environment is missing.
+set -euo pipefail
+shopt -s inherit_errexit
+
+log() {
+  printf 'pre-commit: %s: %s\n' "$1" "$2" >&2
+}
+
+# Prints the virtual environment's script directory, or nothing if there is none.
+find_venv_bin() {
+  local root="$1"
+  if [[ -d "${root}/tools/.venv/Scripts" ]]; then
+    printf '%s\n' "${root}/tools/.venv/Scripts"
+  elif [[ -d "${root}/tools/.venv/bin" ]]; then
+    printf '%s\n' "${root}/tools/.venv/bin"
+  fi
+}
+
+run_step() {
+  local label="$1"
+  shift
+  log INFO "${label}"
+  if ! "$@"; then
+    log ERROR "${label} failed"
+    exit 1
+  fi
+}
+
+main() {
+  local root bin
+  root="$(git rev-parse --show-toplevel)"
+  bin="$(find_venv_bin "${root}")"
+  if [[ -z "${bin}" ]]; then
+    log ERROR "tools/.venv is missing; run: python -m venv tools/.venv && tools/.venv/Scripts/python -m pip install --require-hashes -r tools/requirements-dev.txt (POSIX: tools/.venv/bin/python)"
+    exit 2
+  fi
+  local ruff="${bin}/ruff" mypy="${bin}/mypy" python="${bin}/python"
+  cd "${root}"
+  run_step "ruff check" "${ruff}" check --ignore-noqa tools
+  run_step "ruff format" "${ruff}" format --check tools
+  run_step "mypy" "${mypy}" tools/guidelines_check tools/tests
+  cd tools
+  run_step "unit tests" "${python}" -m unittest discover -s tests
+  run_step "guidelines_check" "${python}" -m guidelines_check
+  run_step "gate-weakening report" "${python}" -m guidelines_check report
+}
+
+main "$@"
