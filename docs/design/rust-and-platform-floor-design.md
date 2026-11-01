@@ -27,7 +27,7 @@ Release binaries ship to customer sites with old operating systems. The release 
 ## 4. Anti-goals
 
 - A rule that makes a site agent impossible to build (for example banning every dependency that uses `unsafe` internally).
-- A platform floor that a project can lower silently.
+- A platform floor that a project can weaken silently by requiring a newer platform.
 - A performance rule applied to code that is not on a throughput-critical path.
 - Restating a common, data-safety, secure or observability rule instead of naming the Rust form that implements it.
 
@@ -57,7 +57,7 @@ Release binaries ship to customer sites with old operating systems. The release 
 
 ### 7.1 Rule (draft; the builder writes the final wording and the next free GEN number)
 
-**GEN-21 Release binaries run on the platform floor.** Every binary a release ships must run on the floor of §6, built so that no newer system library, kernel feature or CPU instruction is required. A project profile may raise the floor; lowering it, or a binary that cannot meet it, is a gate-weakening change under GEN-19 (owner approval, listed by the project's gate). A tool upgrade whose release notes drop support for any floor platform must not be adopted. The floor values are stated once, in common §4, with the date they were last reviewed; the next review is due before any toolchain in use raises its own minimum above them (the first known case: Node 27 needs glibc 2.34) **[call: review date as part of the rule]**.
+**GEN-21 Release binaries run on the platform floor.** Every binary a release ships must run on the floor of §6, built so that no newer system library, kernel feature or CPU instruction is required. A project profile may extend the floor to older platforms (ruling R5 of the implementation: the floor is the oldest platform that must keep working); a profile value, release binary or toolchain that requires a newer platform than the floor, which drops sites, or a binary that cannot meet the floor, is a gate-weakening change under GEN-19 (owner approval, listed by the project's gate). A tool upgrade whose release notes drop support for any floor platform must not be adopted. The floor values are stated once, in common §4, with the date they were last reviewed; the next review is due before any toolchain in use raises its own minimum above them (the first known case: Node 27 needs glibc 2.34) **[call: review date as part of the rule]**.
 
 Enforcer: [ci] each release binary is started (version or self-test command) in the floor test images — a RHEL 8-family container and `debian:bullseye` for Linux (these test the C library and loader, not the kernel), Windows Server 2019 (`servercore:ltsc2019` with Hyper-V isolation, or a VM) for Windows; the kernel floor is decided by checking each toolchain's documented minimum kernel at every toolchain change **[call: no VM kernel test]**; [review] with a rubric sub-question for a new release binary or a changed build configuration.
 

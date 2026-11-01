@@ -2,7 +2,7 @@
 
 > Organisation-wide coding guidelines and baseline lint configurations for every language we write. One objective drives them all: **predictable, modular code**. Read by every implementer and verifier session, human or agent; adopted by each project through a pinned version.
 
-**Version:** 1.0.0 (unreleased). Changes: [CHANGELOG.md](CHANGELOG.md).
+**Version:** 1.0.0 (2026-11-01). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Guidelines
 
