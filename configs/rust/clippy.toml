@@ -10,11 +10,12 @@ too-many-lines-threshold = 60
 excessive-nesting-threshold = 5
 cognitive-complexity-threshold = 15
 
-# GEN-13, RS-STY-2: `min_ident_chars` allows only `i` and `j` (loop indices); this list replaces clippy's
-# default, which also allows x, y, z, w and n. With clippy 0.1.99 the lint reports a single-letter function,
-# method, parameter, variable, closure parameter, field, struct, enum, variant, trait, type alias, const,
-# static, module and macro. It does not report type parameters, lifetimes, loop labels, method names in a
-# trait impl, or a trait-impl parameter that keeps the trait's name (`f` in `fmt`); a renamed one is reported.
+# GEN-13, RS-STY-2: a name that `min_ident_chars` reports is banned; `i` and `j` pass the lint everywhere and the
+# verifier checks they are loop indices. This list replaces clippy's default (also x, y, z, w and n). Informative,
+# clippy 0.1.99: reported are functions, methods, parameters, variables, closure parameters, fields, structs,
+# unions, enums, variants, traits and their associated types and consts, type aliases, consts, statics, modules,
+# macros and `use ... as` aliases; not reported are names a trait impl keeps from its trait, `no_mangle`
+# functions, `use ... as _`, `extern crate ... as`, type and const generic parameters, lifetimes and labels.
 allowed-idents-below-min-chars = ["i", "j"]
 # RS-STY-1: RFC 430 naming. An acronym is one word (`HttpServer`, not `HTTPServer`), and the naming lints
 # also check `pub` items, because every crate is part of an executable's workspace and has no outside users.
