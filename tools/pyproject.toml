@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guidelines-check"
+version = "0.4.0"
+description = "Self-checks for the coding guidelines repository."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.setuptools]
+packages = ["guidelines_check"]
