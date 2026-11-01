@@ -50,8 +50,8 @@ ignore = true # workspace crates are `publish = false` (RS-MOD-1)
 [bans]
 multiple-versions = "deny" # RS-MOD-2; clippy::multiple_crate_versions checks the same
 # clippy.toml `allowed-duplicate-crates` (RS-TOOL-3, RS-TOOL-6) lists these crates, minus a crate whose second
-# version is reached only through a build dependency (getrandom@0.2), plus a crate whose second version is used
-# only on a target outside graph.targets (cargo-deny would report a skip of it as unmatched).
+# version is reached only through a build dependency (getrandom@0.2), plus windows-sys for a project whose
+# graph.targets leaves out aarch64-pc-windows-msvc (cargo-deny would then report its skip as unmatched).
 # Approved by the repository owner on 2026-11-01; any addition by a project is a GEN-19 change.
 skip = [
   # thiserror 2.0.21 and futures-macro 0.3.34 use syn 3, chrono's windows-implement still uses syn 2.
@@ -139,8 +139,8 @@ bypass = [
   # The Windows import library of windows-targets 0.52, which shuttle reaches through corosensei and
   # windows-sys 0.59 (RS-TST-7); the archive is linked, never run. Owner-approved 2026-11-01 with the list.
   { crate = "windows_x86_64_msvc@0.52", allow-globs = ["lib/*.lib"] },
-  # The same import library for Windows arm64, which ring reaches through windows-sys 0.52 (and shuttle through
-  # windows-sys 0.59). Owner-approved 2026-11-01 with the Windows arm64 floor.
+  # The same import library for Windows arm64 (RS-TOOL-6, RS-SAF-7), which ring reaches through windows-sys 0.52
+  # (and shuttle through windows-sys 0.59). Owner-approved 2026-11-01 with the Windows arm64 floor.
   { crate = "windows_aarch64_msvc@0.52", allow-globs = ["lib/*.lib"] },
   # zerocopy's maintainer and CI scripts, which no build script runs (its build.rs only probes the compiler).
   { crate = "zerocopy@0.8", allow-globs = ["cargo.sh", "win-cargo.bat", "ci/*.sh"] },

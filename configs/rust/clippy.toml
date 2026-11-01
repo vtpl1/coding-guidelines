@@ -65,6 +65,7 @@ disallowed-methods = [
   { path = "futures::channel::mpsc::unbounded", reason = "RS-PRE-6, P-2: channels are bounded with a stated full policy", allow-invalid = true },
   { path = "std::sync::mpsc::channel", reason = "RS-PRE-6, P-2: channels are bounded with a stated full policy (std::sync::mpsc::sync_channel)" },
   { path = "std::thread::sleep", reason = "RS-PRE-8, RS-TST-2, P-5: never sleep; wait with Receiver::recv_timeout, Condvar::wait_timeout or an injected clock" },
+  { path = "std::process::exit", reason = "RS-PRE-4, RS-PRE-14, RS-AGT-6, P-4: only the failure-exit crate of RS-AGT-6 calls it; this ban also fires inside main, where clippy::exit does not" },
   { path = "std::process::abort", reason = "RS-PRE-4, RS-PRE-14, P-4: a failure stops the agent through its orderly shutdown path, a tool by returning from main" },
   { path = "std::process::Command::output", reason = "RS-SAF-4, P-2: read piped output through a reader limited with take()" },
   { path = "std::process::Child::wait_with_output", reason = "RS-SAF-4, P-2: read piped output through a reader limited with take()" },
