@@ -392,7 +392,10 @@ formatters:
     - goimports # GO-STY-1
   settings:
     gofumpt:
-      extra-rules: true
+      extra: # GO-STY-1: every extra rule, as the deprecated `extra-rules: true` set (gofumpt 0.12.0)
+        group-params: true
+        clothe-returns: true
+        balance-calls: true
   exclusions:
     generated: strict
     paths:
