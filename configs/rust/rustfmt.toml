@@ -1,0 +1,8 @@
+# Baseline rustfmt configuration (RS-TOOL-5). rustfmt 1.10.0 (Rust 1.99.0). Copy to the workspace root.
+# Stable options only. CI: cargo fmt --all --check.
+edition = "2024"
+style_edition = "2024"
+max_width = 100 # GEN-8
+newline_style = "Unix" # GEN-10
+use_field_init_shorthand = true
+use_try_shorthand = true

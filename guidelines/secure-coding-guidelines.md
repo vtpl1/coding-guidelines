@@ -2,7 +2,7 @@
 
 > The security rules every language guideline builds on. Read by every implementer and verifier session, human or agent, working on code that crosses a trust boundary, including the verifier sessions checking security.
 
-**Version:** 0.4.0 (2026-11-01). Base: [common coding guidelines](common-coding-guidelines.md). Projects map these rules to their verification standard (for example [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/)) in their project profile.
+**Version:** 1.0.0 (2026-11-01). Base: [common coding guidelines](common-coding-guidelines.md). Projects map these rules to their verification standard (for example [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/)) in their project profile.
 
 ## 1. Rules
 

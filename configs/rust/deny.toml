@@ -1,0 +1,154 @@
+# Baseline cargo-deny configuration (RS-TOOL-6). cargo-deny 0.20.2. Copy to the workspace root.
+# CI: cargo deny --locked check --deny warnings (advisories, bans, licenses, sources). Warnings are errors (GEN-9):
+# an entry of bans.skip, bans.build.bypass or licenses.exceptions that the project's graph does not reach is
+# reported as a warning, so the project deletes it, with its lint-suppressions.yaml entry and, for a skip, the
+# crate's clippy.toml `allowed-duplicate-crates` entry (RS-TOOL-6); deleting a baseline entry only tightens.
+# Adding an entry to any exception list in this file (advisories.ignore, bans.skip, bans.skip-tree,
+# bans.build.allow-build-scripts, bans.build.bypass, licenses.exceptions, sources.allow-git), to
+# licenses.allow or to clippy.toml `allowed-duplicate-crates` is a baseline change under GEN-19 (RS-TOOL-6).
+
+[graph]
+# The release targets of RS-TOOL-1; dependencies used only on other targets are not checked.
+targets = [
+  "x86_64-unknown-linux-musl",
+  "aarch64-unknown-linux-musl",
+  "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
+]
+all-features = true
+
+[advisories]
+# Every vulnerability advisory is an error (cargo-deny 0.16 and later).
+unmaintained = "all" # RS-TOOL-6: an unmaintained crate fails, direct or transitive
+unsound = "all" # RS-TOOL-6, RS-PRE-5: an unsound advisory fails; the tokio pin of RS-PRE-5 rests on it
+yanked = "deny" # RS-TOOL-6
+ignore = []
+
+[licenses]
+# GEN-18: the project's licence allow list. A project may shorten it; adding a licence is a GEN-19 change.
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "CDLA-Permissive-2.0", # the licence of webpki-roots, the root certificates rustls uses
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+confidence-threshold = 0.93
+# libfuzzer-sys bundles libFuzzer, licensed NCSA (RS-TST-8); owner-approved 2026-11-01 for this crate only.
+exceptions = [
+  { crate = "libfuzzer-sys", allow = ["NCSA"] },
+]
+unused-allowed-license = "allow"
+
+[licenses.private]
+ignore = true # workspace crates are `publish = false` (RS-MOD-1)
+
+[bans]
+multiple-versions = "deny" # RS-MOD-2; clippy::multiple_crate_versions checks the same
+# clippy.toml `allowed-duplicate-crates` (RS-TOOL-3, RS-TOOL-6) lists these crates, minus a crate whose second
+# version is reached only through a build dependency (getrandom@0.2), plus windows-sys for a project whose
+# graph.targets leaves out aarch64-pc-windows-msvc (cargo-deny would then report its skip as unmatched).
+# Approved by the repository owner on 2026-11-01; any addition by a project is a GEN-19 change.
+skip = [
+  # thiserror 2.0.21 and futures-macro 0.3.34 use syn 3, chrono's windows-implement still uses syn 2.
+  # owner: repository owner; expires: 2027-11-01. The expiry is enforced by a lint-suppressions.yaml entry
+  # (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01) that the common §6 expiry check reads.
+  { crate = "syn@2", reason = "RS-TOOL-6: ecosystem move from syn 2 to syn 3; owner-approved 2026-11-01, expires 2027-11-01" },
+  # ring 0.17 uses getrandom 0.2, and cc's `parallel` feature, which libfuzzer-sys enables, uses 0.4 through
+  # jobserver (RS-TST-1); proptest's 0.3 is reached through dev-dependencies only, which multiple-versions does
+  # not count (`multiple-versions-include-dev` is false). Same owner, approval date and expiry as syn@2, and a
+  # matching lint-suppressions.yaml entry (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01).
+  { crate = "getrandom@0.2", reason = "RS-TOOL-6, RS-TST-1: ring uses 0.2, cc's jobserver 0.4; owner-approved 2026-11-01, expires 2027-11-01" },
+  # ring 0.17 uses windows-sys 0.52, on aarch64 Windows only; tokio, mio and windows-service use 0.61 (GEN-21
+  # Windows arm64). Owner-approved 2026-11-01 with the Windows arm64 floor; same owner and expiry as syn@2,
+  # and a matching lint-suppressions.yaml entry (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01).
+  # A project whose graph.targets leaves out aarch64-pc-windows-msvc deletes it and keeps clippy.toml's
+  # windows-sys entry (RS-TOOL-6).
+  { crate = "windows-sys@0.52", reason = "RS-TOOL-6, RS-SAF-7: ring uses 0.52 on aarch64 Windows, tokio 0.61; owner-approved 2026-11-01, expires 2027-11-01" },
+]
+wildcards = "deny" # RS-MOD-2
+allow-wildcard-paths = true # workspace path dependencies carry no version
+deny = [
+  # RS-PRE-5: tokio is the only async runtime.
+  { crate = "async-std", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "async-executor", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "glommio", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "monoio", reason = "RS-PRE-5: tokio is the only async runtime" },
+  { crate = "smol", reason = "RS-PRE-5: tokio is the only async runtime" },
+  # RS-SAF-3: TLS through rustls; these link a system C library and break the static build (RS-SAF-7).
+  { crate = "native-tls", reason = "RS-SAF-3: TLS through rustls" },
+  { crate = "openssl", reason = "RS-SAF-3: TLS through rustls" },
+  { crate = "openssl-sys", reason = "RS-SAF-3: TLS through rustls" },
+]
+skip-tree = []
+
+[bans.build]
+# RS-TOOL-6, GEN-19: the crates allowed to run a build script, by name and version requirement (a major
+# version; a name alone for windows_x86_64_msvc and windows_aarch64_msvc). This list was approved by the
+# repository owner on 2026-11-01; any entry a project adds is a GEN-19 change.
+# include-workspace = true below makes the list cover workspace crates' build.rs too.
+allow-build-scripts = [
+  { name = "proc-macro2", version = "1" }, # detects the compiler's proc_macro features
+  { name = "quote", version = "1" }, # detects the compiler version
+  { name = "libc", version = "0.2" }, # sets cfg flags for the target's libc version
+  { name = "thiserror", version = "2" }, # probes the compiler for error_generic_member_access
+  { name = "serde", version = "1" }, # detects the compiler version
+  { name = "serde_core", version = "1" }, # detects the compiler version
+  { name = "num-traits", version = "0.2" }, # probes the compiler with autocfg
+  { name = "crossbeam-utils", version = "0.8" }, # detects the target's atomics
+  { name = "crc32fast", version = "1" }, # detects the compiler's CRC intrinsics
+  { name = "libmimalloc-sys", version = "0.1" }, # compiles mimalloc's C code (RS-SAF-7)
+  # Import-library crates of x86_64-pc-windows-msvc and aarch64-pc-windows-msvc, the two Windows targets in
+  # graph.targets; listed by name because windows-targets 0.52 and 0.53 can both be present. The crates of other
+  # Windows targets are left out. windows_aarch64_msvc: owner-approved 2026-11-01 with the Windows arm64 floor.
+  { name = "windows_x86_64_msvc" }, # adds the bundled import library to the link path
+  { name = "windows_aarch64_msvc" }, # the same for Windows arm64; ring reaches it there (RS-SAF-7)
+  { name = "ring", version = "0.17" }, # compiles the C and assembly of the rustls crypto provider (RS-SAF-3)
+  { name = "rustls", version = "0.23" }, # sets the read_buf cfg on a nightly compiler only (RS-SAF-3)
+  # Crates that the testing rules require (RS-TST-1): dev-dependencies of test code and the cargo-fuzz members.
+  # Approved by the repository owner on 2026-11-01 with the list above.
+  { name = "alloca", version = "0.4" }, # criterion (RS-PERF-1): compiles a small C file with cc
+  { name = "serde_json", version = "1" }, # criterion, dhat: sets the fast_arithmetic cfg from the pointer width
+  { name = "zmij", version = "1" }, # serde_json: probes the compiler version for cfgs
+  { name = "winapi", version = "0.3" }, # criterion on Windows: links the system import libraries it names
+  { name = "zerocopy", version = "0.8" }, # criterion, proptest: probes the compiler version for cfgs
+  { name = "parking_lot_core", version = "0.9" }, # dhat (RS-PERF-1): sets the tsan_enabled cfg
+  { name = "getrandom", version = "0.3" }, # proptest (RS-TST-6): probes the compiler version and target for cfgs
+  { name = "getrandom", version = "0.4" }, # jobserver, for cc's `parallel` feature that libfuzzer-sys enables: the same probes
+  { name = "generator", version = "0.8" }, # loom (RS-TST-7): assembles its context switch on some targets
+  { name = "rustversion", version = "1" }, # generator: reads the compiler version
+  { name = "corosensei", version = "0.3" }, # shuttle (RS-TST-7): probes ARM registers with autocfg
+  { name = "radium", version = "0.7" }, # shuttle: sets cfgs for the target's atomic widths
+  { name = "libfuzzer-sys", version = "0.4" }, # cargo-fuzz targets (RS-TST-8): compiles libFuzzer's C++
+]
+executables = "deny"
+interpreted = "deny"
+enable-builtin-globs = true
+include-dependencies = true
+include-workspace = true
+include-archives = true
+# Files that the builtin globs flag but that no build script runs: ring's perlasm generators (the assembly
+# is pregenerated in the package) and untrusted's maintainer scripts. Owner-approved 2026-11-01 with the list.
+bypass = [
+  { crate = "ring@0.17", allow-globs = ["crypto/**/*.pl"] },
+  { crate = "untrusted@0.9", allow-globs = ["mk/*"] },
+  # The Windows import library of windows-targets 0.52, which shuttle reaches through corosensei and
+  # windows-sys 0.59 (RS-TST-7); the archive is linked, never run. Owner-approved 2026-11-01 with the list.
+  { crate = "windows_x86_64_msvc@0.52", allow-globs = ["lib/*.lib"] },
+  # The same import library for Windows arm64 (RS-TOOL-6, RS-SAF-7), which ring reaches through windows-sys 0.52
+  # (and shuttle through windows-sys 0.59). Owner-approved 2026-11-01 with the Windows arm64 floor.
+  { crate = "windows_aarch64_msvc@0.52", allow-globs = ["lib/*.lib"] },
+  # zerocopy's maintainer and CI scripts, which no build script runs (its build.rs only probes the compiler).
+  { crate = "zerocopy@0.8", allow-globs = ["cargo.sh", "win-cargo.bat", "ci/*.sh"] },
+]
+
+[sources]
+# RS-TOOL-6: crates.io only.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

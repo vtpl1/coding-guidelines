@@ -1,0 +1,83 @@
+# Baseline clippy configuration (RS-TOOL-3). clippy 0.1.99 (Rust 1.99.0). Copy to the workspace root.
+# The lint levels are in Cargo.workspace-lints.toml (RS-TOOL-2); this file sets thresholds and bans.
+
+# GEN-2: at most 5 parameters, 60 lines, nesting depth 4, cognitive complexity 15 (RS-TOOL-3).
+# The 40-statement limit has no clippy lint.
+too-many-arguments-threshold = 5
+too-many-lines-threshold = 60
+# clippy counts every enclosing block: the function body, and an `impl`, `trait` or inline `mod` block.
+# 5 allows four nested blocks inside a free function and three inside a method (stricter than GEN-2).
+excessive-nesting-threshold = 5
+cognitive-complexity-threshold = 15
+
+# GEN-13, RS-STY-2: a name that `min_ident_chars` reports is banned; `i` and `j` pass the lint everywhere and the
+# verifier checks they are loop indices. This list replaces clippy's default (also x, y, z, w and n). Informative,
+# clippy 0.1.99: reported are functions, methods, parameters, variables, closure parameters, fields, structs,
+# unions, enums, variants, traits and their associated types and consts, type aliases, consts, statics, modules,
+# macros and `use ... as` aliases; not reported are names a trait impl keeps from its trait, `no_mangle`
+# functions, `use ... as _`, `extern crate ... as`, type and const generic parameters, lifetimes and labels.
+allowed-idents-below-min-chars = ["i", "j"]
+# RS-STY-1: RFC 430 naming. An acronym is one word (`HttpServer`, not `HTTPServer`), and the naming lints
+# also check `pub` items, because every crate is part of an executable's workspace and has no outside users.
+upper-case-acronyms-aggressive = true
+avoid-breaking-exported-api = false
+
+# P-4: panicking helpers are allowed in tests only (`#[test]` functions and `#[cfg(test)]` code).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-unwrap-in-consts = false
+
+# RS-TOOL-3, RS-TOOL-6: duplicate crate versions allowed for `multiple_crate_versions`; the same crates as
+# deny.toml `bans.skip`, with windows-sys, whose second version (0.52, from ring) is used only on aarch64
+# Windows; a project whose deny.toml graph.targets leaves that target out deletes the windows-sys@0.52 skip and
+# keeps this entry, because clippy sees every target. Approved by the repository owner
+# on 2026-11-01; owner: repository owner; expires: 2027-11-01, enforced by a lint-suppressions.yaml entry
+# (path: clippy.toml, guideline: RS-TOOL-6, expires: 2027-11-01) that the common §6 expiry check reads.
+# Any addition by a project is a GEN-19 change.
+# deny.toml also skips getrandom@0.2, whose second version (0.4) is reached only through a build dependency
+# (cc's jobserver), which multiple_crate_versions does not count (checked with clippy 0.1.99 on 2026-11-01).
+allowed-duplicate-crates = ["syn", "windows-sys"]
+
+# Bans (RS-TOOL-3); each reason names the rule it enforces. Paths into a crate the workspace may not
+# depend on, or behind a feature it may not enable, carry `allow-invalid = true`, so the entry is skipped
+# instead of failing when the path is absent. Every disallowed-methods entry fires when its path is
+# present (clippy 0.1.99, tokio 1.53.3, futures 0.3.34, checked 2026-11-01). A project adds bans and
+# removes none.
+disallowed-methods = [
+  { path = "tokio::spawn", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::task::spawn", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::task::spawn_blocking", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them (JoinSet::spawn_blocking, TaskTracker::spawn_blocking)", allow-invalid = true },
+  { path = "tokio::task::spawn_local", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::task::LocalSet::spawn_local", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::runtime::Handle::spawn", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::runtime::Handle::spawn_blocking", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::runtime::Runtime::spawn", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::runtime::Runtime::spawn_blocking", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio_util::task::LocalPoolHandle::spawn_pinned", reason = "RS-PRE-5, P-3: start tasks only through a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::task::JoinSet::detach_all", reason = "RS-PRE-5, P-3: a JoinSet is drained with join_next, its tasks are never detached", allow-invalid = true },
+  { path = "std::thread::spawn", reason = "RS-PRE-5, RS-PRE-14, P-3: start a thread with std::thread::Builder held by an owner that waits for it, or in std::thread::scope (in a site agent only inside a JoinSet or TaskTracker spawn_blocking task)" },
+  { path = "tokio::task::block_in_place", reason = "RS-PRE-8, P-3: blocking work goes to spawn_blocking on a JoinSet or TaskTracker, or a joined thread", allow-invalid = true },
+  { path = "tokio::runtime::Handle::block_on", reason = "RS-PRE-9: no future is run to completion inside a runtime or in Drop; await an explicit close", allow-invalid = true },
+  { path = "futures::executor::block_on", reason = "RS-PRE-9: no future is run to completion inside a runtime or in Drop; await an explicit close", allow-invalid = true },
+  { path = "tokio::sync::mpsc::unbounded_channel", reason = "RS-PRE-6, P-2: channels are bounded with a stated full policy", allow-invalid = true },
+  { path = "futures::channel::mpsc::unbounded", reason = "RS-PRE-6, P-2: channels are bounded with a stated full policy", allow-invalid = true },
+  { path = "std::sync::mpsc::channel", reason = "RS-PRE-6, P-2: channels are bounded with a stated full policy (std::sync::mpsc::sync_channel)" },
+  { path = "std::thread::sleep", reason = "RS-PRE-8, RS-TST-2, P-5: never sleep; wait with Receiver::recv_timeout, Condvar::wait_timeout or an injected clock" },
+  { path = "std::process::exit", reason = "RS-PRE-4, RS-PRE-14, RS-AGT-6, P-4: only the failure-exit crate of RS-AGT-6 calls it; this ban also fires inside main, where clippy::exit does not" },
+  { path = "std::process::abort", reason = "RS-PRE-4, RS-PRE-14, P-4: a failure stops the agent through its orderly shutdown path, a tool by returning from main" },
+  { path = "std::process::Command::output", reason = "RS-SAF-4, P-2: read piped output through a reader limited with take()" },
+  { path = "std::process::Child::wait_with_output", reason = "RS-SAF-4, P-2: read piped output through a reader limited with take()" },
+  { path = "tokio::process::Command::output", reason = "RS-SAF-4, P-2: read piped output through a reader limited with take()", allow-invalid = true },
+  { path = "tokio::process::Child::wait_with_output", reason = "RS-SAF-4, P-2: read piped output through a reader limited with take()", allow-invalid = true },
+]
+disallowed-macros = [
+  { path = "tokio::main", reason = "RS-PRE-4: build the runtime explicitly and end it with Runtime::shutdown_timeout", allow-invalid = true },
+  { path = "log::error", reason = "RS-PRE-12, P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::warn", reason = "RS-PRE-12, P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::info", reason = "RS-PRE-12, P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::debug", reason = "RS-PRE-12, P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::trace", reason = "RS-PRE-12, P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::log", reason = "RS-PRE-12, P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+]

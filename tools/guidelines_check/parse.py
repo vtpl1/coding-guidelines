@@ -7,7 +7,7 @@ from pathlib import Path
 from guidelines_check.model import Repo, Rule
 
 RULE_PREFIXES: frozenset[str] = frozenset(
-    {"GEN", "GO", "CPP", "TS", "PY", "SH", "PB", "SEC", "OBS", "DATA"}
+    {"GEN", "GO", "CPP", "TS", "PY", "SH", "PB", "SEC", "OBS", "DATA", "RS"}
 )
 
 VERSION_LINE = re.compile(r"^\*\*Version:\*\*\s+(\d+\.\d+\.\d+)", re.MULTILINE)

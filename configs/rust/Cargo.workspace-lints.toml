@@ -1,0 +1,82 @@
+# Baseline lint table (RS-TOOL-2). Rust 1.99.0, clippy 0.1.99.
+# Copy into the workspace root Cargo.toml. Every member sets `lints.workspace = true` (RS-MOD-1); a crate
+# with a recorded exception holds its own copy of this whole table with the one change (RS-TOOL-7).
+# Lint levels live here only: never in source attributes (GEN-7, RS-TOOL-7), never in RUSTFLAGS.
+
+[workspace.lints.rust]
+unsafe_code = "forbid" # P-1, RS-SAF-1, RS-PRE-10; only an FFI wrapper crate (RS-SAF-2) changes it (RS-TOOL-7)
+unreachable_pub = "deny" # RS-MOD-5
+missing_debug_implementations = "deny" # P-11, RS-TOOL-2: every public type can be logged by `{:?}`
+unused_crate_dependencies = "deny" # RS-MOD-2, GEN-18: no dependency nobody uses
+unused_must_use = "deny" # P-4, RS-PRE-2, RS-PRE-3: a `#[must_use]` result is never dropped silently
+# RS-TST-7: the model-checking cfgs of loom and shuttle are declared, so any other unknown cfg name fails.
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(loom)", "cfg(shuttle)"] }
+
+[workspace.lints.clippy]
+# Groups at deny with priority -1, so a named lint below overrides its group (RS-TOOL-2).
+# `restriction` is never enabled as a group; `nursery` is not enabled.
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 } # await_holding_lock, await_holding_refcell_ref, let_underscore_future: RS-PRE-2, RS-PRE-8
+complexity = { level = "deny", priority = -1 } # too_many_arguments, excessive_nesting: GEN-2 (RS-TOOL-3)
+perf = { level = "deny", priority = -1 }
+style = { level = "deny", priority = -1 } # missing_safety_doc: RS-SAF-2; upper_case_acronyms, wrong_self_convention: RS-STY-1; assertions_on_constants: RS-TST-4
+pedantic = { level = "deny", priority = -1 } # too_many_lines: GEN-2 (RS-TOOL-3); ignore_without_reason: RS-TST-3; should_panic_without_expect: RS-TST-4
+cargo = { level = "deny", priority = -1 } # multiple_crate_versions, wildcard_dependencies: RS-MOD-2
+
+# Named restriction lints (RS-TOOL-2).
+allow_attributes = "deny" # GEN-7, RS-TOOL-7: no inline `#[allow]`
+allow_attributes_without_reason = "deny" # GEN-7, RS-TOOL-7
+as_conversions = "deny" # P-4, RS-SAF-6: numeric conversions through `From`/`TryFrom`
+cfg_not_test = "deny" # GEN-14, RS-TST-3: no code hidden from the test build by `cfg(not(test))`
+cognitive_complexity = "deny" # GEN-2 (RS-TOOL-3)
+dbg_macro = "deny" # P-11, RS-PRE-12
+exit = "deny" # P-8, RS-PRE-4, RS-PRE-14: an agent or a tool ends only by returning its exit code from `main`;
+# the one baseline exception is the failure-exit crate of RS-AGT-6 (below)
+expect_used = "deny" # P-4, RS-PRE-1
+get_unwrap = "deny" # P-4, RS-PRE-1
+indexing_slicing = "deny" # P-4, RS-PRE-1: `get` and pattern matching instead of a panicking index
+let_underscore_must_use = "deny" # P-4, RS-PRE-2, RS-PRE-3
+map_err_ignore = "deny" # P-4, RS-PRE-1: `map_err(|_| …)` drops the source error
+mem_forget = "deny" # P-1, RS-TOOL-2
+min_ident_chars = "deny" # GEN-13, RS-STY-2: single-letter names only where clippy.toml allows them
+multiple_unsafe_ops_per_block = "deny" # P-1, RS-SAF-2 (FFI exception route)
+panic = "deny" # P-4, RS-PRE-1
+panic_in_result_fn = "deny" # P-4, RS-PRE-1
+print_stderr = "deny" # P-11, OBS-2, RS-PRE-12: output only through `tracing`
+print_stdout = "deny" # P-11, OBS-2, RS-PRE-12
+string_slice = "deny" # P-4, RS-PRE-1: byte-index slicing of a `str` panics off a char boundary
+todo = "deny" # P-4, RS-PRE-1
+undocumented_unsafe_blocks = "deny" # P-1, RS-SAF-2 (FFI exception route)
+unimplemented = "deny" # P-4, RS-PRE-1
+unreachable = "deny" # P-4, RS-PRE-1
+unused_result_ok = "deny" # P-4, RS-PRE-1, RS-PRE-2, RS-PRE-3: `.ok()` that drops an error
+unwrap_used = "deny" # P-4, RS-PRE-1
+wildcard_enum_match_arm = "deny" # GEN-3, RS-PRE-3
+
+# Baseline crate table, owner-approved 2026-11-01 until 2027-11-01 (RS-AGT-6, RS-TOOL-7, GEN-19): the
+# failure-exit crate of a Windows site agent. It is one library crate with no dependencies whose only source
+# file, src/lib.rs, holds one function, which takes the exit code and whose body is `std::process::exit(code)`.
+# Its one reverse dependency is the agent's binary crate, under [target.'cfg(windows)'.dependencies] with no
+# rename, whose service main calls it in one place, after the stop of RS-PRE-4 has flushed the logs. Its
+# Cargo.toml holds, instead of `lints.workspace = true`, a copy of both tables above as `[lints.rust]` and
+# `[lints.clippy]` with these two changes (clippy.toml bans std::process::exit too, because clippy::exit does
+# not fire inside main):
+#   exit = "allow" # RS-AGT-6: the one Windows failure-stop exit; lint-suppressions.yaml entries below
+#   disallowed_methods = "allow" # RS-AGT-6: the same call, banned in clippy.toml disallowed-methods
+# and lint-suppressions.yaml holds the two baseline entries, copied with this file and approved with it:
+#   - path: crates/<failure-exit crate>
+#     linter: clippy
+#     rule: exit
+#     owner: <the repository owner>
+#     reason: "RS-AGT-6: Windows failure stop ends without SERVICE_STOPPED; baseline, owner-approved 2026-11-01"
+#     expires: 2027-11-01
+#   - path: crates/<failure-exit crate>
+#     linter: clippy
+#     rule: disallowed_methods
+#     owner: <the repository owner>
+#     reason: "RS-AGT-6: the same std::process::exit call; baseline, owner-approved 2026-11-01"
+#     expires: 2027-11-01
+# Any other crate table, a second such crate, another changed lint, another item in the crate, another reverse
+# dependency, a second call site or a renewal is a GEN-19 change (RS-AGT-6 exit scan). Checked with clippy 0.1.99
+# on 2026-11-01: the crate passes with this table and fails both clippy `exit` and `disallowed_methods` with the
+# workspace table, which the unused-entry check of common section 6 runs.

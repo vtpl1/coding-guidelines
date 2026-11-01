@@ -1,0 +1,25 @@
+# Template for .cargo/config.toml at the workspace root (RS-TOOL-4, RS-PRE-4, RS-SAF-6, RS-SAF-7).
+# Cargo 1.99.0.
+
+[build]
+warnings = "deny" # GEN-9, RS-TOOL-4: a lint warning in a workspace crate fails the build (Cargo 1.97+)
+
+# Release builds are static and stay at the CPU floor of GEN-21 (RS-SAF-7): no `-C target-cpu`,
+# no `target-feature` other than `+crt-static`. The musl targets link statically by default; the flag states it.
+[target.x86_64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"] # the C runtime linked in, no vcruntime DLL needed
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"] # Windows arm64 (GEN-21): the same static C runtime
+
+# A profile set here overrides the same key in Cargo.toml. Never set panic = "abort" or
+# overflow-checks = false in any profile, package override or CARGO_PROFILE_* variable.
+[profile.release]
+panic = "unwind" # RS-PRE-4: a panic is caught, logged and stops the agent in order
+overflow-checks = true # RS-SAF-6: an overflow panics instead of wrapping (Cargo's release default is false)
