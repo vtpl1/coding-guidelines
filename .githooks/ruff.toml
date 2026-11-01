@@ -1,0 +1,2 @@
+# Ruff settings for the hook script: the baseline, as for tools/.
+extend = "../configs/python/ruff.toml"

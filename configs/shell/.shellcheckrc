@@ -8,6 +8,13 @@ shell=bash
 source-path=SCRIPTDIR
 external-sources=true
 
-# SH-SAF-1, SH-STY-1: all optional checks, including require-variable-braces,
-# check-unassigned-uppercase, quote-safe-variables, require-double-brackets
+# SH-SAF-1, SH-PRE-2, SH-STY-1: every optional check (the list of `shellcheck --list-optional`).
 enable=all
+# The optional checks the rules cite, also enabled by name, so they stay on if "all" is ever
+# changed; removing any of these lines loosens the baseline (GEN-19). Each was checked by a
+# run of ShellCheck v0.11.0 on 2026-11-01:
+# SH-PRE-2: check-set-e-suppressed (SC2310), check-extra-masked-returns (SC2312); the cited
+#   SC2155 is on by default.
+# SH-STY-1: require-double-brackets (SC2292), require-variable-braces (SC2250); the cited
+#   SC2006 is on by default.
+enable=check-set-e-suppressed,check-extra-masked-returns,require-double-brackets,require-variable-braces

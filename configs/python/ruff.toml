@@ -9,34 +9,76 @@ line-length = 100 # GEN-8
 preview = true
 explicit-preview-rules = true
 select = [
-  "F",
-  "E",
+  "F", # F631, F841: GEN-15 (PY-TST-5), DATA-1 (PY-PRE-10)
+  "E", # E722: PY-PRE-2, DATA-1 (PY-PRE-10)
   "W",
   "I", # PY-MOD-3
   "N", # PY-STY-1
-  "B",
+  "B", # B011, B015, B017: GEN-15 (PY-TST-5); B012: DATA-1 (PY-PRE-10)
   "UP", # PY-STY-3
-  "S", # PY-SAF-1, PY-SAF-2, PY-SAF-3, SEC-3..SEC-7
+  "S", # PY-SAF-1, PY-SAF-2, PY-SAF-3, SEC-3..SEC-7; S108: PY-TST-3; S110, S112: DATA-1 (PY-PRE-10)
   "PTH", # PY-STY-2
-  "SIM", # PY-PRE-3
-  "PL", # PY-MOD-2, PY-PRE-3, PY-PRE-4
-  "RUF",
+  "SIM", # PY-PRE-3; SIM105: DATA-1 (PY-PRE-10)
+  "PL", # PY-MOD-2, PY-PRE-3, PY-PRE-4; PLW0129: GEN-15 (PY-TST-5); PLW1510: DATA-1 (PY-PRE-10)
+  "RUF", # RUF006: PY-PRE-5, DATA-1 (PY-PRE-10)
   "DTZ", # PY-PRE-7
   "PERF",
   "ANN", # PY-PRE-1
   "TRY", # PY-PRE-2
-  "BLE", # PY-PRE-2
+  "BLE", # PY-PRE-2, DATA-1 (PY-PRE-10)
   "T20", # PY-STY-5
   "LOG", # PY-PRE-9, OBS-2
   "G", # PY-PRE-9, OBS-4
-  "TID", # PY-MOD-3
+  "TID", # PY-MOD-3; TID251: GEN-14 (PY-TST-4), DATA-1 (PY-PRE-10)
   "PGH", # GEN-7
   "PLW1514", # PY-SAF-4
   "PLR1702", # GEN-2
+  # GEN-15 (PY-TST-5): pytest.raises and pytest.warns checks; they match pytest calls only, so
+  # unittest code is unaffected. PT029 is a preview rule, enabled by being listed.
+  "PT010",
+  "PT011",
+  "PT012",
+  "PT015",
+  "PT017",
+  "PT029",
+  "PT030",
+  "PT031",
 ]
+
+[lint.flake8-bandit]
+# DATA-1 (PY-PRE-10): S110 (try-except-pass) and S112 (try-except-continue) also for specific
+# exception types; the default checks only Exception and BaseException.
+check-typed-exception = true
 
 [lint.flake8-tidy-imports]
 ban-relative-imports = "all" # PY-MOD-3
+
+# TID251, selected through "TID". GEN-14 (PY-TST-4): skips, expected failures and early ends of
+# a test run, also through unittest.case or a from-import. The platform forms
+# (pytest.mark.skipif, unittest.skipIf, unittest.skipUnless) are checked by the CI scan instead.
+# DATA-1 (PY-PRE-10): contextlib.suppress drops an error like try-except-pass (S110, SIM105).
+# Projects add their own bans under extend-banned-api, which keeps these entries.
+[lint.flake8-tidy-imports.banned-api]
+"pytest.skip".msg = "GEN-14 (PY-TST-4): no skipped test; a platform skip uses pytest.mark.skipif"
+"pytest.mark.skip".msg = "GEN-14 (PY-TST-4): no skipped test; a platform skip uses pytest.mark.skipif"
+"pytest.importorskip".msg = "GEN-14 (PY-TST-4): no skipped test; a missing module fails the test"
+"pytest.xfail".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+"pytest.mark.xfail".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+"pytest.exit".msg = "GEN-14 (PY-TST-4): no early end of the test run"
+"unittest.skip".msg = "GEN-14 (PY-TST-4): no skipped test; a platform skip uses unittest.skipIf"
+"unittest.case.skip".msg = "GEN-14 (PY-TST-4): no skipped test; a platform skip uses unittest.skipIf"
+"unittest.SkipTest".msg = "GEN-14 (PY-TST-4): no skipped test; a platform skip uses unittest.skipIf"
+"unittest.case.SkipTest".msg = "GEN-14 (PY-TST-4): no skipped test; a platform skip uses unittest.skipIf"
+"unittest.expectedFailure".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+"unittest.case.expectedFailure".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+# pytest's internal module behind pytest.skip, pytest.xfail and pytest.exit.
+"_pytest.outcomes.skip".msg = "GEN-14 (PY-TST-4): no skipped test"
+"_pytest.outcomes.Skipped".msg = "GEN-14 (PY-TST-4): no skipped test"
+"_pytest.outcomes.xfail".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+"_pytest.outcomes.XFailed".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+"_pytest.outcomes.exit".msg = "GEN-14 (PY-TST-4): no early end of the test run"
+"_pytest.outcomes.Exit".msg = "GEN-14 (PY-TST-4): no early end of the test run"
+"contextlib.suppress".msg = "DATA-1 (PY-PRE-10): handle the error or let it propagate"
 
 [lint.pylint]
 max-args = 5 # GEN-2

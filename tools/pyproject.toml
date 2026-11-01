@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guidelines-check"
+version = "0.4.0"
+description = "Self-checks for the coding guidelines repository."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.setuptools]
+packages = ["guidelines_check"]
+
+[tool.ruff]
+extend = "../configs/python/ruff.toml"
+
+[tool.ruff.lint.extend-per-file-ignores]
+# Owner-approved exception, see lint-suppressions.yaml (ruff S603, expires 2027-11-01). It covers
+# every program the gate and the git helpers start: run_program is the only caller of subprocess.
+"guidelines_check/gitref.py" = ["S603"]

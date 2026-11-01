@@ -57,6 +57,7 @@ function(apply_baseline_hardening target)
     "$<${release}:-U_FORTIFY_SOURCE;-D_FORTIFY_SOURCE=3>"
     "$<${release}:-fstack-protector-strong>")
   _baseline_optional_flag(${target} ${scope} -fstack-clash-protection)
+  # CPP-SAF-4: added wherever the compiler accepts it (not GCC before 12.0.0)
   _baseline_optional_flag(${target} ${scope} -ftrivial-auto-var-init=zero)
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|i[3-6]86)$")
     _baseline_optional_flag(${target} ${scope} -fcf-protection=full)
