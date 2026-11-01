@@ -211,15 +211,16 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-16 | Does every contract (`.proto` file) the change adds or changes keep its numbers, names and meanings stable within its major version, and state its roles, errors, times, enums, secrets and RPC behaviour in the forms the protobuf file names? | P-4, P-7 |
 | R-16a | Is every message the change adds or changes in a contract used either on the wire or in storage, never both? | PB-MOD-3 |
 | R-16b | Does every field or enum value the change deletes from a contract have its number and name `reserved` in the same change, and does the change reuse no number or name that its message or enum used or reserved before? | PB-PRE-2 |
-| R-16c | Does every field and enum value the change keeps in a package of the same major version keep its name, type, cardinality, `oneof`, default and meaning, with any such change made in a new `v<N+1>` package? | PB-PRE-3 |
+| R-16c | Does every field and enum value the change adds or changes in a package of an already released major version keep the name, type, cardinality, `oneof`, default and meaning it had in that release, with any such change made in a new `v<N+1>` package? | PB-PRE-3 |
 | R-16d | Does every enum the change adds or changes start with `<ENUM>_UNSPECIFIED = 0` and say in its comment whether its set of values is frozen, and is every state field the change adds or changes that may gain values an enum, not a `bool`? | PB-PRE-4, PB-PRE-5 |
-| R-16e | Does every error the change returns from a contract's server carry a status code and a `google.rpc.ErrorInfo` detail whose `reason` is listed in the contract's error registry (UPPER_SNAKE_CASE, at most 63 characters) and whose `domain` names the service, never free text? | PB-PRE-6, PB-PRE-9 |
+| R-16e | Does every error return the change adds or changes in a contract's server carry a status code and a `google.rpc.ErrorInfo` detail whose `reason` is listed in the contract's error registry (UPPER_SNAKE_CASE, at most 63 characters) and whose `domain` names the service, never free text? | PB-PRE-6, PB-PRE-9 |
 | R-16f | Does the leading comment of every RPC the change adds or changes state its deadline expectation and whether it is safe to retry? | PB-PRE-7 |
 | R-16g | Does no message the change adds or changes carry trace context or a correlation identifier as a field, under any name? | PB-PRE-10 |
 | R-16h | Is every time and duration field the change adds or changes a `google.protobuf.Timestamp` or `google.protobuf.Duration`, under any name? | PB-SAF-2 |
 | R-16i | Is no secret a field of a message the change adds or changes that is logged, stored or returned to a client? | PB-SAF-3, SEC-7 |
 | R-16j | Does no code the change adds or changes compare or hash serialised protobuf bytes to decide identity? | PB-SAF-4 |
-| R-16k | Does every `.proto` file the change adds or changes declare `syntax = "proto3"`, or the latest edition where the project profile records that every generator pinned in `buf.gen.yaml` supports it? | PB-STY-3 |
+| R-16k | Does every `.proto` file the change adds or changes declare `syntax = "proto3"`, or the latest edition where the project profile records, with a link to each generator's documentation, that every generator pinned in `buf.gen.yaml` supports it? | PB-STY-3 |
+| R-16l | Does every RPC the change adds or changes that returns data a caller may delete or overwrite on say so in its leading comment, and carry the `result_status` field of PB-PRE-12? | PB-PRE-12, DATA-1 |
 
 ### 7.2 Destructive code (R-D)
 
