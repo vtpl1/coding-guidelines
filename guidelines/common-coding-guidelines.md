@@ -160,6 +160,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
 | R-9c | Does every package and file the change adds sit where the layout rule of its language file puts it, and is every generated file only regenerated, never edited by hand? | P-7 |
 | R-9d | Is every module or package the change adds as a separately versioned unit justified by one of the reasons its language file lists, with the numbers that rule asks for? | P-6 |
+| R-9e | Does every dependency the change adds or changes enable only the features the project uses, and is every statement in the change that the project uses all default features of a dependency true for the code that calls it (C++: CPP-TOOL-4)? | P-7 |
 | R-10 | Do time, randomness and environment enter through injected dependencies, so the tests never sleep? | P-5 |
 | R-10a | Does every test the change adds or changes that runs network code inside a fake-clock bubble use the in-memory test server its language file names, and every deterministic crypto test the test-random hook it names (Go: GO-TST-8)? | P-5 |
 | R-11 | Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? | P-11 |
@@ -198,6 +199,7 @@ These questions apply to every change in a unit listed under DATA-10, and to eve
 | R-D1 | Does every read whose result can lead to a destructive operation tell failure apart from absence? | DATA-1 |
 | R-D1a | Does each such read in the change return a result that tells apart complete, empty, partial and failed? | DATA-1 |
 | R-D1b | Is no failed, timed-out or partial result of such a read turned into empty, zero or a default value, except a last good reading or last good parameters used within the bound that R-D3d checks? | DATA-1 |
+| R-D1c | Is every result of such a read in the change used, with none discarded through `std::ignore`, a cast or an unused variable, and is its type listed in the checked-return-types setting its language file names (C++: CPP-PRE-11)? | DATA-1 |
 | R-D2 | Is every inferred deletion authorised by complete evidence? | DATA-2 |
 | R-D2a | Is every deletion in the change whose selection depends on the content or the absence of data in another source treated as an inferred deletion, whatever it is called (orphan cleanup, reconcile, rollback), and is no data whose only other copy is that authority treated as derived data? | DATA-2 |
 | R-D2b | For each inferred deletion, is the evidence that authorises it either a complete, successful read of the authority in the same cycle (every page read to its end, no error, no timeout) or an explicit record of the deletion (a tombstone or delete log), and never absence from a read alone? | DATA-2 |
