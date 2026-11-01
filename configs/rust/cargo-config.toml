@@ -1,4 +1,4 @@
-# Template for .cargo/config.toml at the workspace root (RS-TOOL-4, RS-TOOL-1, RS-PRE-4, RS-SAF-6, RS-SAF-7).
+# Template for .cargo/config.toml at the workspace root (RS-TOOL-4, RS-PRE-4, RS-SAF-6, RS-SAF-7).
 # Cargo 1.99.0.
 
 [build]

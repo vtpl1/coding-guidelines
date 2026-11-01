@@ -6,7 +6,7 @@
 [workspace.lints.rust]
 unsafe_code = "forbid" # P-1, RS-SAF-1, RS-PRE-10; only an FFI wrapper crate (RS-SAF-2) changes it (RS-TOOL-7)
 unreachable_pub = "deny" # RS-MOD-5
-missing_debug_implementations = "deny" # P-11: every public type can be logged by `{:?}`
+missing_debug_implementations = "deny" # P-11, RS-TOOL-2: every public type can be logged by `{:?}`
 unused_crate_dependencies = "deny" # RS-MOD-2, GEN-18: no dependency nobody uses
 unused_must_use = "deny" # P-4, RS-PRE-2, RS-PRE-3: a `#[must_use]` result is never dropped silently
 # RS-TST-7: the model-checking cfgs of loom and shuttle are declared, so any other unknown cfg name fails.
@@ -30,13 +30,13 @@ as_conversions = "deny" # P-4, RS-SAF-6: numeric conversions through `From`/`Try
 cfg_not_test = "deny" # GEN-14, RS-TST-3: no code hidden from the test build by `cfg(not(test))`
 cognitive_complexity = "deny" # GEN-2 (RS-TOOL-3)
 dbg_macro = "deny" # P-11, RS-PRE-12
-exit = "deny" # P-8, RS-PRE-4: the agent ends only by returning its exit code from `main`
+exit = "deny" # P-8, RS-PRE-4, RS-PRE-14: an agent or a tool ends only by returning its exit code from `main`
 expect_used = "deny" # P-4, RS-PRE-1
 get_unwrap = "deny" # P-4, RS-PRE-1
 indexing_slicing = "deny" # P-4, RS-PRE-1: `get` and pattern matching instead of a panicking index
 let_underscore_must_use = "deny" # P-4, RS-PRE-2, RS-PRE-3
 map_err_ignore = "deny" # P-4, RS-PRE-1: `map_err(|_| …)` drops the source error
-mem_forget = "deny" # P-1
+mem_forget = "deny" # P-1, RS-TOOL-2
 min_ident_chars = "deny" # GEN-13, RS-STY-2: single-letter names only where clippy.toml allows them
 multiple_unsafe_ops_per_block = "deny" # P-1, RS-SAF-2 (FFI exception route)
 panic = "deny" # P-4, RS-PRE-1
