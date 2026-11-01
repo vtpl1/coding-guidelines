@@ -136,7 +136,7 @@ An audit of every file on 2026-11-01 found these places that assume a human revi
 |---|---|---|
 | README line 3 and the header of every guideline file | "Read by every author and reviewer" ("by security reviewers" in the secure file) | "Read by every implementer and verifier session, human or agent" |
 | Common §3 | [review] = "the reviewer checks it with the rubric" | as §7.1 |
-| Common §6 | "Only the code owner adds an entry; an author never adds one to get green"; example `owner: architect` | as GEN-19 (§8.1): the owner approves each entry, recorded where an agent cannot write it (§8.6); the `owner` field names the role accountable for removing the entry, with a neutral example |
+| Common §6 | "Only the code owner adds an entry; an author never adds one to get green"; example `owner: architect` | as GEN-19 (§8.1): the owner approves each entry, and the gate reports it (§8.6); the `owner` field names the role accountable for removing the entry, with a neutral example |
 | Common §7 | "For each changed file the reviewer answers" | "For each changed file the verifier session answers, in its report" |
 | TS-TOOL-3 | "a reviewed configuration change" | a baseline change under GEN-19: owner approval (§8.6) |
 | Common §5 and the README "Changing a guideline" | changes by pull request, no approver named | see §8.5 |
