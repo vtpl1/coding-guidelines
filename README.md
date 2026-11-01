@@ -58,13 +58,16 @@ git config core.hooksPath .githooks
 
 On Linux and macOS, use `tools/.venv/bin/python` in place of `tools/.venv/Scripts/python`.
 
+The hook is a Bash script and needs Bash 4.4 or later. The Bash that ships with macOS is older, so install a newer one and put it first on the path.
+
 The hook runs these in order and stops at the first failure:
 
 ```sh
 ruff check --ignore-noqa tools
 ruff format --check tools
-mypy tools/guidelines_check tools/tests
-cd tools && python -m unittest discover -s tests
+cd tools
+mypy --config-file ../configs/python/mypy.ini guidelines_check tests
+python -m unittest discover -s tests
 python -m guidelines_check
 python -m guidelines_check report
 ```

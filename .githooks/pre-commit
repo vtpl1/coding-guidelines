@@ -5,6 +5,8 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
+# Writes "pre-commit: <LEVEL>: <message>" to stderr.
+# Arguments: level, message. Output: stderr only. Exit code: 0.
 log() {
   printf 'pre-commit: %s: %s\n' "$1" "$2" >&2
 }
@@ -19,6 +21,9 @@ find_venv_bin() {
   fi
 }
 
+# Logs the step label, runs the command, and ends the hook with exit 1 if it fails.
+# Arguments: label, then the command and its arguments. Output: the command's own output.
+# Exit code: 0 when the command succeeds; the hook exits 1 otherwise.
 run_step() {
   local label="$1"
   shift
@@ -29,6 +34,9 @@ run_step() {
   fi
 }
 
+# Runs every gate step in order from the repository root.
+# Arguments: none. Output: each step's output. Exit codes: 0 all passed; 1 a step failed;
+# 2 tools/.venv is missing.
 main() {
   local root bin
   root="$(git rev-parse --show-toplevel)"
@@ -41,8 +49,8 @@ main() {
   cd "${root}"
   run_step "ruff check" "${ruff}" check --ignore-noqa tools
   run_step "ruff format" "${ruff}" format --check tools
-  run_step "mypy" "${mypy}" tools/guidelines_check tools/tests
   cd tools
+  run_step "mypy" "${mypy}" --config-file ../configs/python/mypy.ini guidelines_check tests
   run_step "unit tests" "${python}" -m unittest discover -s tests
   run_step "guidelines_check" "${python}" -m guidelines_check
   run_step "gate-weakening report" "${python}" -m guidelines_check report
