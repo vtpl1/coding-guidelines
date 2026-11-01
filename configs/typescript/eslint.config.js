@@ -1,10 +1,12 @@
 // Baseline ESLint flat configuration (TS-TOOL-2). eslint 10.12.0, @eslint/js 10.0.1,
-// typescript-eslint 8.71.0, typescript 6.0.3. CI: eslint --max-warnings 0 . (TS-STY-1, GEN-9)
+// typescript-eslint 8.71.0, typescript 6.0.3, @vitest/eslint-plugin 1.6.28.
+// CI: eslint --max-warnings 0 . (TS-STY-1, GEN-9)
 // Projects: import baseline from "<path>/eslint.config.js"; export default defineConfig([...baseline, {...}]);
 // Project additions: TS-MOD-3 feature-boundary patterns in no-restricted-imports.
 
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
+import vitest from "@vitest/eslint-plugin";
 import tseslint from "typescript-eslint";
 
 const restrictedSyntax = [
@@ -16,6 +18,45 @@ const restrictedSyntax = [
   { selector: "ImportExpression[source.type!='Literal']", message: "TS-SAF-1" },
   // SEC-7
   { selector: "Literal[value=/-----BEGIN [A-Z ]*PRIVATE KEY-----/]", message: "SEC-7" },
+  // TS-PRE-11, DATA-1: a catch clause and a promise rejection handler must take the error
+  // (no-unused-vars then requires its use), so a failure cannot become a default value unseen
+  { selector: "CatchClause[param=null]", message: "TS-PRE-11" },
+  {
+    selector: "CallExpression[callee.property.name='catch'] > :function[params.length=0]",
+    message: "TS-PRE-11",
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='then'] > :function.arguments:nth-child(2)[params.length=0]",
+    message: "TS-PRE-11",
+  },
+];
+
+const restrictedImports = {
+  paths: [
+    { name: "axios", message: "TS-MOD-5" },
+    { name: "node-fetch", message: "TS-MOD-5" },
+  ],
+  // TS-PRE-9, OBS-2: the project's telemetry module re-enables these in its own override
+  patterns: [
+    {
+      group: ["@opentelemetry/sdk-*", "@opentelemetry/exporter-*"],
+      message: "TS-PRE-9: import telemetry through the project's telemetry module",
+    },
+  ],
+};
+
+// TS-TST-1: test files never wait on wall time
+const testRestrictedSyntax = [
+  ...restrictedSyntax,
+  {
+    selector: "NewExpression[callee.name='Promise'] CallExpression[callee.name='setTimeout']",
+    message: "TS-TST-1: use fake timers or an injected clock",
+  },
+  {
+    selector: "NewExpression[callee.name='Promise'] CallExpression[callee.name='setInterval']",
+    message: "TS-TST-1: use fake timers or an injected clock",
+  },
 ];
 
 export default defineConfig([
@@ -51,9 +92,19 @@ export default defineConfig([
         "error",
         { considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: true },
       ],
-      // TS-PRE-5
-      "@typescript-eslint/no-floating-promises": "error",
+      // TS-PRE-5, TS-PRE-11: `void` does not discard a promise
+      "@typescript-eslint/no-floating-promises": ["error", { ignoreVoid: false }],
       "@typescript-eslint/no-misused-promises": "error",
+      // TS-PRE-11, DATA-1: no empty catch, every catch binds its error and uses it
+      "no-empty": ["error", { allowEmptyCatch: false }],
+      "preserve-caught-error": ["error", { requireCatchParameter: true }],
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { vars: "all", args: "after-used", caughtErrors: "all", ignoreRestSiblings: false },
+      ],
+      // TS-TOOL-5, GEN-7: Stryker disable comments are inline suppressions
+      "no-warning-comments": ["error", { terms: ["stryker disable"], location: "start" }],
       // TS-PRE-7
       "no-throw-literal": "off",
       "@typescript-eslint/only-throw-error": "error",
@@ -125,28 +176,38 @@ export default defineConfig([
         { object: "Math", property: "random", message: "TS-SAF-3, SEC-3" },
       ],
       // TS-MOD-5, TS-PRE-9
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            { name: "axios", message: "TS-MOD-5" },
-            { name: "node-fetch", message: "TS-MOD-5" },
-          ],
-          // TS-PRE-9, OBS-2: the project's telemetry module re-enables these in its own override
-          patterns: [
-            {
-              group: ["@opentelemetry/sdk-*", "@opentelemetry/exporter-*"],
-              message: "TS-PRE-9: import telemetry through the project's telemetry module",
-            },
-          ],
-        },
-      ],
+      "no-restricted-imports": ["error", restrictedImports],
     },
   },
 
   {
     files: ["**/*.test.ts", "**/*.spec.ts"],
+    plugins: { vitest },
     rules: {
+      // TS-TST-3, GEN-14: no skipped, focused, todo or commented-out test; no node:test
+      "vitest/no-disabled-tests": "error",
+      "vitest/no-focused-tests": "error",
+      "vitest/no-commented-out-tests": "error",
+      "vitest/warn-todo": "error",
+      "vitest/no-import-node-test": "error",
+      // TS-TST-4, GEN-15: every test asserts, every expect is complete and unconditional
+      "vitest/expect-expect": "error",
+      "vitest/valid-expect": "error",
+      "vitest/no-standalone-expect": "error",
+      "vitest/no-conditional-expect": "error",
+      // TS-TST-1
+      "no-restricted-syntax": ["error", ...testRestrictedSyntax],
+      "no-restricted-imports": [
+        "error",
+        {
+          ...restrictedImports,
+          paths: [
+            ...restrictedImports.paths,
+            { name: "node:timers/promises", message: "TS-TST-1" },
+            { name: "timers/promises", message: "TS-TST-1" },
+          ],
+        },
+      ],
       "max-lines-per-function": "off",
       "@typescript-eslint/no-magic-numbers": "off",
       "@typescript-eslint/no-non-null-assertion": "off",

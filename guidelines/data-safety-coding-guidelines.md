@@ -39,6 +39,7 @@ Each language file adds its rules for DATA-1 and DATA-9, and a line in its own e
 
 - Go ([Go coding guidelines](go-coding-guidelines.md)): GO-PRE-31 (DATA-1: typed complete, empty, partial and failed results; errcheck, nilerr, nilnil, nilnesserr), GO-TOOL-6 (DATA-9: Gremlins on the units listed under DATA-10).
 - C++ ([C++ coding guidelines](cpp-coding-guidelines.md)): CPP-PRE-11 (DATA-1: `[[nodiscard]]` result types that tell apart complete, empty, partial and failed; `bugprone-unused-return-value`, `bugprone-unused-local-non-trivial-variable`, `bugprone-empty-catch`), CPP-TOOL-5 (DATA-9: Mull on the units listed under DATA-10).
+- TypeScript ([TypeScript coding guidelines](typescript-coding-guidelines.md)): TS-PRE-11 (DATA-1: discriminated unions that tell apart complete, empty, partial and failed; `no-empty`, a catch or rejection handler must bind and use its error, `no-floating-promises` without `void`), TS-TOOL-5 (DATA-9: StrykerJS on the units listed under DATA-10).
 
 ## 5. Rule-to-enforcer map
 

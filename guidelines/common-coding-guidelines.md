@@ -133,6 +133,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-3e | Is every channel, queue or stream the change closes closed only by its sending owner, never by a receiver? | P-1 |
 | R-3f | Does no code in the change depend on the order in which the runtime picks among events that are ready together (Go `select` cases), with any priority taken by a separate check first? | P-5 |
 | R-3g | Is every piece of shared mutable state the change adds or changes guarded by one mutex per invariant, locked through the scoped form its language file names (C++: `std::scoped_lock`, CPP-PRE-7), with atomics used only for counters and flags? | P-1, P-3 |
+| R-3h | Does every async function or method the change adds or changes that its language file requires to be cancellable (TypeScript: TS-PRE-6) take a cancellation signal and pass it to every call it awaits that accepts one, and is every listener, timer and subscription the change adds removed when its owner is disposed? | P-1, P-3 |
 | R-4 | Is ownership of every shared buffer and handle stated? | P-1 |
 | R-4a | Is every buffer the change passes to foreign code that keeps it after the call pinned or copied for as long as the foreign code holds it? | P-1 |
 | R-4b | Does every receiver of a buffer or slice the change passes treat it as read-only unless its type says otherwise, and is every view of a buffer that will grow clipped or copied so it cannot overwrite its parent? | P-1 |
@@ -155,6 +156,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-8 | Does every suppression, golden file and test in the change follow the specification, rather than restate the implementation? | P-5, P-10 |
 | R-8a | Is every test the change adds named for the behaviour it checks, in the form its language file gives, with one named case per row of a table test? | P-5 |
 | R-8b | Is every golden file the change adds for an output a specification fixes byte for byte, and is it regenerated only by the test's update flag, never edited by hand? | P-5 |
+| R-8c | Does every test the change adds or changes pass in any order and leave no global listener, timer, mock, stubbed global or environment variable behind? | P-5 |
 | R-9 | Can each changed unit be built and tested without the units that depend on it, and does it import only what is allowed? | P-6, P-7 |
 | R-9a | Can each changed unit be built and tested without the units that depend on it? | P-6 |
 | R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
@@ -176,9 +178,12 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-11j | Does each program whose start the change adds or changes emit one INFO start record, a build-information metric with its version, commit and toolchain version, and its effective configuration with secrets redacted? | OBS-15 |
 | R-11k | Does each program whose start the change adds or changes export its language runtime's metrics (task or thread count, heap, garbage-collection pauses)? | P-11 |
 | R-11l | Does every library or plugin unit the change adds or changes write nothing to stdout or stderr, choose no logging or telemetry backend, and log and count only through the interface its host passes in? | P-8, OBS-2, OBS-4 |
-| R-12 | Does the change use only vetted cryptography and keep debug access off the public listener? | P-9 |
+| R-11m | Does each program or page whose start the change adds or changes report every uncaught error and unhandled rejection once, through its telemetry module, with a reason code (TypeScript: TS-PRE-10)? | OBS-6 |
+| R-11n | Does every outgoing request the change adds or changes send trace headers (`traceparent`, `tracestate`, `baggage`) only to the project's own origins that its telemetry module lists, never to a third party (TypeScript: TS-SAF-4)? | OBS-11, OBS-12 |
+| R-12 | Does the change use only vetted cryptography, keep debug access off the public listener and serve pages under the Content Security Policy its language file defines? | P-9 |
 | R-12a | Does every cryptographic primitive, mode and padding in the change come from a vetted library, and every security-relevant random value from a CSPRNG? | SEC-3 |
 | R-12b | Is every debug or profiling endpoint the change adds or changes (profiler, variable dump, admin handler) served on a separate listener bound to loopback or behind authentication, never on the public listener? | OBS-16 |
+| R-12c | Is every page the change adds or changes served under the Content Security Policy its language file defines (TypeScript: TS-SAF-1)? | P-9 |
 | R-13 | Is every exported API the change adds or changes a stable, narrow contract? | P-4, P-7 |
 | R-13a | Is the zero or default value of every exported type the change adds ready to use, or impossible to obtain outside its package? | P-4 |
 | R-13b | Does every change to an exported API within a major version only add (no removed or changed signature, no method added to an interface others implement), with each replaced identifier marked deprecated as its language file requires? | P-7 |
@@ -242,9 +247,10 @@ These questions apply to every change.
 | R-T5b | Was each new direct dependency published at least 30 days before it is added, or does the change name the security advisory it fixes? | GEN-18 |
 | R-T5c | Is the licence of each new direct dependency on the project's allow list? | GEN-18 |
 | R-T5d | Does the change give, for each new direct dependency, a one-line reason why the standard library or an existing dependency does not serve? | GEN-18 |
-| R-T6 | Is every change that weakens a gate reported for approval, and every rule-based suppression still needed? | GEN-19 |
+| R-T6 | Is every change that weakens a gate, and every tool version change that a language file treats as a baseline change, reported for approval, and every rule-based suppression still needed? | GEN-19 |
 | R-T6a | Does every entry the change adds, extends or renews in `lint-suppressions.yaml`, every baseline setting it loosens and every test exclusion it adds appear in the gate's report for the repository owner, with a one-paragraph summary (rule, scope, reason, expiry)? | GEN-19 |
 | R-T6b | For every `guideline:` entry in `lint-suppressions.yaml` whose path the change touches, does the code at that path still break the named rule (§6)? | GEN-19 |
+| R-T6c | Does every tool version change in the change that its language file treats as a baseline change under GEN-19 (TypeScript: the typescript-eslint pin, TS-TOOL-3) appear in the gate's report for the repository owner, with a one-paragraph summary (tool, old and new version, reason)? | GEN-19 |
 
 ## 8. Versioning of this repository
 
