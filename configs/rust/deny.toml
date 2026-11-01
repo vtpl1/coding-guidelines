@@ -13,6 +13,7 @@ targets = [
   "x86_64-unknown-linux-musl",
   "aarch64-unknown-linux-musl",
   "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
 ]
 all-features = true
 
@@ -50,7 +51,7 @@ ignore = true # workspace crates are `publish = false` (RS-MOD-1)
 multiple-versions = "deny" # RS-MOD-2; clippy::multiple_crate_versions checks the same
 # clippy.toml `allowed-duplicate-crates` (RS-TOOL-3, RS-TOOL-6) lists these crates, minus a crate whose second
 # version is reached only through a build dependency (getrandom@0.2), plus a crate whose second version is used
-# only on a target outside graph.targets (windows-sys; cargo-deny would report a skip of it as unmatched).
+# only on a target outside graph.targets (cargo-deny would report a skip of it as unmatched).
 # Approved by the repository owner on 2026-11-01; any addition by a project is a GEN-19 change.
 skip = [
   # thiserror 2.0.21 and futures-macro 0.3.34 use syn 3, chrono's windows-implement still uses syn 2.
@@ -62,6 +63,12 @@ skip = [
   # not count (`multiple-versions-include-dev` is false). Same owner, approval date and expiry as syn@2, and a
   # matching lint-suppressions.yaml entry (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01).
   { crate = "getrandom@0.2", reason = "RS-TOOL-6, RS-TST-1: ring uses 0.2, cc's jobserver 0.4; owner-approved 2026-11-01, expires 2027-11-01" },
+  # ring 0.17 uses windows-sys 0.52, on aarch64 Windows only; tokio, mio and windows-service use 0.61 (GEN-21
+  # Windows arm64). Owner-approved 2026-11-01 with the Windows arm64 floor; same owner and expiry as syn@2,
+  # and a matching lint-suppressions.yaml entry (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01).
+  # A project whose graph.targets leaves out aarch64-pc-windows-msvc deletes it and keeps clippy.toml's
+  # windows-sys entry (RS-TOOL-6).
+  { crate = "windows-sys@0.52", reason = "RS-TOOL-6, RS-SAF-7: ring uses 0.52 on aarch64 Windows, tokio 0.61; owner-approved 2026-11-01, expires 2027-11-01" },
 ]
 wildcards = "deny" # RS-MOD-2
 allow-wildcard-paths = true # workspace path dependencies carry no version
@@ -81,8 +88,8 @@ skip-tree = []
 
 [bans.build]
 # RS-TOOL-6, GEN-19: the crates allowed to run a build script, by name and version requirement (a major
-# version; a name alone for windows_x86_64_msvc). This list was approved by the repository
-# owner on 2026-11-01; any entry a project adds is a GEN-19 change.
+# version; a name alone for windows_x86_64_msvc and windows_aarch64_msvc). This list was approved by the
+# repository owner on 2026-11-01; any entry a project adds is a GEN-19 change.
 # include-workspace = true below makes the list cover workspace crates' build.rs too.
 allow-build-scripts = [
   { name = "proc-macro2", version = "1" }, # detects the compiler's proc_macro features
@@ -95,9 +102,11 @@ allow-build-scripts = [
   { name = "crossbeam-utils", version = "0.8" }, # detects the target's atomics
   { name = "crc32fast", version = "1" }, # detects the compiler's CRC intrinsics
   { name = "libmimalloc-sys", version = "0.1" }, # compiles mimalloc's C code (RS-SAF-7)
-  # Import-library crate of x86_64-pc-windows-msvc, the one Windows target in graph.targets; listed by name
-  # because windows-targets 0.52 and 0.53 can both be present. The crates of other Windows targets are left out.
+  # Import-library crates of x86_64-pc-windows-msvc and aarch64-pc-windows-msvc, the two Windows targets in
+  # graph.targets; listed by name because windows-targets 0.52 and 0.53 can both be present. The crates of other
+  # Windows targets are left out. windows_aarch64_msvc: owner-approved 2026-11-01 with the Windows arm64 floor.
   { name = "windows_x86_64_msvc" }, # adds the bundled import library to the link path
+  { name = "windows_aarch64_msvc" }, # the same for Windows arm64; ring reaches it there (RS-SAF-7)
   { name = "ring", version = "0.17" }, # compiles the C and assembly of the rustls crypto provider (RS-SAF-3)
   { name = "rustls", version = "0.23" }, # sets the read_buf cfg on a nightly compiler only (RS-SAF-3)
   # Crates that the testing rules require (RS-TST-1): dev-dependencies of test code and the cargo-fuzz members.
@@ -130,6 +139,9 @@ bypass = [
   # The Windows import library of windows-targets 0.52, which shuttle reaches through corosensei and
   # windows-sys 0.59 (RS-TST-7); the archive is linked, never run. Owner-approved 2026-11-01 with the list.
   { crate = "windows_x86_64_msvc@0.52", allow-globs = ["lib/*.lib"] },
+  # The same import library for Windows arm64, which ring reaches through windows-sys 0.52 (and shuttle through
+  # windows-sys 0.59). Owner-approved 2026-11-01 with the Windows arm64 floor.
+  { crate = "windows_aarch64_msvc@0.52", allow-globs = ["lib/*.lib"] },
   # zerocopy's maintainer and CI scripts, which no build script runs (its build.rs only probes the compiler).
   { crate = "zerocopy@0.8", allow-globs = ["cargo.sh", "win-cargo.bat", "ci/*.sh"] },
 ]

@@ -15,6 +15,9 @@ rustflags = ["-C", "target-feature=+crt-static"]
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"] # the C runtime linked in, no vcruntime DLL needed
 
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"] # Windows arm64 (GEN-21): the same static C runtime
+
 # A profile set here overrides the same key in Cargo.toml. Never set panic = "abort" or
 # overflow-checks = false in any profile, package override or CARGO_PROFILE_* variable.
 [profile.release]

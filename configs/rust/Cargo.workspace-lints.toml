@@ -30,7 +30,8 @@ as_conversions = "deny" # P-4, RS-SAF-6: numeric conversions through `From`/`Try
 cfg_not_test = "deny" # GEN-14, RS-TST-3: no code hidden from the test build by `cfg(not(test))`
 cognitive_complexity = "deny" # GEN-2 (RS-TOOL-3)
 dbg_macro = "deny" # P-11, RS-PRE-12
-exit = "deny" # P-8, RS-PRE-4, RS-PRE-14: an agent or a tool ends only by returning its exit code from `main`
+exit = "deny" # P-8, RS-PRE-4, RS-PRE-14: an agent or a tool ends only by returning its exit code from `main`;
+# the one baseline exception is the failure-exit crate of RS-AGT-6 (below)
 expect_used = "deny" # P-4, RS-PRE-1
 get_unwrap = "deny" # P-4, RS-PRE-1
 indexing_slicing = "deny" # P-4, RS-PRE-1: `get` and pattern matching instead of a panicking index
@@ -51,3 +52,21 @@ unreachable = "deny" # P-4, RS-PRE-1
 unused_result_ok = "deny" # P-4, RS-PRE-1, RS-PRE-2, RS-PRE-3: `.ok()` that drops an error
 unwrap_used = "deny" # P-4, RS-PRE-1
 wildcard_enum_match_arm = "deny" # GEN-3, RS-PRE-3
+
+# Baseline crate table, owner-approved 2026-11-01 until 2027-11-01 (RS-AGT-6, RS-TOOL-7, GEN-19): the
+# failure-exit crate of a Windows site agent. It is one library crate with no dependencies whose source holds
+# only one function, which takes the exit code and calls `std::process::exit` with it; the agent's service main
+# calls it in one place, after the stop of RS-PRE-4 has flushed the logs. Its Cargo.toml holds, instead of
+# `lints.workspace = true`, a copy of both tables above as `[lints.rust]` and `[lints.clippy]` with this one
+# change:
+#   exit = "allow" # RS-AGT-6: the one Windows failure-stop exit; lint-suppressions.yaml entry below
+# and lint-suppressions.yaml holds the baseline entry, copied with this file and approved with it:
+#   - path: crates/<failure-exit crate>
+#     linter: clippy
+#     rule: exit
+#     owner: <the repository owner>
+#     reason: "RS-AGT-6: Windows failure stop ends without SERVICE_STOPPED; baseline, owner-approved 2026-11-01"
+#     expires: 2027-11-01
+# Any other crate table, a second such crate, another changed lint, another item in the crate or a renewal is a
+# GEN-19 change. Checked with clippy 0.1.99 on 2026-11-01: the crate passes with this table and fails clippy
+# `exit` with the workspace table, which the unused-entry check of common section 6 runs.
