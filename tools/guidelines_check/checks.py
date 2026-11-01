@@ -7,11 +7,17 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from guidelines_check.model import Finding, Repo
-from guidelines_check.parse import enforcer_map, expand_item, prose_lines, read_text, spec_items
+from guidelines_check.parse import (
+    VERSION_LINE,
+    enforcer_map,
+    expand_item,
+    prose_lines,
+    read_text,
+    spec_items,
+)
 
 Check = Callable[[Repo], list[Finding]]
 
-_VERSION_LINE = re.compile(r"^\*\*Version:\*\*\s+(\d+\.\d+\.\d+)", re.MULTILINE)
 _CHANGELOG_HEADING = re.compile(r"^## (\d+\.\d+\.\d+)\b", re.MULTILINE)
 
 
@@ -36,7 +42,7 @@ def check_unique_ids(repo: Repo) -> list[Finding]:
 
 
 def _version_of(text: str) -> tuple[str, int] | None:
-    match = _VERSION_LINE.search(text)
+    match = VERSION_LINE.search(text)
     if match is None:
         return None
     return match.group(1), _line_of(text, match.start())

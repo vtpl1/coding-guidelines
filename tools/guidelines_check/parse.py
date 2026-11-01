@@ -10,6 +10,7 @@ RULE_PREFIXES: frozenset[str] = frozenset(
     {"GEN", "GO", "CPP", "TS", "PY", "SH", "PB", "SEC", "OBS", "DATA"}
 )
 
+VERSION_LINE = re.compile(r"^\*\*Version:\*\*\s+(\d+\.\d+\.\d+)", re.MULTILINE)
 _RULE_ID = re.compile(rf"^({'|'.join(sorted(RULE_PREFIXES))})-([A-Z]+-)?[0-9]+$")
 _WITHDRAWN = re.compile(r"Withdrawn in v\d+\.\d+\.\d+:")
 _TOP_LEVEL_FILES = ("README.md", "CHANGELOG.md")
@@ -198,9 +199,33 @@ def enforcer_map(path: Path, text: str) -> list[tuple[int, str]]:
     return rows
 
 
+def decode_text(data: bytes) -> str:
+    """Decode UTF-8 bytes without a BOM and with LF line endings, as text mode reads them."""
+    return data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+
+
 def read_text(path: Path) -> str:
-    """Read UTF-8 text without a BOM; text mode already turns CRLF into LF."""
-    return path.read_text(encoding="utf-8-sig")
+    """Read a UTF-8 file without a BOM and with LF line endings."""
+    return decode_text(path.read_bytes())
+
+
+def in_scope(relative: str) -> bool:
+    """Return whether a repository path (``/`` separated) is one the checks read."""
+    return (
+        relative in _TOP_LEVEL_FILES
+        or (relative.startswith("guidelines/") and relative.endswith(".md"))
+        or relative.startswith("configs/")
+    )
+
+
+def repo_from_files(root: Path, files: dict[Path, str]) -> Repo:
+    """Build a ``Repo`` from file texts, parsing the rules of the guidelines."""
+    rules: list[Rule] = []
+    guidelines_dir = root / "guidelines"
+    for path, text in files.items():
+        if guidelines_dir in path.parents:
+            rules.extend(parse_rules(path, text))
+    return Repo(root=root, files=files, rules=tuple(rules))
 
 
 def load_repo(root: Path) -> Repo:
@@ -209,9 +234,4 @@ def load_repo(root: Path) -> Repo:
     paths += sorted((root / "guidelines").glob("**/*.md"))
     paths += sorted(p for p in (root / "configs").glob("**/*") if p.is_file())
     files = {path: read_text(path) for path in dict.fromkeys(paths) if path.is_file()}
-    rules: list[Rule] = []
-    guidelines_dir = root / "guidelines"
-    for path, text in files.items():
-        if guidelines_dir in path.parents:
-            rules.extend(parse_rules(path, text))
-    return Repo(root=root, files=files, rules=tuple(rules))
+    return repo_from_files(root, files)

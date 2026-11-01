@@ -6,8 +6,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from guidelines_check.checks import CHECKS, ENABLED
-from guidelines_check.model import Finding
-from guidelines_check.parse import load_repo
+from guidelines_check.gitref import GitError, default_base, load_repo_at
+from guidelines_check.model import Finding, Repo
+from guidelines_check.parse import VERSION_LINE, load_repo
+from guidelines_check.weakening import check_release, find_changes, render_report
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,12 +37,51 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         help="keep only findings in these files",
     )
+    commands = parser.add_subparsers(dest="command")
+    report = commands.add_parser("report", help="report gate-weakening changes since a base ref")
+    report.add_argument("--base", metavar="REF", help="base ref (default: the newest tag)")
+    report.add_argument(
+        "--summary", type=Path, metavar="PATH", help="also append the report to this file"
+    )
     return parser
 
 
 def _only_in(findings: list[Finding], files: list[Path]) -> list[Finding]:
     wanted = {path.resolve() for path in files}
     return [finding for finding in findings if finding.path.resolve() in wanted]
+
+
+def _readme_version(repo: Repo) -> str | None:
+    text = repo.files.get(repo.root / "README.md", "")
+    match = VERSION_LINE.search(text)
+    return match.group(1) if match else None
+
+
+def _run_report(root: Path, base: str | None, summary: Path | None) -> int:
+    """Print the gate-weakening report; return 0, 1 (unreleased weakening) or 2 (no base)."""
+    try:
+        base_ref = base if base is not None else default_base(root)
+        base_repo = load_repo_at(root, base_ref)
+    except GitError as failure:
+        print(failure, file=sys.stderr)
+        return 2
+    head_repo = load_repo(root)
+    base_version, head_version = _readme_version(base_repo), _readme_version(head_repo)
+    if base_version is None or head_version is None:
+        where = base_ref if base_version is None else "the working tree"
+        print(f"README.md at {where} has no '**Version:** X.Y.Z' line", file=sys.stderr)
+        return 2
+    changes = find_changes(base_repo, head_repo)
+    text = render_report(changes, base_ref)
+    print(text, end="")
+    if summary is not None:
+        with summary.open("a", encoding="utf-8") as handle:
+            handle.write(text)
+    changelog = head_repo.files.get(root / "CHANGELOG.md", "")
+    findings = check_release(changes, base_version, head_version, changelog)
+    for finding in findings:
+        print(finding.render(root))
+    return 1 if findings else 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -63,6 +104,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not (root / "guidelines").is_dir():
         print(f"not a guidelines repository (no guidelines/ directory): {root}", file=sys.stderr)
         return 2
+    if args.command == "report":
+        return _run_report(root, args.base, args.summary)
     repo = load_repo(root)
     findings: list[Finding] = []
     for name in names:
