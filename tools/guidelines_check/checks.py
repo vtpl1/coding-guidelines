@@ -1,6 +1,5 @@
 """The self-checks. Each check takes the loaded repository and returns findings."""
 
-import contextlib
 import os
 import re
 from collections.abc import Callable
@@ -14,6 +13,7 @@ from guidelines_check.parse import (
     VERSION_LINE,
     enforcer_map,
     expand_item,
+    matching_ids,
     prose_lines,
     read_text,
     rubric_ids,
@@ -234,8 +234,7 @@ def _readme_cited(repo: Repo, known: list[str]) -> set[str]:
         elif column is not None:
             cells = split_row(line)
             for item in spec_items(cells[column] if column < len(cells) else ""):
-                with contextlib.suppress(ValueError):
-                    cited |= expand_item(item, known)
+                cited |= matching_ids(item, known)
         previous = line
     return cited
 

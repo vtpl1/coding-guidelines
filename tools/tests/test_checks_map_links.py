@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from guidelines_check.checks import CHECKS, ENABLED
-from guidelines_check.parse import enforcer_map, expand_spec, load_repo
+from guidelines_check.parse import enforcer_map, expand_spec, load_repo, matching_ids
 from tests.repo_fixture import make_repo
 
 GO_RULES = (
@@ -54,6 +54,13 @@ class ExpandSpecTests(unittest.TestCase):
             with self.subTest(item=item), self.assertRaises(ValueError) as caught:
                 expand_spec(f"GO-PRE-1, {item}", known)
             self.assertEqual(caught.exception.args[0], item)
+
+    def test_matching_ids_returns_an_empty_set_for_items_that_name_no_rule(self) -> None:
+        known = ["GO-PRE-1", "GO-PRE-2", "GO-SAF-3"]
+        self.assertEqual(matching_ids("GO-PRE-1 to GO-PRE-2", known), {"GO-PRE-1", "GO-PRE-2"})
+        for item in ("GO-PRE-9", "GO-XYZ-*", "GO-PRE-1 to GO-SAF-3", "nonsense"):
+            with self.subTest(item=item):
+                self.assertEqual(matching_ids(item, known), set())
 
 
 class EnforcerMapParseTests(unittest.TestCase):

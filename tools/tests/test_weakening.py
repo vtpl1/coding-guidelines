@@ -43,7 +43,7 @@ def _git(root: Path, *args: str) -> None:
     try:
         run_git(root, *identity, "-c", "commit.gpgsign=false", *args)
     except GitMissingError as failure:
-        raise unittest.SkipTest(GIT_MISSING) from failure
+        raise AssertionError(GIT_MISSING) from failure
 
 
 def _git_repo(

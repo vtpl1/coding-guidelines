@@ -153,16 +153,19 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-7b | Does each parser the change adds or changes have a fuzz target? | P-9 |
 | R-7c | Is every file path the change builds from input cleaned and confined to its root directory, and every file access below a configured directory made through the root-confined file API its language file names (Go `os.Root`)? | P-9, SEC-5 |
 | R-7d | Does every decoder of external input the change adds use the strictest decoding its language file names, or state beside the call the exception that rule allows? | P-9 |
-| R-8 | Does every suppression, golden file and test in the change follow the specification, rather than restate the implementation? | P-5, P-10 |
+| R-8 | Does every suppression, golden file and test in the change follow the specification, rather than restate the implementation, and leave nothing behind? | P-5, P-10 |
 | R-8a | Is every test the change adds named for the behaviour it checks, in the form its language file gives, with one named case per row of a table test? | P-5 |
 | R-8b | Is every golden file the change adds for an output a specification fixes byte for byte, and is it regenerated only by the test's update flag, never edited by hand? | P-5 |
 | R-8c | Does every test the change adds or changes pass in any order and leave no global listener, timer, mock, stubbed global or environment variable behind? | P-5 |
-| R-9 | Can each changed unit be built and tested without the units that depend on it, and does it import only what is allowed? | P-6, P-7 |
+| R-8d | Does every test the change adds or changes create its temporary files and directories only through the API or fixture its language file names (Python: `tempfile` or `tmp_path`, PY-TST-3), never at a fixed path? | P-5 |
+| R-9 | Can each changed unit be built and tested without the units that depend on it, does it import only what is allowed, and does importing it do no work? | P-6, P-7, P-8 |
 | R-9a | Can each changed unit be built and tested without the units that depend on it? | P-6 |
 | R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
 | R-9c | Does every package and file the change adds sit where the layout rule of its language file puts it, and is every generated file only regenerated, never edited by hand? | P-7 |
 | R-9d | Is every module or package the change adds as a separately versioned unit justified by one of the reasons its language file lists, with the numbers that rule asks for? | P-6 |
 | R-9e | Does every dependency the change adds or changes enable only the features the project uses, and is every statement in the change that the project uses all default features of a dependency true for the code that calls it (C++: CPP-TOOL-4)? | P-7 |
+| R-9f | Does every module the change adds or changes do no I/O, network access, global configuration or logging setup when it is imported, with its work started only from the entry point its language file names (Python: `main()` under `if __name__ == "__main__":`, PY-MOD-2)? | P-8, GEN-4 |
+| R-9g | Does every script the change adds or changes hold only the entry point over package code that its language file allows (Python: imports, constants, `main()` and the `__main__` guard, with `main()` only reading arguments, configuration and environment, setting up logging, calling package functions and returning the exit code, PY-MOD-1)? | P-6 |
 | R-10 | Do time, randomness and environment enter through injected dependencies, so the tests never sleep? | P-5 |
 | R-10a | Does every test the change adds or changes that runs network code inside a fake-clock bubble use the in-memory test server its language file names, and every deterministic crypto test the test-random hook it names (Go: GO-TST-8)? | P-5 |
 | R-11 | Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? | P-11 |
@@ -184,7 +187,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-12a | Does every cryptographic primitive, mode and padding in the change come from a vetted library, and every security-relevant random value from a CSPRNG? | SEC-3 |
 | R-12b | Is every debug or profiling endpoint the change adds or changes (profiler, variable dump, admin handler) served on a separate listener bound to loopback or behind authentication, never on the public listener? | OBS-16 |
 | R-12c | Is every page the change adds or changes served under the Content Security Policy its language file defines (TypeScript: TS-SAF-1)? | P-9 |
-| R-13 | Is every exported API the change adds or changes a stable, narrow contract? | P-4, P-7 |
+| R-13 | Is every exported API the change adds or changes a stable, narrow contract, with its public names declared and its data carriers in the form its language file names? | P-4, P-7 |
 | R-13a | Is the zero or default value of every exported type the change adds ready to use, or impossible to obtain outside its package? | P-4 |
 | R-13b | Does every change to an exported API within a major version only add (no removed or changed signature, no method added to an interface others implement), with each replaced identifier marked deprecated as its language file requires? | P-7 |
 | R-13c | Is every type parameter the change adds used by code that would otherwise repeat for two or more types, with an interface used where behaviour differs? | P-6 |
@@ -192,6 +195,8 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-13e | Does the doc comment of every exported identifier the change adds or changes state its purpose, and also its preconditions, errors returned, concurrency safety and zero value wherever the identifier has them? | P-7 |
 | R-13f | Does every interface the change adds declare only the methods that the package declaring it calls? | P-7 |
 | R-13g | Does every public header or exported API the change adds or changes leave out every type of a third-party or C API that the unit wraps? | P-7 |
+| R-13h | Does every module the change adds or changes declare its public API in the form its language file names (Python: `__all__`, or a leading underscore on every private name, PY-MOD-4)? | P-7 |
+| R-13i | Is every data carrier the change adds or changes (a class whose body holds only fields and methods that read them) declared in the form its language file names (Python: `@dataclass(frozen=True, slots=True)`, or `@dataclass(slots=True)` when its instances must change after construction, PY-STY-4)? | P-4 |
 | R-14 | Does every write path the change adds or changes batch its writes as the batching rule of its language file requires (Go: GO-PRE-21) and flush or sync only at the durability points the design states? | P-5 |
 | R-15 | Does every per-item path the change adds or changes in a unit the project marks hot meet the hot-path rules of its language file: no per-item allocation, no boxing of values into interface or `any` types, no deferred call inside the per-item loop, no map key built per item, and calls between hot units through concrete types? | P-2 |
 

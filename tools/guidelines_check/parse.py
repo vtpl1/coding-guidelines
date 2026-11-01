@@ -104,33 +104,41 @@ def _drop_notes(spec: str) -> str:
     return "".join(kept)
 
 
-def expand_item(item: str, known: Sequence[str]) -> set[str]:
-    """Expand one ID, ``A to B`` range or wildcard; raise ``ValueError(item)`` if none match."""
+def matching_ids(item: str, known: Sequence[str]) -> set[str]:
+    """Return the IDs of ``known`` that one ID, ``A to B`` range or wildcard names.
+
+    An item that names no known ID, or a range whose ends are unknown or of different
+    prefixes, gives an empty set.
+    """
     wildcard = _WILDCARD.match(item)
     if wildcard is not None:
-        matched = {name for name in known if name.startswith(wildcard.group(1))}
-    elif (span := _RANGE.match(item)) is not None:
-        low, high = _ID_PARTS.match(span.group(1)), _ID_PARTS.match(span.group(2))
-        if (
-            low is None
-            or high is None
-            or low.group(1) != high.group(1)
-            or span.group(1) not in known
-            or span.group(2) not in known
-        ):
-            raise ValueError(item)
-        first, last = int(low.group(2)), int(high.group(2))
-        matched = set()
-        for name in known:
-            parts = _ID_PARTS.match(name)
-            if (
-                parts is not None
-                and parts.group(1) == low.group(1)
-                and first <= int(parts.group(2)) <= last
-            ):
-                matched.add(name)
-    else:
-        matched = {item} if item in known else set()
+        return {name for name in known if name.startswith(wildcard.group(1))}
+    span = _RANGE.match(item)
+    if span is None:
+        return {item} if item in known else set()
+    low, high = _ID_PARTS.match(span.group(1)), _ID_PARTS.match(span.group(2))
+    if (
+        low is None
+        or high is None
+        or low.group(1) != high.group(1)
+        or span.group(1) not in known
+        or span.group(2) not in known
+    ):
+        return set()
+    first, last = int(low.group(2)), int(high.group(2))
+    matched: set[str] = set()
+    for name in known:
+        parts = _ID_PARTS.match(name)
+        if parts is None or parts.group(1) != low.group(1):
+            continue
+        if first <= int(parts.group(2)) <= last:
+            matched.add(name)
+    return matched
+
+
+def expand_item(item: str, known: Sequence[str]) -> set[str]:
+    """Expand one ID, ``A to B`` range or wildcard; raise ``ValueError(item)`` if none match."""
+    matched = matching_ids(item, known)
     if not matched:
         raise ValueError(item)
     return matched
