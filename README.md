@@ -45,7 +45,7 @@ Details: [common coding guidelines §5](guidelines/common-coding-guidelines.md#5
 
 ## Changing a guideline
 
-Open a pull request that changes the rule, its enforcer and the baseline configuration together, with a CHANGELOG entry and the version bump of [§8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository). Each rule cites the primary source it rests on. A deleted, withdrawn or weakened rule needs a MAJOR version, a CHANGELOG entry that names it, and the repository owner's approval; in v0.4.0 the owner gives it by reviewing the gate-weakening report before the release.
+Commit the change through the local pre-commit hook (see [Checking this repository](#checking-this-repository); this repository has no CI): the rule, its enforcer and the baseline configuration change together, with a CHANGELOG entry and the version bump of [§8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository). Each rule cites the primary source it rests on. A deleted, withdrawn or weakened rule needs a MAJOR version, a CHANGELOG entry that names it, and the repository owner's approval; in v0.4.0 the owner gives it by reviewing the gate-weakening report before the release.
 
 ## Checking this repository
 
@@ -68,7 +68,9 @@ The hook is a Python script (`.githooks/pre-commit`, with the shebang `#!/usr/bi
 
 The hook does not need `tools/.venv` to be active, but the `python3` that starts it must be 3.12 or later even when the venv exists: the hook imports the gate (standard library only) into that interpreter, and it exits with 2 and a message if `python3` is older. The gate (the same as `python -m guidelines_check gate`) finds the pinned tools in `tools/.venv` (`Scripts` on Windows, `bin` elsewhere) and starts each one by its full path. If `tools/.venv` is missing, the hook prints the setup lines above and exits with 2.
 
-The gate runs these in order and stops at the first failure (exit 1; exit 0 when all pass):
+The checks read the files in the working tree, not the commit. So before any step, the gate fails (exit 1) when a file under `guidelines/`, `configs/`, `tools/`, `.githooks/`, or `README.md`, `CHANGELOG.md` or `lint-suppressions.yaml` has unstaged changes or is untracked and not ignored; git compares the working tree with the index the commit is made from. Stage the files, or set them aside with `git stash push --keep-index --include-untracked`, and commit again. To check the working tree as it is, without a commit, run `python -m guidelines_check gate --allow-dirty` from `tools/`; the hook itself never skips this check.
+
+The gate then runs these in order and stops at the first failure (exit 1; exit 0 when all pass):
 
 ```sh
 ruff check --ignore-noqa tools .githooks/pre-commit
@@ -82,8 +84,10 @@ python -m guidelines_check report
 
 To run the gate without a commit, run `.githooks/pre-commit` or `python -m guidelines_check gate` from `tools/`.
 
-The hook script is checked like the rest of `tools/` (it takes its ruff settings from `.githooks/ruff.toml`). The first three use the pinned tools in `tools/.venv`. The last three run the unit tests, the rule checks and the gate-weakening report.
+The hook script is checked like the rest of `tools/` (it takes its ruff settings from `.githooks/ruff.toml`). The first three use the pinned tools in `tools/.venv`. The last three run the unit tests, the rule checks and the gate-weakening report. The rule checks include `suppression-expiry`, which fails on an entry of `lint-suppressions.yaml` whose `expires:` date is before today (UTC), and on a line of that file it cannot parse.
 
 Each step's output is shown when the step ends, not while it runs, and a failing step's own output comes before the `pre-commit: ERROR` line.
 
-In v0.4.0 the gate-weakening report does not block a commit. The hook prints it, and the owner reads it there.
+The gate-weakening report blocks a commit (exit 1) when a rule is deleted, withdrawn or weakened without a MAJOR version and a mention in the newest CHANGELOG section, or a number in a rule changes without that mention. With both, it lists the change for the owner and does not block: in v0.4.0 the owner's approval is read from the report, not checked by the gate. The hook prints the report, and the owner reads it there.
+
+Known limits: the gate-weakening report compares rule rows: deleted and withdrawn rules, enforcer marks, "must" counts and the numbers in the rule text. It does not yet report other changes to rule text, rubric rows, baseline configuration lines or the prose of common §6 and §8. Reporting those is planned for v0.5.0, with signed releases.
