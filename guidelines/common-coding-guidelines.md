@@ -155,6 +155,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-7b | Does each parser the change adds or changes have a fuzz target? | P-9 |
 | R-7c | Is every file path the change builds from input cleaned and confined to its root directory, and every file access below a configured directory made through the root-confined file API its language file names (Go `os.Root`)? | P-9, SEC-5 |
 | R-7d | Does every decoder of external input the change adds use the strictest decoding its language file names, or state beside the call the exception that rule allows? | P-9 |
+| R-7e | Does no command the change adds or changes run code built from a string at run time (shell: `eval`, a command name that is an expansion, or a `bash -c` or `sh -c` string built from an expansion, SH-SAF-3)? | P-9 |
 | R-8 | Does every suppression, golden file and test in the change follow the specification, rather than restate the implementation, and leave nothing behind? | P-5, P-10 |
 | R-8a | Is every test the change adds named for the behaviour it checks, in the form its language file gives, with one named case per row of a table test? | P-5 |
 | R-8b | Is every golden file the change adds for an output a specification fixes byte for byte, and is it regenerated only by the test's update flag, never edited by hand? | P-5 |
@@ -241,7 +242,7 @@ These questions apply to every change in a unit listed under DATA-10, and to eve
 | R-D9 | Did mutation testing run on the changed units listed under DATA-10, and is every surviving mutant on a changed line killed by a new test or recorded as equivalent with a one-line reason? | DATA-9, GEN-17 |
 | R-D10 | Does every destructive operation the change adds or changes sit in a unit named for that purpose and listed in the "Critical paths" table of the project profile against CA-6? | DATA-10 |
 | R-D10a | Does every deletion the change treats as not destructive delete only a cache or derived data that the code itself rebuilds from a source it names? | DATA-10 |
-| R-D10b | Does every deletion the change adds or changes in a language whose file keeps destructive operations out of it (shell: SH-SAF-6) remove only a path the script created in the same run (from its own `mktemp`, or under a directory it created in that run) or a file its own package's manifest lists, with no inferred deletion and no policy deletion of any other data through any program? | DATA-10, DATA-9 |
+| R-D10b | Does every destructive operation the change adds or changes in a language whose file keeps destructive operations out of it (shell: SH-SAF-6) act only on a path the script created in the same run (from its own `mktemp`, or under a directory it created in that run), a file listed in its own package's committed manifest, or a host configuration file the project profile lists as managed by that script; is every manifest entry a path the package installs or its maintainer scripts create, holding no user or recorded data; and is no destructive operation performed on user or recorded data through any program? | DATA-10, DATA-9 |
 | R-D11 | Does each unit that both reads an authority and destroys data state its failure direction, is that direction *keep data* unless the unit is a policy deletion within DATA-3 and DATA-4 that states *free space*, and does a *keep data* unit do nothing and alert on a failed, timed-out, partial or out-of-range read? | DATA-11, SEC-9 |
 
 ### 7.3 Test and gate integrity (R-T)
@@ -259,6 +260,7 @@ These questions apply to every change.
 | R-T5b | Was each new direct dependency published at least 30 days before it is added, or does the change name the security advisory it fixes? | GEN-18 |
 | R-T5c | Is the licence of each new direct dependency on the project's allow list? | GEN-18 |
 | R-T5d | Does the change give, for each new direct dependency, a one-line reason why the standard library or an existing dependency does not serve? | GEN-18 |
+| R-T5e | Does every download the change adds of anything a script runs or installs name an exact version (a tag, a version number or a commit hash), never a branch, `latest` or no version, and is a download without a version in its URL checked against a committed checksum before it runs (shell: SH-TOOL-3)? | GEN-18, GEN-12 |
 | R-T6 | Is every change that weakens a gate, and every tool version change that a language file treats as a baseline change, reported for approval, and every rule-based suppression still needed? | GEN-19 |
 | R-T6a | Does every entry the change adds, extends or renews in `lint-suppressions.yaml`, every baseline setting it loosens and every test exclusion it adds appear in the gate's report for the repository owner, with a one-paragraph summary (rule, scope, reason, expiry)? | GEN-19 |
 | R-T6b | For every `guideline:` entry in `lint-suppressions.yaml` whose path the change touches, does the code at that path still break the named rule (§6)? | GEN-19 |
