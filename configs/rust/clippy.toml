@@ -32,6 +32,8 @@ allow-unwrap-in-consts = false
 # on 2026-11-01; owner: repository owner; expires: 2027-11-01, enforced by a lint-suppressions.yaml entry
 # (path: clippy.toml, guideline: RS-TOOL-6, expires: 2027-11-01) that the common §6 expiry check reads.
 # Any addition by a project is a GEN-19 change.
+# deny.toml also skips getrandom@0.2, whose second version (0.4) is reached only through a build dependency
+# (cc's jobserver), which multiple_crate_versions does not count (checked with clippy 0.1.99 on 2026-11-01).
 allowed-duplicate-crates = ["syn", "windows-sys"]
 
 # Bans (RS-TOOL-3); each reason names the rule it enforces. Paths into a crate the workspace may not

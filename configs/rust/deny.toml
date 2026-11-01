@@ -34,7 +34,10 @@ allow = [
   "Zlib",
 ]
 confidence-threshold = 0.93
-exceptions = []
+# libfuzzer-sys bundles libFuzzer, licensed NCSA (RS-TST-8); owner-approved 2026-11-01 for this crate only.
+exceptions = [
+  { crate = "libfuzzer-sys", allow = ["NCSA"] },
+]
 unused-allowed-license = "allow"
 
 [licenses.private]
@@ -50,6 +53,11 @@ skip = [
   # owner: repository owner; expires: 2027-11-01. The expiry is enforced by a lint-suppressions.yaml entry
   # (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01) that the common §6 expiry check reads.
   { crate = "syn@2", reason = "RS-TOOL-6: ecosystem move from syn 2 to syn 3; owner-approved 2026-11-01, expires 2027-11-01" },
+  # ring 0.17 uses getrandom 0.2, and cc's `parallel` feature, which libfuzzer-sys enables, uses 0.4 through
+  # jobserver (RS-TST-1); proptest's 0.3 is reached through dev-dependencies only, which multiple-versions does
+  # not count (`multiple-versions-include-dev` is false). Same owner, approval date and expiry as syn@2, and a
+  # matching lint-suppressions.yaml entry (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01).
+  { crate = "getrandom@0.2", reason = "RS-TOOL-6, RS-TST-1: ring uses 0.2, cc's jobserver 0.4; owner-approved 2026-11-01, expires 2027-11-01" },
 ]
 wildcards = "deny" # RS-MOD-2
 allow-wildcard-paths = true # workspace path dependencies carry no version
@@ -88,6 +96,21 @@ allow-build-scripts = [
   { name = "windows_x86_64_msvc" }, # adds the bundled import library to the link path
   { name = "ring", version = "0.17" }, # compiles the C and assembly of the rustls crypto provider (RS-SAF-3)
   { name = "rustls", version = "0.23" }, # sets the read_buf cfg on a nightly compiler only (RS-SAF-3)
+  # Crates that the testing rules require (RS-TST-1): dev-dependencies of test code and the cargo-fuzz members.
+  # Approved by the repository owner on 2026-11-01 with the list above.
+  { name = "alloca", version = "0.4" }, # criterion (RS-PERF-1): compiles a small C file with cc
+  { name = "serde_json", version = "1" }, # criterion, dhat: sets the fast_arithmetic cfg from the pointer width
+  { name = "zmij", version = "1" }, # serde_json: probes the compiler version for cfgs
+  { name = "winapi", version = "0.3" }, # criterion on Windows: links the system import libraries it names
+  { name = "zerocopy", version = "0.8" }, # criterion, proptest: probes the compiler version for cfgs
+  { name = "parking_lot_core", version = "0.9" }, # dhat (RS-PERF-1): sets the tsan_enabled cfg
+  { name = "getrandom", version = "0.3" }, # proptest (RS-TST-6): probes the compiler version and target for cfgs
+  { name = "getrandom", version = "0.4" }, # jobserver, for cc's `parallel` feature that libfuzzer-sys enables: the same probes
+  { name = "generator", version = "0.8" }, # loom (RS-TST-7): assembles its context switch on some targets
+  { name = "rustversion", version = "1" }, # generator: reads the compiler version
+  { name = "corosensei", version = "0.3" }, # shuttle (RS-TST-7): probes ARM registers with autocfg
+  { name = "radium", version = "0.7" }, # shuttle: sets cfgs for the target's atomic widths
+  { name = "libfuzzer-sys", version = "0.4" }, # cargo-fuzz targets (RS-TST-8): compiles libFuzzer's C++
 ]
 executables = "deny"
 interpreted = "deny"
@@ -100,6 +123,11 @@ include-archives = true
 bypass = [
   { crate = "ring@0.17", allow-globs = ["crypto/**/*.pl"] },
   { crate = "untrusted@0.9", allow-globs = ["mk/*"] },
+  # The Windows import library of windows-targets 0.52, which shuttle reaches through corosensei and
+  # windows-sys 0.59 (RS-TST-7); the archive is linked, never run. Owner-approved 2026-11-01 with the list.
+  { crate = "windows_x86_64_msvc@0.52", allow-globs = ["lib/*.lib"] },
+  # zerocopy's maintainer and CI scripts, which no build script runs (its build.rs only probes the compiler).
+  { crate = "zerocopy@0.8", allow-globs = ["cargo.sh", "win-cargo.bat", "ci/*.sh"] },
 ]
 
 [sources]
