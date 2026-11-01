@@ -1,6 +1,6 @@
 # Protobuf coding guidelines
 
-> Rules for `.proto` contracts and the gRPC and Connect services built on them. Read by every author and reviewer of a contract, after the [common coding guidelines](common-coding-guidelines.md).
+> Rules for `.proto` contracts and the gRPC and Connect services built on them. Read by every implementer and verifier session, human or agent, working on a contract, after the [common coding guidelines](common-coding-guidelines.md).
 
 **Version:** 0.3.0 (2026-10-09). Bases: [protobuf.dev style guide](https://protobuf.dev/programming-guides/style/), [proto best practices](https://protobuf.dev/best-practices/dos-donts/), [AIP-180](https://google.aip.dev/180), [AIP-126](https://google.aip.dev/126).
 

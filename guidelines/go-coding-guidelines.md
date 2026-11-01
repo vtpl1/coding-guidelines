@@ -1,6 +1,6 @@
 # Go coding guidelines
 
-> Rules for Go code: package and module design, multi-module repositories, errors, concurrency, memory safety, performance and testing. Read by every author and reviewer of Go code, after the [common coding guidelines](common-coding-guidelines.md).
+> Rules for Go code: package and module design, multi-module repositories, errors, concurrency, memory safety, performance and testing. Read by every implementer and verifier session, human or agent, working on Go code, after the [common coding guidelines](common-coding-guidelines.md).
 
 **Version:** 0.3.0 (2026-10-09), written against Go 1.27. Bases: [Go memory model](https://go.dev/ref/mem), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), [module layout](https://go.dev/doc/modules/layout), [go.mod reference](https://go.dev/ref/mod). [Effective Go](https://go.dev/doc/effective_go) is background only: it is not updated for generics, modules or iterators. The [Google Go Style Guide](https://google.github.io/styleguide/go/) is a secondary reference. Go adds a performance section (§5) to the common section order.
 

@@ -1,6 +1,6 @@
 # TypeScript coding guidelines
 
-> Rules for TypeScript code in browsers and Node.js. Read by every author and reviewer of TypeScript code, after the [common coding guidelines](common-coding-guidelines.md).
+> Rules for TypeScript code in browsers and Node.js. Read by every implementer and verifier session, human or agent, working on TypeScript code, after the [common coding guidelines](common-coding-guidelines.md).
 
 **Version:** 0.3.0 (2026-10-09).
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | TS-TOOL-1 | TypeScript, ESLint, typescript-eslint and Prettier are exact pins per project. The TypeScript pin must lie inside the range typescript-eslint supports (`>=4.8.4 <6.1.0` on 2026-10-09, so 6.0.3 stays until that range includes 7.x; [dependency versions](https://typescript-eslint.io/users/dependency-versions/)) | [ci] |
 | TS-TOOL-2 | Baselines: [`configs/typescript/`](../configs/typescript/) (`tsconfig.base.json`, `eslint.config.js`, `prettier.config.js`). Every TypeScript project in a repository extends the same base | [ci] |
-| TS-TOOL-3 | A typescript-eslint version change is a reviewed configuration change: `strict-type-checked` is outside semver ([shared configs](https://typescript-eslint.io/users/configs/)) | [review] |
+| TS-TOOL-3 | A typescript-eslint version change is a baseline change under GEN-19 and needs the owner's approval: `strict-type-checked` is outside semver ([shared configs](https://typescript-eslint.io/users/configs/)) | [review] |
 | TS-TOOL-4 | Code run directly by Node uses type stripping and needs Node 24.12.0 or later ([Node TypeScript](https://nodejs.org/api/typescript.html)) | [ci] `engines` |
 
 ## 2. Modularity

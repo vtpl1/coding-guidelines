@@ -1,6 +1,6 @@
 # Secure coding guidelines
 
-> The security rules every language guideline builds on. Read by authors of any code that crosses a trust boundary, by security reviewers and by every reviewer using the rubric.
+> The security rules every language guideline builds on. Read by every implementer and verifier session, human or agent, working on code that crosses a trust boundary, including the verifier sessions checking security.
 
 **Version:** 0.3.0 (2026-10-09). Base: [common coding guidelines](common-coding-guidelines.md). Projects map these rules to their verification standard (for example [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/)) in their project profile.
 

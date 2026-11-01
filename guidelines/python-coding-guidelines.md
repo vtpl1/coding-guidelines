@@ -1,6 +1,6 @@
 # Python coding guidelines
 
-> Rules for Python code: tooling, CI, test harnesses and scripts. Read by every author and reviewer of Python code, after the [common coding guidelines](common-coding-guidelines.md).
+> Rules for Python code: tooling, CI, test harnesses and scripts. Read by every implementer and verifier session, human or agent, working on Python code, after the [common coding guidelines](common-coding-guidelines.md).
 
 **Version:** 0.3.0 (2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only.
 

@@ -1,6 +1,6 @@
 # C++ coding guidelines
 
-> Rules for C++20 code. Read by every author and reviewer of C++ code, after the [common coding guidelines](common-coding-guidelines.md).
+> Rules for C++20 code. Read by every implementer and verifier session, human or agent, working on C++ code, after the [common coding guidelines](common-coding-guidelines.md).
 
 **Version:** 0.3.0 (2026-10-09). Base: [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). A project may restrict where C++ is used (for example to wrappers around vendor SDKs) in its profile.
 

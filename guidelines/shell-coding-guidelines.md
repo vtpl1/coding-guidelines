@@ -1,6 +1,6 @@
 # Shell coding guidelines
 
-> Rules for Bash and POSIX shell scripts. Read by every author and reviewer of a `.sh` file, after the [common coding guidelines](common-coding-guidelines.md).
+> Rules for Bash and POSIX shell scripts. Read by every implementer and verifier session, human or agent, working on a `.sh` file, after the [common coding guidelines](common-coding-guidelines.md).
 
 **Version:** 0.3.0 (2026-10-09). Base: [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
 

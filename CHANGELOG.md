@@ -2,6 +2,14 @@
 
 > Every change to a rule, its enforcer or a baseline configuration, newest first. Versioning: [common coding guidelines §8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository).
 
+## 0.4.0 (unreleased)
+
+- New principle P-13 "Data is never lost silently" and an objective bullet for it.
+- New rules GEN-14 to GEN-19: no disabled tests, no assertion-free tests, no silent edits to assertions or golden files, mutation testing of critical paths, a vetting check for new dependencies, and owner approval of every change that weakens a gate.
+- Verifier wording: every guideline file is read by implementer and verifier sessions, human or agent; `[review]` means the verifier session answers the rubric question the rule cites; TS-TOOL-3 is a baseline change under GEN-19.
+- Suppressions (common §6): an entry may name `rule:` with a rule ID, the unused-entry check applies only to `linter:` entries, expiry is at most 12 months and renewable, and the example owner is a role.
+- Gate-weakening report: `python -m guidelines_check report` lists every rule of this repository that is deleted, withdrawn or weakened since a base tag. It detects and reports; it does not block.
+
 ## 0.3.0 (2026-10-09)
 
 - New principle P-12 "Code explains itself", an objective bullet for it, and rubric question 2 extended to ask whether a reader can follow the code with its comments removed.

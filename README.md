@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Organisation-wide coding guidelines and baseline lint configurations for every language we write. One objective drives them all: **predictable, modular code**. Read by every author and reviewer; adopted by each project through a pinned version.
+> Organisation-wide coding guidelines and baseline lint configurations for every language we write. One objective drives them all: **predictable, modular code**. Read by every implementer and verifier session, human or agent; adopted by each project through a pinned version.
 
 **Version:** 0.3.0 (2026-10-09). Changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -10,7 +10,7 @@ Start with the common guidelines, then read only the file for the language you t
 
 | File | Covers | Rule prefix |
 |---|---|---|
-| [common-coding-guidelines.md](guidelines/common-coding-guidelines.md) | Objective, principles P-1 to P-12, general rules, suppressions, review rubric, versioning | `P-`, `GEN-` |
+| [common-coding-guidelines.md](guidelines/common-coding-guidelines.md) | Objective, principles P-1 to P-13, general rules, suppressions, review rubric, versioning | `P-`, `GEN-` |
 | [go-coding-guidelines.md](guidelines/go-coding-guidelines.md) | Go: packages, modules and workspaces, errors, concurrency, logging and tracing, memory safety, performance, testing | `GO-` |
 | [cpp-coding-guidelines.md](guidelines/cpp-coding-guidelines.md) | C++20: ownership, RAII, error boundaries, hardening, sanitizers | `CPP-` |
 | [typescript-coding-guidelines.md](guidelines/typescript-coding-guidelines.md) | TypeScript: strictness, modules, async, browser safety | `TS-` |
@@ -44,7 +44,7 @@ Details: [common coding guidelines §5](guidelines/common-coding-guidelines.md#5
 
 ## Changing a guideline
 
-Open a pull request that changes the rule, its enforcer and the baseline configuration together, with a CHANGELOG entry and the version bump of [§8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository). Each rule cites the primary source it rests on.
+Open a pull request that changes the rule, its enforcer and the baseline configuration together, with a CHANGELOG entry and the version bump of [§8](guidelines/common-coding-guidelines.md#8-versioning-of-this-repository). Each rule cites the primary source it rests on. A deleted, withdrawn or weakened rule needs a MAJOR version and a CHANGELOG entry that names it, and appears in the gate-weakening report.
 
 ## Checking this repository
 

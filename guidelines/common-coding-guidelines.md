@@ -1,6 +1,6 @@
 # Common coding guidelines
 
-> The objective, principles and rules that every language guideline in this repository builds on. Read by every author and reviewer before the language file for the code they touch.
+> The objective, principles and rules that every language guideline in this repository builds on. Read by every implementer and verifier session, human or agent, before the language file for the code they touch.
 
 **Version:** 0.3.0 (2026-10-09). Language files: [index](../README.md#guidelines).
 
@@ -14,6 +14,7 @@ Every rule in these guidelines exists for one objective: **code whose behaviour 
 - time, memory, queues and concurrency are bounded, and each bound is written down;
 - every resource, buffer and concurrent task has one owner, a start and an end;
 - every failure is a typed value that reaches a caller, never a silent drop, a crash across a boundary or a log line alone;
+- data is destroyed only by a stated rule or on verified evidence, within a stated bound, and every destruction is counted;
 - what the code does in production can be seen in its logs, metrics and traces, so each prediction above can be checked without a debugger;
 - what each function does can be read from its name, signature and types, so a reader does not depend on comments that may drift from the code.
 
@@ -42,6 +43,7 @@ Each language file maps these principles to its rules, in the same section order
 | P-10 | **The tool is the style.** Formatting and every rule a tool can check are the tool's output; review is kept for what no tool can check | predictable |
 | P-11 | **Observable by design.** Every unit reports what it does through schema-defined logs, metrics and traces, so each bound, lifetime and failure class of P-1 to P-4 is visible to an operator; the telemetry itself is bounded ([observability coding guidelines](observability-coding-guidelines.md)) | predictable |
 | P-12 | **Code explains itself.** Names, types and structure state what the code does. A comment states only what code cannot: a contract, a reason, an invariant | predictable |
+| P-13 | **Data is never lost silently.** An operation that deletes, overwrites, truncates, drops, prunes or evicts data acts only on a stated rule or on complete, verified evidence, never on the absence of data in a read that failed, timed out or was cut short. Every such operation is bounded, ordered so a crash leaves the data recoverable, visible to an operator, and proven by tests that inject the failures | predictable |
 
 ## 3. How a rule is marked
 
@@ -50,7 +52,7 @@ Each rule names its enforcer:
 - **[lint]** fails CI by itself. Fix the code; never edit a lint configuration to pass.
 - **[ci]** is a CI check outside the linters.
 - **[test]** means a test or a CI job proves it.
-- **[review]** means the reviewer checks it with the rubric of §7.
+- **[review]** means the verifier session answers the rubric question the rule cites (§7), in its report.
 
 Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as narrowed by [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174): *must*, *should*, *may*. No other word of obligation is used.
 
@@ -71,6 +73,12 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 | GEN-11 | Code must build and test on every platform the project supports. A platform exception must be recorded | P-5 | [ci] |
 | GEN-12 | Each tool version must be pinned in the project; a floating version (`latest`, a range, an unpinned image tag) must not be used | P-5 | [ci] |
 | GEN-13 | Names of functions, methods, variables, parameters and fields must state purpose or meaning, not type or implementation (`isExpired`, not `flag`; `retryDelay`, not `d2`). A single-letter name is allowed only for a loop index, a short lambda parameter or where a language file allows it. Code that needs a comment to say *what* it does must instead be extracted into a function, a named constant or a type whose name says it | P-12 | [review] |
+| GEN-14 | A test must not be disabled, skipped or excluded from the run (`t.Skip`, `@pytest.mark.skip`, `it.skip`, `xit`, `GTEST_SKIP`, `DISABLED_` prefixes, `#[ignore]`, build tags or filters that drop tests), except for a platform the test cannot run on (GEN-11). Such a skip must carry a condition in code and a reason that cites a tracked ID. A skip without both fails the gate | P-10 | [lint] per language file; [ci] pattern scan |
+| GEN-15 | Every test must assert something its unit controls. A test with no assertion, or whose only assertion is that no error or panic occurred when the function cannot fail, is a defect | P-5 | [lint] per language file |
+| GEN-16 | A change must not remove an assertion, widen a tolerance, change an expected value or regenerate a golden file, unless its brief names the behaviour change that requires it. The verifier session lists every such edit in its report with the brief item that allows it | P-5 | [ci] diff scan |
+| GEN-17 | The tests of every unit listed under critical paths in the project profile must fail when its code is changed. CI must run mutation testing on those units with the tool named in each language file. Each surviving mutant on a changed line must be killed by a new test or recorded as equivalent with a one-line reason. Score floors stay in the process guidelines. DATA-9 is the destructive-code case of this rule | P-5 | [ci] per language file |
+| GEN-18 | A new direct dependency must exist on its official registry under the exact name used, have been published at least 30 days before it is added, carry a licence on the project's allow list, and have a one-line reason in the change that says why the standard library or an existing dependency does not serve. The 30-day floor does not apply to a security fix that names the advisory. Each language file names the tool or setting that enforces the age floor where one exists | P-7 | [ci] dependency diff check |
+| GEN-19 | An agent session must not add, extend or renew an entry in `lint-suppressions.yaml`, loosen a baseline configuration, or add to a test-exclusion list on its own. Each such change needs the owner's approval of a one-paragraph summary: rule, scope, reason, expiry. In v0.4.0 the change appears in the gate-weakening report that the owner reviews; the gate does not block it | P-10 | [ci] gate-weakening report |
 
 ## 5. Adopting these guidelines in a project
 
@@ -81,19 +89,26 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 
 ## 6. Exceptions and suppressions
 
-A rule that a piece of code cannot meet must be an entry in `lint-suppressions.yaml` at the repository root. Each entry has: the path, the tool and rule, an owner, a reason that cites a tracked ID, and an expiry date. CI must fail on an expired or unused entry. Only the code owner adds an entry; an author never adds one to get green.
+A rule that a piece of code cannot meet must be an entry in `lint-suppressions.yaml` at the repository root. Each entry has: the path, the tool and rule (`linter:`) or, for a rule that no linter checks, a rule ID (`rule:`), an owner, a reason that cites a tracked ID, and an expiry date. The `owner` field names the role accountable for removing the entry. The expiry must be at most 12 months ahead, and the owner may renew it.
+
+CI must fail on an expired entry, and on an unused `linter:` entry. The unused-entry check does not apply to a `rule:` entry; the verifier session checks that the code at `path` still needs it. Only the code owner adds an entry; an author never adds one to get green (GEN-19). In v0.4.0 every entry added, extended or renewed appears in the gate-weakening report that the owner reviews in the pre-commit hook output.
 
 ```yaml
 - path: internal/parser/legacy.go
   linter: gocognit
-  owner: architect
+  owner: parser-maintainer
   reason: "TRACK-123: replaced by the streaming parser"
+  expires: 2026-12-31
+- path: internal/api/legacy_names.go
+  rule: GEN-13
+  owner: parser-maintainer
+  reason: "TRACK-456: names fixed by a legacy wire format"
   expires: 2026-12-31
 ```
 
 ## 7. Review rubric
 
-For each changed file the reviewer answers, and fails the change on a "no":
+For each changed file the verifier session answers, in its report, and fails the change on a "no":
 
 1. Does every name match the glossary and the contract, with no new synonym? (P-6)
 2. Is each comment on the GEN-5 list, consistent with the code, and not replaceable by a name, a type, a named constant or an extracted function? With every comment except contracts removed, would a reader still know what each changed function does? (P-12, GEN-13)
@@ -111,4 +126,5 @@ For each changed file the reviewer answers, and fails the change on a "no":
 
 - A rule ID is never reused or renumbered. A withdrawn rule keeps its ID and gains the line "Withdrawn in vX.Y.Z: <reason>".
 - A new rule or a stricter rule is a MINOR version. A wording fix is a PATCH version. Removing or loosening a rule is a MAJOR version.
+- A deleted, withdrawn or weakened rule needs a MAJOR version and a CHANGELOG entry that names the rule and the reason, and appears in the gate-weakening report. A weakened rule is a row whose [lint] enforcer becomes [review], whose limit gets looser, or whose "must" becomes "should".
 - Every change is recorded in [CHANGELOG.md](../CHANGELOG.md).
