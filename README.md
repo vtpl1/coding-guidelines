@@ -12,6 +12,7 @@ Start with the common guidelines, then read only the file for the language you t
 |---|---|---|
 | [common-coding-guidelines.md](guidelines/common-coding-guidelines.md) | Objective, principles P-1 to P-13, general rules, suppressions, review rubric, versioning | `P-`, `GEN-` |
 | [go-coding-guidelines.md](guidelines/go-coding-guidelines.md) | Go: packages, modules and workspaces, errors, concurrency, logging and tracing, memory safety, performance, testing | `GO-` |
+| [rust-coding-guidelines.md](guidelines/rust-coding-guidelines.md) | Rust: toolchain and lint baseline, Cargo workspaces and crates, errors, async tasks, safety, site agents, performance, testing | `RS-` |
 | [cpp-coding-guidelines.md](guidelines/cpp-coding-guidelines.md) | C++20: ownership, RAII, error boundaries, hardening, sanitizers | `CPP-` |
 | [typescript-coding-guidelines.md](guidelines/typescript-coding-guidelines.md) | TypeScript: strictness, modules, async, browser safety | `TS-` |
 | [python-coding-guidelines.md](guidelines/python-coding-guidelines.md) | Python scripts and tools only where GEN-20 allows them: tooling inside a Python project, test harnesses, data, ML and research work, and a build, release, packaging, code-generation or CI job that depends on a library that exists only for Python | `PY-` |
@@ -21,7 +22,7 @@ Start with the common guidelines, then read only the file for the language you t
 | [observability-coding-guidelines.md](guidelines/observability-coding-guidelines.md) | Logs, metrics, traces, health and debug access for every language | `OBS-` |
 | [data-safety-coding-guidelines.md](guidelines/data-safety-coding-guidelines.md) | Rules for code that deletes, overwrites, prunes or evicts data, for every language | `DATA-` |
 
-Every language file has the same sections in the same order: tools, modularity, predictability, safety, style, testing, rule-to-enforcer map. Go adds a performance section after safety. Rule IDs are `<PREFIX>-<SECTION>-<N>` with section codes `TOOL`, `MOD` (modularity), `PRE` (predictability), `SAF` (safety), `STY` (style) and `TST` (testing); a language may add one (Go adds `PERF`). Example: `GO-PRE-3`, the third predictability rule for Go.
+Every language file has the same sections in the same order: tools, modularity, predictability, safety, style, testing, rule-to-enforcer map. Go adds a performance section after safety; Rust adds a site-agent section and a performance section after safety. Rule IDs are `<PREFIX>-<SECTION>-<N>` with section codes `TOOL`, `MOD` (modularity), `PRE` (predictability), `SAF` (safety), `STY` (style) and `TST` (testing); a language may add one (Go adds `PERF`; Rust adds `AGT` and `PERF`). Example: `GO-PRE-3`, the third predictability rule for Go.
 
 ## Baseline configurations
 
@@ -29,6 +30,7 @@ Every language file has the same sections in the same order: tools, modularity, 
 |---|---|
 | All | [`.editorconfig`](.editorconfig), [`.gitattributes`](.gitattributes) |
 | Go | [`configs/go/`](configs/go/) |
+| Rust | [`configs/rust/`](configs/rust/) |
 | C++ | [`configs/cpp/`](configs/cpp/) |
 | TypeScript | [`configs/typescript/`](configs/typescript/) |
 | Python | [`configs/python/`](configs/python/) |

@@ -6,6 +6,12 @@ Organisation-wide lint and format baselines. Each non-obvious setting cites the 
 |---|---|---|---|
 | [`go/.golangci.yml`](go/.golangci.yml) | golangci-lint v2.14.0 (config `version: "2"`, `run.go: "1.27"`) | GEN-2, GEN-3, GEN-4, GEN-7, GEN-8, GEN-14 (GO-TST-9), GO-TOOL-4, GO-MOD-1, GO-MOD-3, GO-MOD-5, GO-MOD-7, GO-MOD-8, GO-MOD-12, GO-MOD-18, GO-MOD-19, GO-MOD-21, GO-MOD-22, GO-PRE-1 to GO-PRE-5, GO-PRE-7, GO-PRE-9, GO-PRE-13 to GO-PRE-15, GO-PRE-17, GO-PRE-18, GO-PRE-20, GO-PRE-22 to GO-PRE-26, GO-PRE-29, GO-PRE-31, GO-SAF-2, GO-SAF-3, GO-SAF-4, GO-SAF-7 to GO-SAF-10, GO-PERF-1, GO-PERF-3, GO-STY-*, GO-TST-2, GO-TST-3, GO-TST-7, GO-TST-9, DATA-1 (GO-PRE-31), SEC-2 (gosec `G110`, `G120`), SEC-3 to SEC-7, SEC-11, SEC-13 (gosec `G112`, `G114`, noctx), OBS-2, OBS-4, OBS-13, OBS-16 | Copy to the module root; add project depguard rules (GO-MOD-4), `wrapcheck.ignore-package-globs` and `goimports.local-prefixes` for the project's module path |
 | [`go/.golangci.hot.yml`](go/.golangci.hot.yml) | golangci-lint v2.14.0 | GO-PERF-2 | Copy; run as a second pass over the hot packages from the boundaries file: `golangci-lint run -c .golangci.hot.yml ./internal/<hot>/...` |
+| [`rust/Cargo.workspace-lints.toml`](rust/Cargo.workspace-lints.toml) | Rust 1.99.0, clippy 0.1.99 | GEN-2, GEN-3, GEN-7, RS-TOOL-2, RS-TOOL-7, RS-MOD-2, RS-MOD-5 | Paste into the root `Cargo.toml`; every member sets `lints.workspace = true` (RS-MOD-1); tighten levels, never loosen (RS-TOOL-7 is the only route to change a lint for one crate) |
+| [`rust/clippy.toml`](rust/clippy.toml) | clippy 0.1.99 | GEN-2, RS-TOOL-3 | Copy to the workspace root; add `disallowed-*` entries, never remove one |
+| [`rust/rustfmt.toml`](rust/rustfmt.toml) | rustfmt 1.10.0 (Rust 1.99.0) | GEN-8, GEN-10, RS-TOOL-5 | Copy to the workspace root |
+| [`rust/deny.toml`](rust/deny.toml) | cargo-deny 0.20.2 | GEN-18, RS-TOOL-6, RS-MOD-2 | Copy to the workspace root; set `graph.targets` to the release targets; each added exception or allow-list entry is a GEN-19 change |
+| [`rust/rust-toolchain.toml`](rust/rust-toolchain.toml) | rustup, Rust 1.99.0 | RS-TOOL-1 | Copy to the workspace root; change `channel` only to a release allowed by RS-TOOL-1 |
+| [`rust/cargo-config.toml`](rust/cargo-config.toml) | Cargo 1.99.0 | GEN-9, RS-TOOL-4 | Copy to `.cargo/config.toml` at the workspace root |
 | [`cpp/.clang-format`](cpp/.clang-format) | clang-format 23.1.2 | CPP-STY-2, GEN-8, GEN-10 | Copy to the repository root |
 | [`cpp/.clang-tidy`](cpp/.clang-tidy) | clang-tidy 23.1.2 | GEN-2, GEN-9, CPP-MOD-2, CPP-MOD-4, CPP-PRE-1 to CPP-PRE-8, CPP-PRE-11, CPP-SAF-1, CPP-SAF-2, CPP-SAF-3 (`.at()` check), CPP-SAF-7, CPP-STY-1, CPP-STY-3, DATA-1 (CPP-PRE-11) | Copy to the repository root; adjust `HeaderFilterRegex` to the project layout |
 | [`cpp/hardening.cmake`](cpp/hardening.cmake) | CMake 3.25+, GCC, Clang, MSVC | CPP-TOOL-1, CPP-TOOL-3, CPP-PRE-8 (`-Wswitch-enum`), CPP-SAF-3, CPP-SAF-4, CPP-SAF-5 | `include(<path>/hardening.cmake)` then `apply_baseline_hardening(<target>)` per target |
@@ -22,4 +28,6 @@ Organisation-wide lint and format baselines. Each non-obvious setting cites the 
 
 - GEN-2 function length in Python (no ruff rule counts lines) and cognitive complexity in TypeScript (ESLint core has cyclomatic `complexity` only): [review].
 - PY-STY-5 `print` allowed in `main()` only: ruff `T20` bans it everywhere; a project adds a per-file ignore for its entry-point modules.
+- GEN-2 statement count in Rust (no clippy lint counts statements): [review].
+- GEN-7 for Rust: clippy `allow_attributes` finds `#[allow]` but nothing finds `#[expect]`, so CI scans attributes for it (RS-TOOL-7).
 - GEN-7 for ruff: `# noqa` cannot be disabled in configuration; CI passes `--ignore-noqa`.

@@ -1,0 +1,38 @@
+# Baseline clippy configuration (RS-TOOL-3). clippy 0.1.99 (Rust 1.99.0). Copy to the workspace root.
+# The lint levels are in Cargo.workspace-lints.toml (RS-TOOL-2); this file sets thresholds and bans.
+
+# GEN-2: at most 5 parameters, 60 lines, nesting depth 4, cognitive complexity 15 (RS-TOOL-3).
+# The 40-statement limit has no clippy lint.
+too-many-arguments-threshold = 5
+too-many-lines-threshold = 60
+# clippy counts every enclosing block: the function body, and an `impl`, `trait` or inline `mod` block.
+# 5 allows four nested blocks inside a free function and three inside a method (stricter than GEN-2).
+excessive-nesting-threshold = 5
+cognitive-complexity-threshold = 15
+
+# P-4: panicking helpers are allowed in tests only (`#[test]` functions and `#[cfg(test)]` code).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-unwrap-in-consts = false
+
+# Bans (RS-TOOL-3). Paths into a crate the workspace may not depend on carry `allow-invalid = true`,
+# so the entry is skipped instead of failing when the crate is absent.
+disallowed-methods = [
+  { path = "tokio::spawn", reason = "P-3: start tasks in a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::task::spawn", reason = "P-3: start tasks in a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::task::block_in_place", reason = "P-3: blocking work goes to spawn_blocking or a dedicated thread", allow-invalid = true },
+  { path = "tokio::sync::mpsc::unbounded_channel", reason = "P-2: channels are bounded with a stated full policy", allow-invalid = true },
+  { path = "std::sync::mpsc::channel", reason = "P-2: channels are bounded with a stated full policy (std::sync::mpsc::sync_channel)" },
+  { path = "std::thread::sleep", reason = "P-5: wait on a timer or an injected clock, never sleep" },
+  { path = "std::process::abort", reason = "P-4: a failure stops the agent through its orderly shutdown path" },
+]
+disallowed-macros = [
+  { path = "log::error", reason = "P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::warn", reason = "P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::info", reason = "P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::debug", reason = "P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::trace", reason = "P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+  { path = "log::log", reason = "P-11, OBS-2: libraries log through tracing only", allow-invalid = true },
+]

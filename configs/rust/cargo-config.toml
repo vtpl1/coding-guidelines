@@ -1,0 +1,15 @@
+# Template for .cargo/config.toml at the workspace root (RS-TOOL-4, RS-TOOL-1). Cargo 1.99.0.
+
+[build]
+warnings = "deny" # GEN-9, RS-TOOL-4: a lint warning in a workspace crate fails the build (Cargo 1.97+)
+
+# Release builds are static and stay at the CPU floor of GEN-21: no `-C target-cpu`, no `target-feature`
+# other than `+crt-static`. The musl targets link statically by default; the flag states it.
+[target.x86_64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"] # the C runtime linked in, no vcruntime DLL needed

@@ -1,0 +1,11 @@
+# Template (RS-TOOL-1). Copy to the workspace root; it is the single source of the Rust version.
+# The dev container image is built from this file and pinned by digest; Windows uses rustup with it.
+[toolchain]
+channel = "1.99.0" # RS-TOOL-1: an exact stable release, never "stable" or a date
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = [
+  "x86_64-unknown-linux-musl",
+  "aarch64-unknown-linux-musl",
+  "x86_64-pc-windows-msvc",
+]

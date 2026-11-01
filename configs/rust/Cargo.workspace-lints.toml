@@ -1,0 +1,47 @@
+# Baseline lint table (RS-TOOL-2). Rust 1.99.0, clippy 0.1.99.
+# Copy into the workspace root Cargo.toml. Every member sets `lints.workspace = true` (RS-MOD-1); a crate
+# with a recorded exception holds its own copy of this whole table with the one change (RS-TOOL-7).
+# Lint levels live here only: never in source attributes (GEN-7, RS-TOOL-7), never in RUSTFLAGS.
+
+[workspace.lints.rust]
+unsafe_code = "forbid" # P-1; the FFI exception route is the only crate that changes it (RS-TOOL-7)
+unreachable_pub = "deny" # RS-MOD-5
+missing_debug_implementations = "deny" # P-11: every public type can be logged by `{:?}`
+unused_crate_dependencies = "deny" # RS-MOD-2, GEN-18: no dependency nobody uses
+unused_must_use = "deny" # P-4: a `#[must_use]` result is never dropped silently
+
+[workspace.lints.clippy]
+# Groups at deny with priority -1, so a named lint below overrides its group (RS-TOOL-2).
+# `restriction` is never enabled as a group; `nursery` is not enabled.
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+complexity = { level = "deny", priority = -1 } # too_many_arguments, excessive_nesting: GEN-2 (RS-TOOL-3)
+perf = { level = "deny", priority = -1 }
+style = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 } # too_many_lines: GEN-2 (RS-TOOL-3)
+cargo = { level = "deny", priority = -1 } # multiple_crate_versions, wildcard_dependencies: RS-MOD-2
+
+# Named restriction lints (RS-TOOL-2).
+allow_attributes = "deny" # GEN-7, RS-TOOL-7: no inline `#[allow]`
+allow_attributes_without_reason = "deny" # GEN-7, RS-TOOL-7
+as_conversions = "deny" # P-4: numeric conversions through `From`/`TryFrom`
+cognitive_complexity = "deny" # GEN-2 (RS-TOOL-3)
+dbg_macro = "deny" # P-11
+exit = "deny" # P-8: only `main` ends the process
+expect_used = "deny" # P-4
+get_unwrap = "deny" # P-4
+indexing_slicing = "deny" # P-4: `get` and pattern matching instead of a panicking index
+let_underscore_must_use = "deny" # P-4
+mem_forget = "deny" # P-1
+multiple_unsafe_ops_per_block = "deny" # P-1 (FFI exception route)
+panic = "deny" # P-4
+panic_in_result_fn = "deny" # P-4
+print_stderr = "deny" # P-11, OBS-2: output only through `tracing`
+print_stdout = "deny" # P-11, OBS-2
+string_slice = "deny" # P-4: byte-index slicing of a `str` panics off a char boundary
+todo = "deny" # P-4
+undocumented_unsafe_blocks = "deny" # P-1 (FFI exception route)
+unimplemented = "deny" # P-4
+unreachable = "deny" # P-4
+unwrap_used = "deny" # P-4
+wildcard_enum_match_arm = "deny" # GEN-3
