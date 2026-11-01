@@ -47,7 +47,8 @@ multiple-versions = "deny" # RS-MOD-2; clippy::multiple_crate_versions checks th
 # Approved by the repository owner on 2026-11-01; any addition by a project is a GEN-19 change.
 skip = [
   # thiserror 2.0.21 and futures-macro 0.3.34 use syn 3, chrono's windows-implement still uses syn 2.
-  # owner: repository owner; expires: 2027-11-01
+  # owner: repository owner; expires: 2027-11-01. The expiry is enforced by a lint-suppressions.yaml entry
+  # (path: deny.toml, guideline: RS-TOOL-6, expires: 2027-11-01) that the common §6 expiry check reads.
   { crate = "syn@2", reason = "RS-TOOL-6: ecosystem move from syn 2 to syn 3; owner-approved 2026-11-01, expires 2027-11-01" },
 ]
 wildcards = "deny" # RS-MOD-2
@@ -68,7 +69,7 @@ skip-tree = []
 
 [bans.build]
 # RS-TOOL-6, GEN-19: the crates allowed to run a build script, by name and version requirement (a major
-# version; a name alone for the windows_* import-library crates). This list was approved by the repository
+# version; a name alone for windows_x86_64_msvc). This list was approved by the repository
 # owner on 2026-11-01; any entry a project adds is a GEN-19 change.
 # include-workspace = true below makes the list cover workspace crates' build.rs too.
 allow-build-scripts = [
@@ -82,10 +83,9 @@ allow-build-scripts = [
   { name = "crossbeam-utils", version = "0.8" }, # detects the target's atomics
   { name = "crc32fast", version = "1" }, # detects the compiler's CRC intrinsics
   { name = "libmimalloc-sys", version = "0.1" }, # compiles mimalloc's C code (RS-SAF-7)
+  # Import-library crate of x86_64-pc-windows-msvc, the one Windows target in graph.targets; listed by name
+  # because windows-targets 0.52 and 0.53 can both be present. The crates of other Windows targets are left out.
   { name = "windows_x86_64_msvc" }, # adds the bundled import library to the link path
-  { name = "windows_aarch64_msvc" }, # adds the bundled import library to the link path
-  { name = "windows_x86_64_gnu" }, # adds the bundled import library to the link path
-  { name = "windows_i686_msvc" }, # adds the bundled import library to the link path
   { name = "ring", version = "0.17" }, # compiles the C and assembly of the rustls crypto provider (RS-SAF-3)
   { name = "rustls", version = "0.23" }, # sets the read_buf cfg on a nightly compiler only (RS-SAF-3)
 ]
