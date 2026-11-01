@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from guidelines_check.model import Finding, Repo
-from guidelines_check.parse import enforcer_map, expand_item, spec_items
+from guidelines_check.parse import enforcer_map, expand_item, prose_lines, read_text, spec_items
 
 Check = Callable[[Repo], list[Finding]]
 
@@ -100,7 +100,6 @@ def check_enforcer_map(repo: Repo) -> list[Finding]:
     return findings
 
 
-_FENCE = re.compile(r"^ {0,3}(```|~~~)")
 _CODE_SPAN = re.compile(r"(`+).+?\1")
 _INLINE_LINK = re.compile(
     r"""!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*(<[^>]*>|[^)\s]*)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)"""
@@ -109,22 +108,6 @@ _LINK_DEFINITION = re.compile(r"^ {0,3}\[[^\]]+\]:\s*(\S+)")
 _HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$")
 _HTML_ANCHOR = re.compile(r"""<a\s[^>]*?(?:id|name)=["']([^"']+)["']""")
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:")
-
-
-def _prose_lines(text: str) -> list[tuple[int, str]]:
-    """Return ``(line number, line)`` for the lines outside fenced code."""
-    lines: list[tuple[int, str]] = []
-    fence: str | None = None
-    for number, line in enumerate(text.split("\n"), start=1):
-        marker = _FENCE.match(line)
-        if fence is not None:
-            if marker is not None and marker.group(1) == fence:
-                fence = None
-        elif marker is not None:
-            fence = marker.group(1)
-        else:
-            lines.append((number, line))
-    return lines
 
 
 def _slug(heading: str) -> str:
@@ -136,7 +119,7 @@ def _slug(heading: str) -> str:
 def _anchors(text: str) -> set[str]:
     anchors: set[str] = set()
     seen: dict[str, int] = {}
-    for _, line in _prose_lines(text):
+    for _, line in prose_lines(text):
         anchors.update(_HTML_ANCHOR.findall(line))
         heading = _HEADING.match(line)
         if heading is None:
@@ -150,7 +133,7 @@ def _anchors(text: str) -> set[str]:
 
 def _links_in(text: str) -> list[tuple[int, str]]:
     found: list[tuple[int, str]] = []
-    for number, raw in _prose_lines(text):
+    for number, raw in prose_lines(text):
         line = _CODE_SPAN.sub(lambda m: " " * len(m.group(0)), raw)
         targets = [m.group(1) for m in _INLINE_LINK.finditer(line)]
         definition = _LINK_DEFINITION.match(line)
@@ -158,6 +141,21 @@ def _links_in(text: str) -> list[tuple[int, str]]:
             targets.append(definition.group(1))
         found.extend((number, target.strip("<>")) for target in targets)
     return found
+
+
+def _exists_exactly(path: Path, root: Path) -> bool:
+    """Return whether ``path`` exists with the exact case of every component below ``root``.
+
+    ``Path.exists`` ignores case on Windows and macOS, but GitHub does not.
+    """
+    if not path.exists():
+        return False
+    for current in (path, *path.parents):
+        if current == root or current == current.parent:
+            break
+        if current.name not in os.listdir(current.parent):
+            return False
+    return True
 
 
 def check_links(repo: Repo) -> list[Finding]:
@@ -169,7 +167,7 @@ def check_links(repo: Repo) -> list[Finding]:
         if path not in anchors:
             text = repo.files.get(path)
             if text is None:
-                text = path.read_text(encoding="utf-8-sig")
+                text = read_text(path)
             anchors[path] = _anchors(text)
         return anchors[path]
 
@@ -188,7 +186,7 @@ def check_links(repo: Repo) -> list[Finding]:
                 resolved = Path(os.path.normpath(path.parent / location))
             else:
                 resolved = path
-            if not resolved.exists():
+            if not _exists_exactly(resolved, repo.root):
                 message = f"link target '{target}' does not exist"
                 findings.append(Finding("links", path, line, message))
             elif fragment and resolved.is_file() and resolved.suffix.lower() == ".md":

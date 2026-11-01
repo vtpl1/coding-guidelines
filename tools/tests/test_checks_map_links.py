@@ -58,8 +58,8 @@ class ExpandSpecTests(unittest.TestCase):
 
 class EnforcerMapParseTests(unittest.TestCase):
     def test_enforcer_map_returns_rows_of_first_table_with_lines(self) -> None:
-        rows = ["| GO-TOOL-1 | gofumpt | ci |", "| GO-PRE-1, GO-PRE-2 | errcheck | lint |"]
-        text = _go_file(rows)
+        map_rows = ["| GO-TOOL-1 | gofumpt | ci |", "| GO-PRE-1, GO-PRE-2 | errcheck | lint |"]
+        text = _go_file(map_rows)
         rows = enforcer_map(Path("go.md"), text)
         self.assertEqual([cell for _, cell in rows], ["GO-TOOL-1", "GO-PRE-1, GO-PRE-2"])
         for number, cell in rows:
@@ -72,6 +72,15 @@ class EnforcerMapParseTests(unittest.TestCase):
         second = "\n| Other | T |\n|---|---|\n| GO-PRE-1 | x |\n"
         text = _go_file(["| GO-TOOL-1 | a | ci |"]) + second
         self.assertEqual([cell for _, cell in enforcer_map(Path("go.md"), text)], ["GO-TOOL-1"])
+
+
+    def test_enforcer_map_ignores_hash_lines_inside_fenced_code(self) -> None:
+        table = "| Rules | Check | Kind |\n|---|---|---|\n| GO-PRE-1 | x | lint |\n"
+        fenced_heading = f"```\n## 8. Rule-to-enforcer map\n\n{table}```\n"
+        self.assertEqual(enforcer_map(Path("go.md"), fenced_heading), [])
+        comment_first = f"## 8. Rule-to-enforcer map\n\n```sh\n# a comment\n```\n\n{table}"
+        found = enforcer_map(Path("go.md"), comment_first)
+        self.assertEqual([cell for _, cell in found], ["GO-PRE-1"])
 
 
 class EnforcerMapCheckTests(unittest.TestCase):
@@ -163,6 +172,16 @@ class LinksCheckTests(unittest.TestCase):
             "configs/README.md": "# C\n",
         }
         self.assertEqual(self._run(files), [])
+
+    def test_links_are_case_sensitive_like_github(self) -> None:
+        files = {
+            "README.md": (
+                "[a](Readme.md)\n[b](guidelines/A.md)\n[c](Guidelines/a.md)\n[d](README.md)\n"
+            ),
+            "guidelines/a.md": "# A\n",
+        }
+        findings = self._run(files)
+        self.assertEqual([line for _, line, _ in findings], [1, 2, 3])
 
     def test_links_checks_files_outside_the_loaded_set(self) -> None:
         files = {

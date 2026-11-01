@@ -14,6 +14,7 @@ _RULE_ID = re.compile(rf"^({'|'.join(sorted(RULE_PREFIXES))})-([A-Z]+-)?[0-9]+$"
 _WITHDRAWN = re.compile(r"Withdrawn in v\d+\.\d+\.\d+:")
 _TOP_LEVEL_FILES = ("README.md", "CHANGELOG.md")
 _SEPARATOR_ROW = re.compile(r"^\|?\s*:?-{3,}:?\s*\|")
+_FENCE = re.compile(r"^ {0,3}(```|~~~)")
 _MAP_HEADERS = frozenset({"rule", "rules"})
 _MAP_HEADING = "rule-to-enforcer map"
 _ID_PARTS = re.compile(r"^((?:[A-Z]+-)+)([0-9]+)$")
@@ -144,6 +145,22 @@ def expand_spec(spec: str, known: Sequence[str]) -> set[str]:
     return expanded
 
 
+def prose_lines(text: str) -> list[tuple[int, str]]:
+    """Return ``(line number, line)`` for the lines outside fenced code blocks."""
+    lines: list[tuple[int, str]] = []
+    fence: str | None = None
+    for number, line in enumerate(text.split("\n"), start=1):
+        marker = _FENCE.match(line)
+        if fence is not None:
+            if marker is not None and marker.group(1) == fence:
+                fence = None
+        elif marker is not None:
+            fence = marker.group(1)
+        else:
+            lines.append((number, line))
+    return lines
+
+
 def enforcer_map(path: Path, text: str) -> list[tuple[int, str]]:
     """Return ``(line, rules cell)`` for each row of the rule-to-enforcer map table.
 
@@ -156,8 +173,12 @@ def enforcer_map(path: Path, text: str) -> list[tuple[int, str]]:
     in_heading = False
     in_table = False
     previous = ""
-    for number, line in enumerate(text.split("\n"), start=1):
+    last_number = 0
+    for number, line in prose_lines(text):
         stripped = line.lstrip()
+        if in_table and number != last_number + 1:
+            break
+        last_number = number
         if stripped.startswith("#"):
             if in_table:
                 break
@@ -177,7 +198,7 @@ def enforcer_map(path: Path, text: str) -> list[tuple[int, str]]:
     return rows
 
 
-def _read(path: Path) -> str:
+def read_text(path: Path) -> str:
     """Read UTF-8 text without a BOM; text mode already turns CRLF into LF."""
     return path.read_text(encoding="utf-8-sig")
 
@@ -187,7 +208,7 @@ def load_repo(root: Path) -> Repo:
     paths = [root / name for name in _TOP_LEVEL_FILES]
     paths += sorted((root / "guidelines").glob("**/*.md"))
     paths += sorted(p for p in (root / "configs").glob("**/*") if p.is_file())
-    files = {path: _read(path) for path in dict.fromkeys(paths) if path.is_file()}
+    files = {path: read_text(path) for path in dict.fromkeys(paths) if path.is_file()}
     rules: list[Rule] = []
     guidelines_dir = root / "guidelines"
     for path, text in files.items():
