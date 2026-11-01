@@ -157,7 +157,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-8a | Is every test the change adds named for the behaviour it checks, in the form its language file gives, with one named case per row of a table test? | P-5 |
 | R-8b | Is every golden file the change adds for an output a specification fixes byte for byte, and is it regenerated only by the test's update flag, never edited by hand? | P-5 |
 | R-8c | Does every test the change adds or changes pass in any order and leave no global listener, timer, mock, stubbed global or environment variable behind? | P-5 |
-| R-8d | Does every test the change adds or changes create its temporary files and directories only through the API or fixture its language file names (Python: `tempfile` or `tmp_path`, PY-TST-3), never at a fixed path? | P-5 |
+| R-8d | Does every test the change adds or changes create its temporary files and directories only through the API or fixture its language file names (Python: `tempfile` or `tmp_path`, PY-TST-3), inside the test's own directory, never at a fixed path? | P-5 |
 | R-9 | Can each changed unit be built and tested without the units that depend on it, does it import only what is allowed, and does importing it do no work? | P-6, P-7, P-8 |
 | R-9a | Can each changed unit be built and tested without the units that depend on it? | P-6 |
 | R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
@@ -196,7 +196,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-13f | Does every interface the change adds declare only the methods that the package declaring it calls? | P-7 |
 | R-13g | Does every public header or exported API the change adds or changes leave out every type of a third-party or C API that the unit wraps? | P-7 |
 | R-13h | Does every module the change adds or changes declare its public API in the form its language file names (Python: `__all__`, or a leading underscore on every private name, PY-MOD-4)? | P-7 |
-| R-13i | Is every data carrier the change adds or changes (a class whose body holds only fields and methods that read them) declared in the form its language file names (Python: `@dataclass(frozen=True, slots=True)`, or `@dataclass(slots=True)` when its instances must change after construction, PY-STY-4)? | P-4 |
+| R-13i | Is every data carrier the change adds or changes (a class whose methods, other than its initialisers, alternate constructors and validation of its fields, only read its fields) declared in the form its language file names (Python: `@dataclass(frozen=True, slots=True)`, or `@dataclass(slots=True)` when its instances must change after construction, PY-STY-4)? | P-4 |
 | R-14 | Does every write path the change adds or changes batch its writes as the batching rule of its language file requires (Go: GO-PRE-21) and flush or sync only at the durability points the design states? | P-5 |
 | R-15 | Does every per-item path the change adds or changes in a unit the project marks hot meet the hot-path rules of its language file: no per-item allocation, no boxing of values into interface or `any` types, no deferred call inside the per-item loop, no map key built per item, and calls between hot units through concrete types? | P-2 |
 

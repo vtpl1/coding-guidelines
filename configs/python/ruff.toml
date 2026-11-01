@@ -71,6 +71,13 @@ ban-relative-imports = "all" # PY-MOD-3
 "unittest.case.SkipTest".msg = "GEN-14 (PY-TST-4): no skipped test; a platform skip uses unittest.skipIf"
 "unittest.expectedFailure".msg = "GEN-14 (PY-TST-4): no expected-failure test"
 "unittest.case.expectedFailure".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+# pytest's internal module behind pytest.skip, pytest.xfail and pytest.exit.
+"_pytest.outcomes.skip".msg = "GEN-14 (PY-TST-4): no skipped test"
+"_pytest.outcomes.Skipped".msg = "GEN-14 (PY-TST-4): no skipped test"
+"_pytest.outcomes.xfail".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+"_pytest.outcomes.XFailed".msg = "GEN-14 (PY-TST-4): no expected-failure test"
+"_pytest.outcomes.exit".msg = "GEN-14 (PY-TST-4): no early end of the test run"
+"_pytest.outcomes.Exit".msg = "GEN-14 (PY-TST-4): no early end of the test run"
 "contextlib.suppress".msg = "DATA-1 (PY-PRE-10): handle the error or let it propagate"
 
 [lint.pylint]
