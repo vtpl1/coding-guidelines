@@ -134,17 +134,19 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-3f | Does no code in the change depend on the order in which the runtime picks among events that are ready together (Go `select` cases), with any priority taken by a separate check first? | P-5 |
 | R-3g | Is every piece of shared mutable state the change adds or changes guarded by one mutex per invariant, locked through the scoped form its language file names (C++: `std::scoped_lock`, CPP-PRE-7), with atomics used only for counters and flags? | P-1, P-3 |
 | R-3h | Does every async function or method the change adds or changes that its language file requires to be cancellable (TypeScript: TS-PRE-6) take a cancellation signal and pass it to every call it awaits that accepts one, and is every listener, timer and subscription the change adds removed when its owner is disposed? | P-1, P-3 |
-| R-4 | Is ownership of every shared buffer and handle stated? | P-1 |
+| R-4 | Is ownership of every shared buffer and handle stated, and every temporary file removed? | P-1 |
 | R-4a | Is every buffer the change passes to foreign code that keeps it after the call pinned or copied for as long as the foreign code holds it? | P-1 |
 | R-4b | Does every receiver of a buffer or slice the change passes treat it as read-only unless its type says otherwise, and is every view of a buffer that will grow clipped or copied so it cannot overwrite its parent? | P-1 |
 | R-4c | Is every buffer the change returns to a pool reset first and never used again by the code that returned it? | P-1 |
 | R-4d | Does every holder that keeps a shared buffer past the call that gave it take a counted reference and release it on every path, with an invariant comment on the owning type? | P-1 |
 | R-4e | Does every view the change adds or changes (C++: `std::span`, `std::string_view`, iterator, reference) live no longer than its owner, sit in no data member, and bind to no temporary that is destroyed before the view's last use? | P-1 |
 | R-4f | Is every handle the change acquires from a third-party or C API owned, from the call that acquires it, by the wrapper form its language file names (C++: CPP-MOD-3)? | P-1 |
-| R-5 | Is every error at a public boundary typed and mapped to a reason code, with no internal detail leaked? | P-4 |
+| R-4g | Is every temporary file or directory the change adds created through the API its language file names (shell: `mktemp`, SH-PRE-4) and removed on every exit path, including exit on a signal? | P-1 |
+| R-5 | Is every failure checked, and every error at a public boundary typed and mapped to a reason code, with no internal detail leaked? | P-4 |
 | R-5a | Is every error the change returns across a public boundary a typed value mapped to a stable reason code? | P-4 |
 | R-5b | Does every error returned to a client carry a status and a stable reason code, and no internal message, path or stack? | P-4, SEC-10 |
 | R-5c | Is every error the change returns to a client built by the one error-mapping layer of its server (interceptor or middleware), never by a handler? | P-4, SEC-10 |
+| R-5d | Does every command the change adds or changes whose failure the error-exit setting of its language does not stop (shell: in an `if` or `while` condition, after `!`, in a non-final command of an `&&` or `||` list, in `$(…)` without `inherit_errexit`, SH-PRE-2) have its failure checked explicitly, unless its failure is what the condition tests or a "why" comment beside it states that the code is correct when it fails? | P-4 |
 | R-6 | Is every log record free of personal data, credentials and secrets? | SEC-8 |
 | R-6a | Is every log record, span attribute, baggage entry and runtime label printed in crash traces (Go goroutine labels) that the change adds or edits free of personal data, credentials, secrets and whole requests? | SEC-8, OBS-12 |
 | R-6b | Does every type the change adds or changes that holds such a value redact itself when formatted? | SEC-8 |
@@ -158,6 +160,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-8b | Is every golden file the change adds for an output a specification fixes byte for byte, and is it regenerated only by the test's update flag, never edited by hand? | P-5 |
 | R-8c | Does every test the change adds or changes pass in any order and leave no global listener, timer, mock, stubbed global or environment variable behind? | P-5 |
 | R-8d | Does every test the change adds or changes create its temporary files and directories only through the API or fixture its language file names (Python: `tempfile` or `tmp_path`, PY-TST-3), inside the test's own directory, never at a fixed path? | P-5 |
+| R-8e | Does every script the change adds or changes that changes a host, as its language file defines it (shell: SH-TST-1), have a dry-run mode that prints each change instead of making it, or a test that runs it in a disposable container? | P-5 |
 | R-9 | Can each changed unit be built and tested without the units that depend on it, does it import only what is allowed, and does importing it do no work? | P-6, P-7, P-8 |
 | R-9a | Can each changed unit be built and tested without the units that depend on it? | P-6 |
 | R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
@@ -166,6 +169,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-9e | Does every dependency the change adds or changes enable only the features the project uses, and is every statement in the change that the project uses all default features of a dependency true for the code that calls it (C++: CPP-TOOL-4)? | P-7 |
 | R-9f | Does every module the change adds or changes do no I/O, network access, global configuration or logging setup when it is imported, with its work started only from the entry point its language file names (Python: `main()` under `if __name__ == "__main__":`, PY-MOD-2)? | P-8, GEN-4 |
 | R-9g | Does every script the change adds or changes hold only the entry point over package code that its language file allows (Python: imports, constants, `main()` and the `__main__` guard, with `main()` only reading arguments, configuration and environment, setting up logging, calling package functions and returning the exit code, PY-MOD-1)? | P-6 |
+| R-9h | Is every script the change adds or changes written in the language and for the interpreter its language file requires for its length, structure and target hosts (shell: Python or Go for a script that must run on Windows, SH-MOD-1; `#!/bin/sh` only where Bash is absent, SH-PRE-1)? | P-6 |
 | R-10 | Do time, randomness and environment enter through injected dependencies, so the tests never sleep? | P-5 |
 | R-10a | Does every test the change adds or changes that runs network code inside a fake-clock bubble use the in-memory test server its language file names, and every deterministic crypto test the test-random hook it names (Go: GO-TST-8)? | P-5 |
 | R-11 | Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? | P-11 |
@@ -183,10 +187,12 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-11l | Does every library or plugin unit the change adds or changes write nothing to stdout or stderr, choose no logging or telemetry backend, and log and count only through the interface its host passes in? | P-8, OBS-2, OBS-4 |
 | R-11m | Does each program or page whose start the change adds or changes report every uncaught error and unhandled rejection once, through its telemetry module, with a reason code (TypeScript: TS-PRE-10)? | OBS-6 |
 | R-11n | Does every outgoing request the change adds or changes send trace headers (`traceparent`, `tracestate`, `baggage`) only to the project's own origins that its telemetry module lists, never to a third party (TypeScript: TS-SAF-4)? | OBS-11, OBS-12 |
-| R-12 | Does the change use only vetted cryptography, keep debug access off the public listener and serve pages under the Content Security Policy its language file defines? | P-9 |
+| R-11o | Does every script the change adds or changes write diagnostics only through the one log function its language file names, to stderr, with stdout carrying only data output, exit non-zero on every failure and document every exit code other than 0 and 1 (shell: SH-PRE-7)? | P-11, OBS-5 |
+| R-12 | Does the change use only vetted cryptography, keep secrets off command lines, keep debug access off the public listener and serve pages under the Content Security Policy its language file defines? | P-9 |
 | R-12a | Does every cryptographic primitive, mode and padding in the change come from a vetted library, and every security-relevant random value from a CSPRNG? | SEC-3 |
 | R-12b | Is every debug or profiling endpoint the change adds or changes (profiler, variable dump, admin handler) served on a separate listener bound to loopback or behind authentication, never on the public listener? | OBS-16 |
 | R-12c | Is every page the change adds or changes served under the Content Security Policy its language file defines (TypeScript: TS-SAF-1)? | P-9 |
+| R-12d | Does every secret the change passes to another program reach it through a file descriptor, standard input or a file with mode 0600, never through a command-line argument or a trace of the commands run (shell: `set -x`, SH-SAF-4)? | P-1, SEC-7 |
 | R-13 | Is every exported API the change adds or changes a stable, narrow contract, with its public names declared and its data carriers in the form its language file names? | P-4, P-7 |
 | R-13a | Is the zero or default value of every exported type the change adds ready to use, or impossible to obtain outside its package? | P-4 |
 | R-13b | Does every change to an exported API within a major version only add (no removed or changed signature, no method added to an interface others implement), with each replaced identifier marked deprecated as its language file requires? | P-7 |
@@ -235,6 +241,7 @@ These questions apply to every change in a unit listed under DATA-10, and to eve
 | R-D9 | Did mutation testing run on the changed units listed under DATA-10, and is every surviving mutant on a changed line killed by a new test or recorded as equivalent with a one-line reason? | DATA-9, GEN-17 |
 | R-D10 | Does every destructive operation the change adds or changes sit in a unit named for that purpose and listed in the "Critical paths" table of the project profile against CA-6? | DATA-10 |
 | R-D10a | Does every deletion the change treats as not destructive delete only a cache or derived data that the code itself rebuilds from a source it names? | DATA-10 |
+| R-D10b | Does every deletion the change adds or changes in a language whose file keeps destructive operations out of it (shell: SH-SAF-6) remove only a path the script created in the same run (from its own `mktemp`, or under a directory it created in that run) or a file its own package's manifest lists, with no inferred deletion and no policy deletion of any other data through any program? | DATA-10, DATA-9 |
 | R-D11 | Does each unit that both reads an authority and destroys data state its failure direction, is that direction *keep data* unless the unit is a policy deletion within DATA-3 and DATA-4 that states *free space*, and does a *keep data* unit do nothing and alert on a failed, timed-out, partial or out-of-range read? | DATA-11, SEC-9 |
 
 ### 7.3 Test and gate integrity (R-T)

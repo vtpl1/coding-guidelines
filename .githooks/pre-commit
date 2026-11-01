@@ -12,6 +12,7 @@ log() {
 }
 
 # Prints the virtual environment's script directory, or nothing if there is none.
+# Arguments: repository root. Output: the directory on stdout, or nothing. Exit code: 0.
 find_venv_bin() {
   local root="$1"
   if [[ -d "${root}/tools/.venv/Scripts" ]]; then
