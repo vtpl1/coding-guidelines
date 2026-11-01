@@ -1,8 +1,8 @@
 # Baseline cargo-deny configuration (RS-TOOL-6). cargo-deny 0.20.2. Copy to the workspace root.
 # CI: cargo deny --locked check (advisories, bans, licenses, sources). Warnings are errors (GEN-9).
 # Adding an entry to any exception list in this file (advisories.ignore, bans.skip, bans.skip-tree,
-# bans.build.allow-build-scripts, bans.build.bypass, licenses.exceptions, sources.allow-git) or to
-# licenses.allow is a baseline change under GEN-19 (RS-TOOL-6).
+# bans.build.allow-build-scripts, bans.build.bypass, licenses.exceptions, sources.allow-git), to
+# licenses.allow or to clippy.toml `allowed-duplicate-crates` is a baseline change under GEN-19 (RS-TOOL-6).
 
 [graph]
 # The release targets of RS-TOOL-1; dependencies used only on other targets are not checked.
@@ -27,6 +27,7 @@ allow = [
   "Apache-2.0 WITH LLVM-exception",
   "BSD-2-Clause",
   "BSD-3-Clause",
+  "CDLA-Permissive-2.0", # the licence of webpki-roots, the root certificates rustls uses
   "ISC",
   "MIT",
   "Unicode-3.0",
@@ -40,16 +41,17 @@ unused-allowed-license = "allow"
 ignore = true # workspace crates are `publish = false` (RS-MOD-1)
 
 [bans]
-multiple-versions = "deny" # RS-MOD-2 (clippy::multiple_crate_versions checks the same)
+multiple-versions = "deny" # RS-MOD-2; clippy::multiple_crate_versions checks the same
+skip = [] # the same crates as clippy.toml `allowed-duplicate-crates` (RS-TOOL-3)
 wildcards = "deny" # RS-MOD-2
 allow-wildcard-paths = true # workspace path dependencies carry no version
 deny = []
-skip = []
 skip-tree = []
 
 [bans.build]
 # RS-TOOL-6, GEN-19: the crates allowed to run a build script. The list starts empty; each entry is
 # owner-approved and names an exact version, for example { name = "ring", version = "=0.17.14" }.
+# include-workspace = true below makes the list cover workspace crates' build.rs too.
 allow-build-scripts = []
 executables = "deny"
 interpreted = "deny"

@@ -17,15 +17,22 @@ allow-panic-in-tests = true
 allow-indexing-slicing-in-tests = true
 allow-unwrap-in-consts = false
 
+# RS-TOOL-3, RS-TOOL-6: duplicate crate versions allowed for `multiple_crate_versions`; the same crates as
+# deny.toml `bans.skip`. Empty in the baseline; each entry is a baseline change under GEN-19.
+allowed-duplicate-crates = []
+
 # Bans (RS-TOOL-3). Paths into a crate the workspace may not depend on carry `allow-invalid = true`,
 # so the entry is skipped instead of failing when the crate is absent.
 disallowed-methods = [
   { path = "tokio::spawn", reason = "P-3: start tasks in a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
   { path = "tokio::task::spawn", reason = "P-3: start tasks in a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::task::spawn_local", reason = "P-3: start tasks in a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::runtime::Handle::spawn", reason = "P-3: start tasks in a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
+  { path = "tokio::runtime::Runtime::spawn", reason = "P-3: start tasks in a JoinSet or TaskTracker owned by a scope that joins them", allow-invalid = true },
   { path = "tokio::task::block_in_place", reason = "P-3: blocking work goes to spawn_blocking or a dedicated thread", allow-invalid = true },
   { path = "tokio::sync::mpsc::unbounded_channel", reason = "P-2: channels are bounded with a stated full policy", allow-invalid = true },
   { path = "std::sync::mpsc::channel", reason = "P-2: channels are bounded with a stated full policy (std::sync::mpsc::sync_channel)" },
-  { path = "std::thread::sleep", reason = "P-5: wait on a timer or an injected clock, never sleep" },
+  { path = "std::thread::sleep", reason = "P-5: never sleep; wait with Receiver::recv_timeout, Condvar::wait_timeout or an injected clock" },
   { path = "std::process::abort", reason = "P-4: a failure stops the agent through its orderly shutdown path" },
 ]
 disallowed-macros = [
