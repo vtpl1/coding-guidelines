@@ -158,6 +158,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-9c | Does every package and file the change adds sit where the layout rule of its language file puts it, and is every generated file only regenerated, never edited by hand? | P-7 |
 | R-9d | Is every module or package the change adds as a separately versioned unit justified by one of the reasons its language file lists, with the numbers that rule asks for? | P-6 |
 | R-10 | Do time, randomness and environment enter through injected dependencies, so the tests never sleep? | P-5 |
+| R-10a | Does every test the change adds or changes that runs network code inside a fake-clock bubble use the in-memory test server its language file names, and every deterministic crypto test the test-random hook it names (Go: GO-TST-8)? | P-5 |
 | R-11 | Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? | P-11 |
 | R-11a | Does each request type or operation the change adds or changes in a service export latency, traffic, errors and saturation, with errors labelled by reason code, never by message? | OBS-8 |
 | R-11b | Does each queue, pool and buffer the change adds or changes export its depth, its capacity and a counter for each full-policy action, and each task scope its in-flight count? | P-2, P-3, OBS-9 |
@@ -180,7 +181,7 @@ Each question has a stable ID that rules and verifier findings cite (`[review] R
 | R-13d | Does every iterator the change adds stop when its consumer stops, is every pull iterator's stop called on every path, and does every container that exposes its elements use the iterator form its language file names? | P-1 |
 | R-13e | Does the doc comment of every exported identifier the change adds or changes state its purpose, and also its preconditions, errors returned, concurrency safety and zero value wherever the identifier has them? | P-7 |
 | R-13f | Does every interface the change adds declare only the methods that the package declaring it calls? | P-7 |
-| R-14 | Does every write path the change adds or changes batch its writes and flush or sync only at the durability points the design states? | P-5 |
+| R-14 | Does every write path the change adds or changes batch its writes as the batching rule of its language file requires (Go: GO-PRE-21) and flush or sync only at the durability points the design states? | P-5 |
 | R-15 | Does every per-item path the change adds or changes in a unit the project marks hot meet the hot-path rules of its language file: no per-item allocation, no boxing of values into interface or `any` types, no deferred call inside the per-item loop, no map key built per item, and calls between hot units through concrete types? | P-2 |
 
 ### 7.2 Destructive code (R-D)

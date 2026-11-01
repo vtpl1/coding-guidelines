@@ -69,7 +69,7 @@ The language files (Go, C++, TypeScript, Python, shell, protobuf) are audited in
 | GO-PRE-12 | [review] | [review] R-3f | Reliance on `select` order is a property of the surrounding logic; new R-3f |
 | GO-PRE-16 | [review] | [review] R-6a | R-6a widened to runtime labels printed in crash traces |
 | GO-PRE-19 | [review]; [test] log scan | [review] R-6b; [test] log scan | Self-redacting types are R-6b |
-| GO-PRE-21 | [review]; [test] power-cut tests where durability matters | [review] R-14; [test] power-cut tests where durability matters | Durability points are stated in the design; no question covered batching and sync placement, so R-14 was added |
+| GO-PRE-21 | [review]; [test] power-cut tests where durability matters | [review] R-14; [test] power-cut tests for each durability point the design states | Durability points are stated in the design; no question covered batching and sync placement, so R-14 was added; "where durability matters" is replaced by the design's list of durability points |
 | GO-PRE-27 | [review]; [test] | [review] R-11i, R-11f; [test] | Transport-level propagation is R-11i; route-template span names follow the semantic conventions (R-11f) |
 | GO-PRE-30 | [review] | [review] R-11k, R-11b | Runtime metrics per program are new R-11k; per-channel, pool and `errgroup` metrics are R-11b |
 | GO-SAF-4 | [lint] govet `cgocall`; [review] | [lint] govet `cgocall`; [review] R-4a | `cgocall` finds pointer passing, not memory C keeps after the call; new R-4a |
@@ -82,7 +82,7 @@ The language files (Go, C++, TypeScript, Python, shell, protobuf) are audited in
 | GO-TST-1 | [review] | [review] R-8a | Whether a test name is a sentence about behaviour needs reading it; new R-8a |
 | GO-TST-5 | [review] | [review] R-8b, R-T3 | Whether a specification fixes an output byte for byte is in the specification; regenerated golden files are R-T3 |
 | GO-TST-7 | [ci] `go test` | [ci] `go test`; [lint] testableexamples | An example without `// Output:` compiles but never runs; testableexamples finds it |
-| GO-TST-8 | [review] | [review] R-10 | Injected time and randomness in tests is R-10 |
+| GO-TST-8 | [review] | [review] R-10a | R-10 asks for injected time and randomness, not the specific in-memory server and test-random hook, so R-10a was added |
 
 New Go rows (no old enforcer): GO-TOOL-6 (GEN-17, DATA-9: Gremlins v0.6.0), GO-MOD-23 (GEN-18: proxy `.info` age check), GO-PRE-31 (DATA-1: errcheck, nilerr, nilnil `only-two: false`, nilnesserr), GO-TST-9 (GEN-14: forbidigo skip pattern, build-constraint scan), GO-TST-10 (GEN-15: assertion scan; golangci-lint v2.14.0 has no such linter).
 
