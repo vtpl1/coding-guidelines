@@ -91,6 +91,21 @@ class VersionsTests(unittest.TestCase):
             )
             self.assertEqual(CHECKS["versions"](load_repo(root)), [])
 
+    def test_versions_accepts_unreleased_suffix(self) -> None:
+        interim = "# Title\n\n**Version:** 1.0.0 (unreleased)\n"
+        files = {
+            "README.md": interim,
+            "CHANGELOG.md": "## 1.0.0 (unreleased)\n",
+            "guidelines/a.md": interim,
+        }
+        with tempfile.TemporaryDirectory() as raw:
+            root = make_repo(Path(raw), files)
+            self.assertEqual(CHECKS["versions"](load_repo(root)), [])
+        with tempfile.TemporaryDirectory() as raw:
+            root = make_repo(Path(raw), {**files, "guidelines/a.md": _guideline("0.4.0")})
+            findings = CHECKS["versions"](load_repo(root))
+            self.assertEqual([(f.check, f.path.name) for f in findings], [("versions", "a.md")])
+
     def test_versions_says_missing_when_readme_is_absent(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = make_repo(Path(raw), {"guidelines/a.md": _guideline("0.4.0")})

@@ -44,11 +44,16 @@ class SplitRowTests(unittest.TestCase):
 
 
 class ParseRulesTests(unittest.TestCase):
-    def test_prefixes_are_the_ten_rule_prefixes(self) -> None:
+    def test_prefixes_are_the_eleven_rule_prefixes(self) -> None:
         self.assertEqual(
             RULE_PREFIXES,
-            frozenset({"GEN", "GO", "CPP", "TS", "PY", "SH", "PB", "SEC", "OBS", "DATA"}),
+            frozenset({"GEN", "GO", "CPP", "TS", "PY", "SH", "PB", "SEC", "OBS", "DATA", "RS"}),
         )
+
+    def test_parse_rules_reads_rust_rows(self) -> None:
+        text = "| RS-PRE-1 | Every error is checked. | P-4 | [lint] clippy |\n"
+        rules = parse_rules(Path("rust.md"), text)
+        self.assertEqual([r.id for r in rules], ["RS-PRE-1"])
 
     def test_parse_rules_reads_four_and_three_column_tables(self) -> None:
         rules = parse_rules(Path("go.md"), GO_TEXT)

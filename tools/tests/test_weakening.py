@@ -357,6 +357,26 @@ class ReportCommandTests(unittest.TestCase):
             self.assertIn("[release]", out)
             self.assertIn("GO-PRE-1", out)
 
+    def test_check_release_allows_loosening_with_major_and_changelog(self) -> None:
+        loosened = [BASE_ROWS[0], BASE_ROWS[1].replace("must", "should"), *BASE_ROWS[2:]]
+        changelog = "# Changelog\n\n## 1.0.0 (unreleased)\n\n- GO-PRE-2 loosened.\n\n"
+        for head, expected in (("1.0.0 (unreleased)", 0), ("0.5.0", 1)):
+            with self.subTest(head=head), tempfile.TemporaryDirectory() as raw:
+                base_readme = README.replace("0.3.0 (2026-10-09)", "0.4.0")
+                repo = _git_repo(Path(raw), readme=base_readme)
+                _rewrite(repo, loosened)
+                make_repo(
+                    repo,
+                    {
+                        "README.md": README.replace("0.3.0 (2026-10-09)", head),
+                        "CHANGELOG.md": changelog + CHANGELOG.split("\n\n", 1)[1],
+                    },
+                )
+                code, out, _ = _run(["--root", str(repo), "report", "--base", "v0.3.0"])
+                self.assertIn("GO-PRE-2", out)
+                self.assertEqual(out.count("[release]"), expected)
+                self.assertEqual(code, expected)
+
     def test_summary_also_gets_the_release_findings(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             repo = _git_repo(Path(raw) / "repo")
