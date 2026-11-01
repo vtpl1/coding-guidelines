@@ -1,14 +1,17 @@
 # Baseline buf configuration (PB-TOOL-1). buf v1.73.0, config v2. Copy to the contract repository root.
-# CI: buf lint; buf format -d; buf breaking --against '.git#tag=<last release tag>' (PB-PRE-1).
+# CI: buf lint; buf format -d (PB-STY-4); buf breaking --against '.git#tag=<last release tag>' (PB-PRE-1).
+# Project CI checks that buf has no setting for: BSR module age check of changed buf.lock entries (PB-TOOL-3),
+# field-name scan (PB-PRE-10) and time-field scan (PB-SAF-2) over `buf build --exclude-imports -o image.json`.
 version: v2
 modules:
   - path: proto # PB-MOD-1
-# PB-SAF-1, PB-PRE-8: must be enabled (then `buf dep update` and commit buf.lock).
+# PB-SAF-1, PB-PRE-8, SEC-1, SEC-2: must be enabled (then `buf dep update` and commit buf.lock).
+# A new entry is a GEN-18 dependency (PB-TOOL-3); pin an older commit as `<module>:<commit>`.
 # deps:
 #   - buf.build/bufbuild/protovalidate
 lint:
   use:
-    - STANDARD # PB-MOD-1, PB-MOD-2, PB-STY-1, PB-SAF-1
+    - STANDARD # PB-MOD-1, PB-MOD-2, PB-STY-1, PB-SAF-1 (PROTOVALIDATE: SEC-1)
     - COMMENTS # PB-STY-2
   enum_zero_value_suffix: _UNSPECIFIED # PB-PRE-4
   service_suffix: Service # PB-STY-1
@@ -18,4 +21,7 @@ lint:
   disallow_comment_ignores: true # GEN-7
 breaking:
   use:
-    - FILE # PB-PRE-1, PB-PRE-2
+    # PB-PRE-1, PB-PRE-2; PB-PRE-3: FIELD_SAME_NAME, FIELD_SAME_JSON_NAME, FIELD_SAME_TYPE,
+    # FIELD_SAME_CARDINALITY, FIELD_SAME_ONEOF, FIELD_SAME_DEFAULT and ENUM_VALUE_SAME_NAME are in FILE.
+    # A project on WIRE_JSON lists FIELD_SAME_TYPE and FIELD_SAME_CARDINALITY here as well.
+    - FILE

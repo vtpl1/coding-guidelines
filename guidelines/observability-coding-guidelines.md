@@ -67,4 +67,4 @@ Predictable code states its bounds, owners, lifetimes and failure classes (P-1 t
 | OBS-7, OBS-8, OBS-11, OBS-14, OBS-17 | in-memory exporter tests, health tests | test |
 | OBS-1, OBS-3, OBS-5, OBS-6, OBS-8 to OBS-12, OBS-15, OBS-16, OBS-18 | rubric questions R-11a to R-11j, R-12b (R-7a and R-6a for OBS-12) | review |
 
-Per-language rules that implement these: [Go §3.3](go-coding-guidelines.md#33-logging-metrics-and-tracing), CPP-PRE-9, CPP-PRE-10, TS-PRE-9, TS-PRE-10, TS-SAF-4, PY-PRE-9, SH-PRE-7, SH-SAF-4, PB-PRE-9 to PB-PRE-11.
+Per-language rules that implement these: [Go §3.3](go-coding-guidelines.md#33-logging-metrics-and-tracing) (GO-PRE-17 to GO-PRE-20, GO-PRE-26 to GO-PRE-30), CPP-PRE-9, CPP-PRE-10, TS-PRE-9, TS-PRE-10, TS-SAF-4, TS-STY-3, PY-MOD-2, PY-PRE-9, PY-STY-5, SH-PRE-7, SH-SAF-4, PB-PRE-9 to PB-PRE-11. Destructive operations are counted and alerted under [DATA-7](data-safety-coding-guidelines.md#3-rules) (counted by kind, reason and outcome, without per-item logging, OBS-18); no language file adds a row of its own for DATA-7. The rows the language files added in v0.4.0 for GEN-14 to GEN-18, GEN-20, DATA-1 and DATA-9 implement no OBS rule.
