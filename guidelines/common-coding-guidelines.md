@@ -43,7 +43,7 @@ Each language file maps these principles to its rules, in the same section order
 | P-10 | **The tool is the style.** Formatting and every rule a tool can check are the tool's output; review is kept for what no tool can check | predictable |
 | P-11 | **Observable by design.** Every unit reports what it does through schema-defined logs, metrics and traces, so each bound, lifetime and failure class of P-1 to P-4 is visible to an operator; the telemetry itself is bounded ([observability coding guidelines](observability-coding-guidelines.md)) | predictable |
 | P-12 | **Code explains itself.** Names, types and structure state what the code does. A comment states only what code cannot: a contract, a reason, an invariant | predictable |
-| P-13 | **Data is never lost silently.** An operation that deletes, overwrites, truncates, drops, prunes or evicts data acts only on a stated rule or on complete, verified evidence, never on the absence of data in a read that failed, timed out or was cut short. Every such operation is bounded, ordered so a crash leaves the data recoverable, visible to an operator, and proven by tests that inject the failures | predictable |
+| P-13 | **Data is never lost silently.** An operation that deletes, overwrites, truncates, drops, prunes or evicts data acts only on a stated rule or on complete, verified evidence, never on the absence of data in a read that failed, timed out or was cut short. Every such operation is bounded, ordered so a crash leaves the data recoverable, visible to an operator, and proven by tests that inject the failures ([data-safety coding guidelines](data-safety-coding-guidelines.md)) | predictable |
 
 ## 3. How a rule is marked
 

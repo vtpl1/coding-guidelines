@@ -19,6 +19,7 @@ Start with the common guidelines, then read only the file for the language you t
 | [protobuf-coding-guidelines.md](guidelines/protobuf-coding-guidelines.md) | Protobuf, gRPC and Connect contracts | `PB-` |
 | [secure-coding-guidelines.md](guidelines/secure-coding-guidelines.md) | Security rules for every language | `SEC-` |
 | [observability-coding-guidelines.md](guidelines/observability-coding-guidelines.md) | Logs, metrics, traces, health and debug access for every language | `OBS-` |
+| [data-safety-coding-guidelines.md](guidelines/data-safety-coding-guidelines.md) | Rules for code that deletes, overwrites, prunes or evicts data, for every language | `DATA-` |
 
 Every language file has the same sections in the same order: tools, modularity, predictability, safety, style, testing, rule-to-enforcer map. Go adds a performance section after safety. Rule IDs are `<PREFIX>-<SECTION>-<N>` with section codes `TOOL`, `MOD` (modularity), `PRE` (predictability), `SAF` (safety), `STY` (style) and `TST` (testing); a language may add one (Go adds `PERF`). Example: `GO-PRE-3`, the third predictability rule for Go.
 

@@ -5,6 +5,7 @@
 ## 0.4.0 (unreleased)
 
 - New principle P-13 "Data is never lost silently" and an objective bullet for it.
+- New [data-safety coding guidelines](guidelines/data-safety-coding-guidelines.md), DATA-1 to DATA-11: reads that tell complete from failed, inferred deletion only on a complete read of the authority, named policy deletion, per-cycle bounds, quarantine before removal, crash-safe ordering, counted and alerted destruction, failure-injection tests, mutation testing of destructive code, critical-path units, and a stated failure direction.
 - New rules GEN-14 to GEN-19: no disabled tests, no assertion-free tests, no silent edits to assertions or golden files, mutation testing of critical paths, a vetting check for new dependencies, and owner approval of every change that weakens a gate.
 - Verifier wording: every guideline file is read by implementer and verifier sessions, human or agent; `[review]` means the verifier session answers the rubric question the rule cites; TS-TOOL-3 is a baseline change under GEN-19.
 - Suppressions (common §6): an entry for a rule no linter checks names `guideline:` with a rule ID instead of `linter:` and `rule:`, the unused-entry check applies only to `linter:` entries, expiry is at most 12 months after the date the entry is added or renewed and renewable, in a project the gate must list every added, extended or renewed entry, loosened baseline and test exclusion for the owner (the scanner is not shipped in v0.4.0), and the example owner is a role.
