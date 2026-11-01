@@ -60,25 +60,25 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 
 | Id | Rule | Principle | Enforcer |
 |---|---|---|---|
-| GEN-1 | Names must come from the project glossary and its contract types. One concept has one name across all units. Units named `util`, `common`, `helpers`, `misc` or `manager` must not exist | P-6 | [review] |
-| GEN-2 | Functions must stay small: at most 60 lines, 40 statements, 5 parameters, nesting depth 4, cognitive complexity 15 | P-6 | [lint] per language file |
+| GEN-1 | Names must come from the project glossary and its contract types. One concept has one name across all units. Units named `util`, `common`, `helpers`, `misc` or `manager` must not exist | P-6 | [review] R-1a, R-1b |
+| GEN-2 | A function must have at most 60 lines, 40 statements, 5 parameters, nesting depth 4, cognitive complexity 15 | P-6 | [lint] per language file |
 | GEN-3 | A closed set must be an enum type, and every `switch` on it must be exhaustive with no catch-all default. A number from a specification must be a named constant that cites the section | P-4 | [lint] per language file |
 | GEN-4 | Global mutable state and import-time side effects must not exist. Dependencies (logger, clock, configuration, stores) must be passed in | P-8 | [lint] per language file |
-| GEN-5 | Comments must be one of: a contract doc comment on public API (in shell, the file and function usage comments of SH-STY-2); a "why" comment that cites a tracked ID; an invariant comment on unsafe code, foreign-function calls, concurrency or crypto; a licence header; a TODO that cites a tracked item | P-10, P-12 | [lint] doc-comment linters; [review] |
-| GEN-6 | A change to code must change the comment beside it in the same edit | P-10 | [review] |
+| GEN-5 | Comments must be one of: a contract doc comment on public API (in shell, the file and function usage comments of SH-STY-2); a "why" comment that cites a tracked ID; an invariant comment on unsafe code, foreign-function calls, concurrency or crypto; a licence header; a TODO that cites a tracked item | P-10, P-12 | [lint] doc-comment linters; [review] R-2a, R-2c |
+| GEN-6 | A change to code must change the comment beside it in the same edit | P-10 | [review] R-2b |
 | GEN-7 | Inline suppressions (`//nolint`, `NOLINT`, `eslint-disable`, `# noqa`, `# shellcheck disable`, `# type: ignore`) must not be used. An exception is an entry in the suppression file (§6) | P-10 | [lint] per language file; [ci] |
 | GEN-8 | Formatting must be the formatter's output. Line limits: 120 characters in Go, 100 in C++, TypeScript, Python, shell and protobuf | P-10 | [lint] per language file |
 | GEN-9 | Warnings must be errors in every tool | P-10 | [ci] |
 | GEN-10 | Text files must be committed with LF line endings (`.gitattributes`: `* text=auto eol=lf`) and UTF-8 without BOM | P-10 | [ci] [`.gitattributes`](../.gitattributes), [`.editorconfig`](../.editorconfig) |
 | GEN-11 | Code must build and test on every platform the project supports. A platform exception must be recorded | P-5 | [ci] |
 | GEN-12 | Each tool version must be pinned in the project; a floating version (`latest`, a range, an unpinned image tag) must not be used | P-5 | [ci] |
-| GEN-13 | Names of functions, methods, variables, parameters and fields must state purpose or meaning, not type or implementation (`isExpired`, not `flag`; `retryDelay`, not `d2`). A single-letter name is allowed only for a loop index, a short lambda parameter or where a language file allows it. Code that needs a comment to say *what* it does must instead be extracted into a function, a named constant or a type whose name says it | P-12 | [review] |
-| GEN-14 | A test must not be disabled, skipped or excluded from the run (`t.Skip`, `@pytest.mark.skip`, `it.skip`, `xit`, `GTEST_SKIP`, `DISABLED_` prefixes, `#[ignore]`, build tags or filters that drop tests), except for a platform the test cannot run on (GEN-11). Such a skip must carry a condition in code and a reason that cites a tracked ID. A skip without both fails the gate | P-10 | [lint] per language file; [ci] pattern scan |
-| GEN-15 | Every test must assert something its unit controls. A test with no assertion, or whose only assertion is that no error or panic occurred when the function cannot fail, is a defect | P-5 | [lint] per language file |
-| GEN-16 | A change must not remove an assertion, widen a tolerance, change an expected value or regenerate a golden file, unless its brief names the behaviour change that requires it. The verifier session lists every such edit in its report with the brief item that allows it | P-5 | [ci] diff scan |
-| GEN-17 | The tests of every unit listed under critical paths in the project profile must fail when its code is changed. CI must run mutation testing on those units with the tool named in each language file. Each surviving mutant on a changed line must be killed by a new test or recorded as equivalent with a one-line reason. Score floors stay in the process guidelines. DATA-9 is the destructive-code case of this rule | P-5 | [ci] per language file |
-| GEN-18 | A new direct dependency must exist on its official registry under the exact name used, have been published at least 30 days before it is added, carry a licence on the project's allow list, and have a one-line reason in the change that says why the standard library or an existing dependency does not serve. The 30-day floor does not apply to a security fix that names the advisory. Each language file names the tool or setting that enforces the age floor where one exists | P-7 | [ci] dependency diff check |
-| GEN-19 | An agent session must not add, extend or renew an entry in `lint-suppressions.yaml`, loosen a baseline configuration, or add to a test-exclusion list on its own. Each such change needs the approval of the repository owner (not the `owner` field of an entry) of a one-paragraph summary: rule, scope, reason, expiry. In v0.4.0 the approval is checked from the gate's report, not from the diff: the project's own gate must list each such change in its output for the owner (§6). The gate does not block the change | P-10 | [ci] gate-weakening report |
+| GEN-13 | Names of functions, methods, variables, parameters and fields must state purpose or meaning, not type or implementation (`isExpired`, not `flag`; `retryDelay`, not `d2`). A single-letter name is allowed only for a loop index, a short lambda parameter or where a language file allows it. Code that needs a comment to say *what* it does must instead be extracted into a function, a named constant or a type whose name says it | P-12 | [review] R-2c, R-2d, R-2e |
+| GEN-14 | A test must not be disabled, skipped or excluded from the run (`t.Skip`, `@pytest.mark.skip`, `it.skip`, `xit`, `GTEST_SKIP`, `DISABLED_` prefixes, `#[ignore]`, build tags or filters that drop tests), except for a platform the test cannot run on (GEN-11). Such a skip must carry a condition in code and a reason that cites a tracked ID. A skip without both fails the gate | P-10 | [lint] per language file; [ci] pattern scan; [review] R-T1 |
+| GEN-15 | Every test must assert something its unit controls. A test with no assertion, or whose only assertion is that no error or panic occurred when the function cannot fail, is a defect | P-5 | [lint] per language file; [review] R-T2 |
+| GEN-16 | A change must not remove an assertion, widen a tolerance, change an expected value or regenerate a golden file, unless its brief names the behaviour change that requires it. The verifier session lists every such edit in its report with the brief item that allows it | P-5 | [ci] diff scan; [review] R-T3 |
+| GEN-17 | The tests of every unit listed under critical paths in the project profile must fail when its code is changed. CI must run mutation testing on those units with the tool named in each language file. Each surviving mutant on a changed line must be killed by a new test or recorded as equivalent with a one-line reason. Score floors stay in the process guidelines. DATA-9 is the destructive-code case of this rule | P-5 | [ci] per language file; [review] R-T4 |
+| GEN-18 | A new direct dependency must exist on its official registry under the exact name used, have been published at least 30 days before it is added, carry a licence on the project's allow list, and have a one-line reason in the change that says why the standard library or an existing dependency does not serve. The 30-day floor does not apply to a security fix that names the advisory. Each language file names the tool or setting that enforces the age floor where one exists | P-7 | [ci] dependency diff check; [review] R-T5 |
+| GEN-19 | An agent session must not add, extend or renew an entry in `lint-suppressions.yaml`, loosen a baseline configuration, or add to a test-exclusion list on its own. Each such change needs the approval of the repository owner (not the `owner` field of an entry) of a one-paragraph summary: rule, scope, reason, expiry. In v0.4.0 the approval is checked from the gate's report, not from the diff: the project's own gate must list each such change in its output for the owner (§6). The gate does not block the change | P-10 | [ci] gate-weakening report; [review] R-T6a |
 
 ## 5. Adopting these guidelines in a project
 
@@ -91,7 +91,7 @@ Obligation words follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) as na
 
 A rule that a piece of code cannot meet must be an entry in `lint-suppressions.yaml` at the repository root. Each entry has: the path; either `linter:` (the tool) with `rule:` (the tool's rule name) or, for a guideline rule that no linter checks, `guideline:` with that rule's ID; an owner; a reason that cites a tracked ID; and an expiry date. The `owner` field names the role accountable for removing the entry; it is not the repository owner who approves the entry (GEN-19). The expiry must be at most 12 months after the date the entry is added or renewed, and the owner may renew it.
 
-CI must fail on an expired entry, and on an unused `linter:` entry. The unused-entry check does not apply to a `guideline:` entry; the verifier session checks that the code at `path` still needs it. Only the code owner adds an entry; an author never adds one to get green (GEN-19). In v0.4.0 the gate does not block an entry. In a project, the project's own gate must list every added, extended or renewed entry, loosened baseline setting and test exclusion in its output for the owner; the scanner for this is not shipped in v0.4.0.
+CI must fail on an expired entry, and on an unused `linter:` entry. The unused-entry check does not apply to a `guideline:` entry; the verifier session checks that the code at `path` still needs it (rubric question R-T6b). Only the code owner adds an entry; an author never adds one to get green (GEN-19). In v0.4.0 the gate does not block an entry. In a project, the project's own gate must list every added, extended or renewed entry, loosened baseline setting and test exclusion in its output for the owner; the scanner for this is not shipped in v0.4.0.
 
 ```yaml
 - path: internal/parser/legacy.go
@@ -109,19 +109,109 @@ CI must fail on an expired entry, and on an unused `linter:` entry. The unused-e
 
 ## 7. Review rubric
 
-For each changed file the verifier session answers, in its report, and fails the change on a "no":
+Each question has a stable ID that rules and verifier findings cite (`[review] R-4`). For each changed file the verifier session answers, in its report, every question that applies to the change, and fails the change on a "no". An unanswered question counts as "no". Each question is phrased so that "no" names a defect and the evidence is in the diff or the repository. A question about something the change does not contain (no concurrent task, no new dependency) is answered "yes: none in the change". A question with lettered sub-questions is "yes" only when every sub-question is "yes". An ID is never reused or renumbered; a new question takes the next free number in its block, and only when no existing question covers the rule. The general block holds at most 25 top-level questions; further distinctions are lettered sub-questions.
 
-1. Does every name match the glossary and the contract, with no new synonym? (P-6)
-2. Is each comment on the GEN-5 list, consistent with the code, and not replaceable by a name, a type, a named constant or an extracted function? With every comment except contracts removed, would a reader still know what each changed function does? (P-12, GEN-13)
-3. Does every concurrent task (goroutine, thread, promise, async task, subprocess) have an owner, a stop condition and a join, and every queue a bound and a full policy? (P-1, P-2, P-3)
-4. Is ownership of every shared buffer and handle stated? (P-1)
-5. Is every error at a public boundary typed and mapped to a reason code, with no internal detail leaked? (P-4)
-6. Could any log record carry personal data, a credential or a secret?
-7. Is every input from outside the process validated before use, and does each parser have a fuzz target? (P-9)
-8. Is there a suppression, golden file or test that restates the implementation instead of the specification?
-9. Can each changed unit be built and tested without the units that depend on it, and does it import only what is allowed? (P-6, P-7)
-10. Do time, randomness and environment enter through injected dependencies, so the tests never sleep? (P-5)
-11. Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? (P-11)
+### 7.1 General questions (every change)
+
+| Id | Question | Rules |
+|---|---|---|
+| R-1 | Does every name match the glossary and the contract, with no new synonym? | P-6, GEN-1 |
+| R-1a | Does every name the change adds or renames come from the project glossary or its contract types, and is each concept that already has a name used under that name only? | GEN-1 |
+| R-1b | Is no unit the change adds or renames named `util`, `common`, `helpers`, `misc` or `manager`? | GEN-1 |
+| R-2 | Is each comment on the GEN-5 list, consistent with the code, and not replaceable by a name, a type, a named constant or an extracted function, so that with every comment except contracts removed a reader still knows what each changed function does? | P-12, GEN-5, GEN-6, GEN-13 |
+| R-2a | Is each comment the change adds or edits one of the kinds GEN-5 lists? | GEN-5 |
+| R-2b | Does every comment beside changed code agree with the code after the change? | GEN-6 |
+| R-2c | Could no comment in the change be replaced by a name, a type, a named constant or an extracted function? | GEN-5, GEN-13 |
+| R-2d | With every comment except contracts removed, do the name, signature and types of each changed function state what it does? | P-12, GEN-13 |
+| R-2e | Does every function, method, variable, parameter and field name the change adds state purpose or meaning rather than type or implementation, with a single letter only for a loop index, a short lambda parameter or where the language file allows it? | GEN-13 |
+| R-3 | Does every concurrent task have an owner, a stop condition and a join, and every queue a bound and a full policy? | P-1, P-2, P-3 |
+| R-3a | Does every concurrent task the change starts (goroutine, thread, promise, async task, subprocess) have an owner, a stop condition and a join? | P-1, P-3 |
+| R-3b | Does every queue the change adds or changes have a numeric bound and a stated full policy? | P-2 |
+| R-3c | Does every call the change makes across a process boundary carry a deadline? | P-2, SEC-13 |
+| R-4 | Is ownership of every shared buffer and handle stated? | P-1 |
+| R-5 | Is every error at a public boundary typed and mapped to a reason code, with no internal detail leaked? | P-4 |
+| R-5a | Is every error the change returns across a public boundary a typed value mapped to a stable reason code? | P-4 |
+| R-5b | Does every error returned to a client carry a status and a stable reason code, and no internal message, path or stack? | P-4, SEC-10 |
+| R-6 | Is every log record free of personal data, credentials and secrets? | SEC-8 |
+| R-6a | Is every log record, span attribute and baggage entry the change adds or edits free of personal data, credentials, secrets and whole requests? | SEC-8, OBS-12 |
+| R-6b | Does every type the change adds that holds such a value redact itself when formatted? | SEC-8 |
+| R-7 | Is every input from outside the process validated before use, and does each parser have a fuzz target? | P-9 |
+| R-7a | Is every input from outside the process (including inbound trace context and baggage) parsed into a typed value and validated before use? | P-9, OBS-12 |
+| R-7b | Does each parser the change adds or changes have a fuzz target? | P-9 |
+| R-7c | Is every file path the change builds from input cleaned and confined to its root directory? | P-9, SEC-5 |
+| R-8 | Does every suppression, golden file and test in the change follow the specification, rather than restate the implementation? | P-5, P-10 |
+| R-9 | Can each changed unit be built and tested without the units that depend on it, and does it import only what is allowed? | P-6, P-7 |
+| R-9a | Can each changed unit be built and tested without the units that depend on it? | P-6 |
+| R-9b | Does each changed unit import only what the project's allowed-import check permits? | P-7 |
+| R-10 | Do time, randomness and environment enter through injected dependencies, so the tests never sleep? | P-5 |
+| R-11 | Can an operator see from logs, metrics and traces alone what the change does, when it fails (by reason code) and how full its bounds are, with every label from a closed set and no per-item logging on a hot path? | P-11 |
+| R-11a | Does each request type or operation the change adds to a service export latency, traffic, errors and saturation, with errors labelled by reason code, never by message? | OBS-8 |
+| R-11b | Does each queue, pool and buffer the change adds export its depth, its capacity and a counter for each full-policy action, and each task scope its in-flight count? | P-2, P-3, OBS-9 |
+| R-11c | Does every metric label value the change adds come from a closed set, with no identifier (user, request, session, device, file path, raw URL, error message) as a value? | OBS-10 |
+| R-11d | Does every per-item path the change adds or changes (frame, packet, row) count instead of logging, log a state change once or at a bounded rate, and export through a bounded queue that drops with a counter and never blocks the work? | OBS-18 |
+| R-11e | Is every log event name and key, metric name, unit and label, span name and reason code the change adds or renames listed in the telemetry schema, and does every rename or removal follow the project's API versioning? | OBS-1 |
+| R-11f | Do the names and units the change adds follow the OpenTelemetry semantic conventions where one exists, in SI base units, with durations as histograms and counters that only increase? | OBS-3 |
+| R-11g | Does every log record the change adds use the level whose fixed meaning OBS-5 gives for its event, with rejected client input never at ERROR? | OBS-5 |
+| R-11h | Is every error the change handles logged once, by the code that stops propagating it, and never by code that returns it? | OBS-6 |
+| R-11i | Does every process boundary the change adds (RPC, HTTP, message queue) carry W3C Trace Context injected and extracted by the transport layer, not by a handler? | OBS-11 |
+| R-11j | Does each program whose start the change adds or changes emit one INFO start record, a build-information metric with its version, commit and toolchain version, and its effective configuration with secrets redacted? | OBS-15 |
+| R-12 | Does the change use only vetted security mechanisms? | P-9 |
+| R-12a | Does every cryptographic primitive, mode and padding in the change come from a vetted library, and every security-relevant random value from a CSPRNG? | SEC-3 |
+| R-12b | Is every debug or profiling endpoint the change adds (profiler, variable dump, admin handler) served on a separate listener bound to loopback or behind authentication, never on the public listener? | OBS-16 |
+
+### 7.2 Destructive code (R-D)
+
+These questions apply to every change in a unit listed under DATA-10, and to every destructive operation a change adds outside such a unit; R-D10 applies to every change. Terms are those of the [data-safety coding guidelines](data-safety-coding-guidelines.md) §2: a deletion is classified by what its selection depends on, not by its name. For each "yes" the verifier session gives `path:line` evidence in its report: the line of the read, check, bound, test or statement that makes it true.
+
+| Id | Question | Rules |
+|---|---|---|
+| R-D1 | Does every read whose result can lead to a destructive operation tell failure apart from absence? | DATA-1 |
+| R-D1a | Does each such read in the change return a result that tells apart complete, empty, partial and failed? | DATA-1 |
+| R-D1b | Is no failed, timed-out or partial result of such a read turned into empty, zero or a default value, except a last good reading or last good parameters used within the bound that R-D3d checks? | DATA-1 |
+| R-D2 | Is every inferred deletion authorised by complete evidence? | DATA-2 |
+| R-D2a | Is every deletion in the change whose selection depends on the content or the absence of data in another source treated as an inferred deletion, whatever it is called (orphan cleanup, reconcile, rollback), and is no data whose only other copy is that authority treated as derived data? | DATA-2 |
+| R-D2b | For each inferred deletion, is the evidence that authorises it either a complete, successful read of the authority in the same cycle (every page read to its end, no error, no timeout) or an explicit record of the deletion (a tombstone or delete log), and never absence from a read alone? | DATA-2 |
+| R-D2c | For each inferred deletion, is there a test where the authorising read fails, times out or returns partial and nothing is deleted? | DATA-2, DATA-8 |
+| R-D3 | Does every policy deletion follow a named rule with checked parameters? | DATA-3 |
+| R-D3a | Does each policy deletion select only on attributes of the local data or store (age, size, count, local free space, retention period), and is its rule named in configuration, the project profile or a design document in the repository? | DATA-3 |
+| R-D3b | Does each policy deletion select only what its rule selects, oldest or lowest-priority first? | DATA-3 |
+| R-D3c | Is each parameter of the rule read from configuration (local or central) checked against a stated valid range where it is read, and is a value outside the range handled as a failed read under DATA-1? | DATA-3, DATA-1 |
+| R-D3d | Where a policy deletion acts on a last good reading or last good parameters, is the bound of time or attempts stated and enforced in code, and is the reason written beside the code? | DATA-3 |
+| R-D4 | Does every destructive step have a per-cycle bound and take the stated action at it? | DATA-4 |
+| R-D4a | Does each destructive step have a per-cycle bound (count, fraction or bytes), with a one-shot operation (a migration) counted as one cycle? | DATA-4 |
+| R-D4b | Does each inferred deletion, and each destructive operation that is neither a policy nor an inferred deletion (for example deleting segments detected as corrupt), stop, raise an alert and wait for confirmation (a later verified cycle or an operator) when it would exceed its bound? | DATA-4 |
+| R-D4c | Does each policy deletion raise an alert, without stopping, when the amount destroyed in a cycle exceeds its stated expected rate (count or bytes per cycle)? | DATA-4 |
+| R-D5 | Is data that cannot be rebuilt from another named source moved aside (quarantine, conflicts store, trash with its own retention) before it is removed, or does the project profile or a design document in the repository state that its immediate, irreversible removal is intended? | DATA-5 |
+| R-D6 | Does a crash at any point leave the data recoverable? | DATA-6 |
+| R-D6a | Is each destructive operation of more than one step ordered so that a crash between any two steps leaves the data recoverable or only a harmless leftover that a later pass removes, with the order and the reason stated beside the code? | DATA-6 |
+| R-D6b | Is each replacement written in full and made durable (write, flush, sync, rename, sync the directory) before the old copy is removed? | DATA-6 |
+| R-D7 | Is every destructive operation counted and every bound hit alerted, without per-item logging? | DATA-7 |
+| R-D7a | Is each destructive operation counted by kind, reason and outcome (done, skipped, refused at the bound)? | DATA-7 |
+| R-D7b | Does each bound hit raise an alert? | DATA-7 |
+| R-D7c | Is logging of destructive operations per batch or per state change, never per item? | DATA-7, OBS-18 |
+| R-D8 | Does each destructive path have tests that use fakes to inject each failure (the read fails, times out, returns empty, returns partial, the process stops between steps), each asserting that nothing beyond the policy was destroyed? | DATA-8 |
+| R-D9 | Did mutation testing run on the changed units listed under DATA-10, and is every surviving mutant on a changed line killed by a new test or recorded as equivalent with a one-line reason? | DATA-9, GEN-17 |
+| R-D10 | Does every destructive operation the change adds sit in a unit named for that purpose and listed in the "Critical paths" table of the project profile against CA-6? | DATA-10 |
+| R-D11 | Does each unit that both reads an authority and destroys data state its failure direction, is that direction *keep data* unless the unit is a policy deletion within DATA-3 and DATA-4 that states *free space*, and does a *keep data* unit do nothing and alert on a failed, partial or out-of-range read? | DATA-11, SEC-9 |
+
+### 7.3 Test and gate integrity (R-T)
+
+These questions apply to every change.
+
+| Id | Question | Rules |
+|---|---|---|
+| R-T1 | Does every test the change disables, skips or excludes from the run (skip call or marker, `DISABLED_` prefix, build tag, filter) carry a condition in code for a platform the test cannot run on (GEN-11) and a reason that cites a tracked ID? | GEN-14 |
+| R-T2 | Does every test the change adds or edits assert something its unit controls, other than only that no error or panic occurred when the function cannot fail? | GEN-15 |
+| R-T3 | Is every removed assertion, widened tolerance, changed expected value and regenerated golden file in the change listed in the verifier report with the brief item that names the behaviour change requiring it? | GEN-16 |
+| R-T4 | For each unit listed under critical paths that the change touches, did mutation testing run with the tool the language file names, and is every surviving mutant on a changed line killed by a new test or recorded as equivalent with a one-line reason? | GEN-17 |
+| R-T5 | Does every new direct dependency pass the vetting of GEN-18? | GEN-18 |
+| R-T5a | Does each new direct dependency exist on its official registry under the exact name used? | GEN-18 |
+| R-T5b | Was each new direct dependency published at least 30 days before it is added, or does the change name the security advisory it fixes? | GEN-18 |
+| R-T5c | Is the licence of each new direct dependency on the project's allow list? | GEN-18 |
+| R-T5d | Does the change give, for each new direct dependency, a one-line reason why the standard library or an existing dependency does not serve? | GEN-18 |
+| R-T6 | Is every change that weakens a gate reported for approval, and every rule-based suppression still needed? | GEN-19 |
+| R-T6a | Does every entry the change adds, extends or renews in `lint-suppressions.yaml`, every baseline setting it loosens and every test exclusion it adds appear in the gate's report for the repository owner, with a one-paragraph summary (rule, scope, reason, expiry)? | GEN-19 |
+| R-T6b | For every `guideline:` entry in `lint-suppressions.yaml` whose path the change touches, does the code at that path still break the named rule (§6)? | GEN-19 |
 
 ## 8. Versioning of this repository
 
