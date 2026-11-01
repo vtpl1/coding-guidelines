@@ -13,7 +13,10 @@ const restrictedSyntax = [
   // TS-MOD-1
   { selector: "ExportDefaultDeclaration", message: "TS-MOD-1" },
   { selector: "CallExpression[callee.name='require']", message: "TS-MOD-1" },
-  { selector: "MemberExpression[object.name='module'][property.name='exports']", message: "TS-MOD-1" },
+  {
+    selector: "MemberExpression[object.name='module'][property.name='exports']",
+    message: "TS-MOD-1",
+  },
   // TS-SAF-1
   { selector: "ImportExpression[source.type!='Literal']", message: "TS-SAF-1" },
   // SEC-7
@@ -45,6 +48,7 @@ const restrictedSyntax = [
 // TS-TST-3: the union of Vitest's default `include` and Jest's default `testMatch`
 const testFiles = [
   "**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+  "**/{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
   "**/__tests__/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
 ];
 
@@ -238,6 +242,8 @@ export default defineConfig([
   // TS-MOD-1: tool configuration files require a default export
   {
     files: ["**/*.config.js", "**/*.config.ts", "**/*.config.mjs"],
+    // configuration files run under Node; this baseline reads process.cwd()
+    languageOptions: { globals: { process: "readonly" } },
     rules: {
       "@typescript-eslint/no-magic-numbers": "off",
       "no-restricted-syntax": [
