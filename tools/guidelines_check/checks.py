@@ -1,5 +1,6 @@
 """The self-checks. Each check takes the loaded repository and returns findings."""
 
+import contextlib
 import os
 import re
 from collections.abc import Callable
@@ -8,12 +9,15 @@ from urllib.parse import unquote
 
 from guidelines_check.model import Finding, Repo
 from guidelines_check.parse import (
+    RUBRIC_ID,
     VERSION_LINE,
     enforcer_map,
     expand_item,
     prose_lines,
     read_text,
+    rubric_ids,
     spec_items,
+    split_row,
 )
 
 Check = Callable[[Repo], list[Finding]]
@@ -201,12 +205,117 @@ def check_links(repo: Repo) -> list[Finding]:
                     findings.append(Finding("links", path, line, message))
     return findings
 
+_RULES_ENFORCED_HEADER = "rules enforced"
+_SEPARATOR = re.compile(r"^\|?\s*:?-{3,}:?\s*\|")
+_RUBRIC_ID_TOKEN = re.compile(rf"(?<![\w-]){RUBRIC_ID}(?![\w-])")
+_OBLIGATION_WORDS = re.compile(
+    r"\b(shall|required to|ought|need to|needs to|have to|has to|mandatory|recommended)\b",
+    re.IGNORECASE,
+)
+_SHOULD = re.compile(r"\bshould\b", re.IGNORECASE)
+_EXCEPTION = re.compile(r"\b(unless|except)\b", re.IGNORECASE)
+_COMMON = ("guidelines", "common-coding-guidelines.md")
+
+
+def _readme_cited(repo: Repo, known: list[str]) -> set[str]:
+    """Return the rule IDs in the "Rules enforced" column of configs/README.md."""
+    text = repo.files.get(repo.root / "configs" / "README.md", "")
+    cited: set[str] = set()
+    column: int | None = None
+    previous = ""
+    for _, line in prose_lines(text):
+        if not line.lstrip().startswith("|"):
+            column = None
+        elif _SEPARATOR.match(line.strip()) and previous.lstrip().startswith("|"):
+            header = [cell.lower() for cell in split_row(previous)]
+            has_column = _RULES_ENFORCED_HEADER in header
+            column = header.index(_RULES_ENFORCED_HEADER) if has_column else None
+        elif column is not None:
+            cells = split_row(line)
+            for item in spec_items(cells[column] if column < len(cells) else ""):
+                with contextlib.suppress(ValueError):
+                    cited |= expand_item(item, known)
+        previous = line
+    return cited
+
+
+def check_lint_cited(repo: Repo) -> list[Finding]:
+    """Report [lint] rules that no baseline config or configs/README.md row cites."""
+    known = [rule.id for rule in repo.rules]
+    cited = _readme_cited(repo, known)
+    configs_dir = repo.root / "configs"
+    config_text = "\n".join(
+        text for path, text in repo.files.items() if configs_dir in path.parents
+    )
+    findings: list[Finding] = []
+    for rule in repo.rules:
+        if rule.withdrawn or "[lint]" not in rule.enforcer:
+            continue
+        if "per language file" in rule.enforcer.lower() or rule.id in cited:
+            continue
+        if re.search(rf"(?<![\w-]){re.escape(rule.id)}(?![\w-])", config_text):
+            continue
+        message = f"{rule.id} is [lint] but no file under configs/ cites it"
+        findings.append(Finding("lint-cited", rule.path, rule.line, message))
+    return findings
+
+
+def check_review_rubric(repo: Repo) -> list[Finding]:
+    """Report [review] rules that name no rubric question or name one that does not exist."""
+    common = repo.files.get(repo.root.joinpath(*_COMMON), "")
+    known = rubric_ids(common)
+    findings: list[Finding] = []
+    for rule in repo.rules:
+        if rule.withdrawn or "[review]" not in rule.enforcer:
+            continue
+        named = _RUBRIC_ID_TOKEN.findall(rule.enforcer)
+        if not named:
+            message = f"{rule.id} is [review] but names no rubric question (R-n)"
+            findings.append(Finding("review-rubric", rule.path, rule.line, message))
+        for question in dict.fromkeys(named):
+            if question not in known:
+                message = f"{rule.id} names {question}, which is not in the review rubric"
+                findings.append(Finding("review-rubric", rule.path, rule.line, message))
+    return findings
+
+
+def check_obligation_words(repo: Repo) -> list[Finding]:
+    """Report rule text that uses an obligation word other than the RFC 2119 words."""
+    findings: list[Finding] = []
+    for rule in repo.rules:
+        if rule.withdrawn:
+            continue
+        text = _CODE_SPAN.sub(" ", rule.text)
+        for word in dict.fromkeys(m.group(1).lower() for m in _OBLIGATION_WORDS.finditer(text)):
+            message = f"{rule.id} uses '{word}'; use must, must not, should, should not or may"
+            findings.append(Finding("obligation-words", rule.path, rule.line, message))
+    return findings
+
+
+def check_should_conditions(repo: Repo) -> list[Finding]:
+    """Report "should" rules that state no exception with "unless" or "except"."""
+    findings: list[Finding] = []
+    for rule in repo.rules:
+        if rule.withdrawn:
+            continue
+        text = _CODE_SPAN.sub(" ", rule.text)
+        if _SHOULD.search(text) and not _EXCEPTION.search(text):
+            message = f"{rule.id} says 'should' but states no exception with 'unless' or 'except'"
+            findings.append(Finding("should-conditions", rule.path, rule.line, message))
+    return findings
+
 
 CHECKS: dict[str, Check] = {
     "unique-ids": check_unique_ids,
     "versions": check_versions,
     "enforcer-map": check_enforcer_map,
     "links": check_links,
+    "lint-cited": check_lint_cited,
+    "review-rubric": check_review_rubric,
+    "obligation-words": check_obligation_words,
+    "should-conditions": check_should_conditions,
 }
 
 ENABLED: tuple[str, ...] = ("unique-ids", "versions", "enforcer-map", "links")
+
+PENDING: tuple[str, ...] = ("lint-cited", "review-rubric", "obligation-words", "should-conditions")

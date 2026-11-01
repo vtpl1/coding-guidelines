@@ -21,6 +21,10 @@ _MAP_HEADING = "rule-to-enforcer map"
 _ID_PARTS = re.compile(r"^((?:[A-Z]+-)+)([0-9]+)$")
 _WILDCARD = re.compile(r"^((?:[A-Z]+-)+)\*$")
 _RANGE = re.compile(r"^(\S+)\s+to\s+(\S+)$")
+_ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*)$")
+_RUBRIC_HEADING = "review rubric"
+RUBRIC_ID = r"R-(?:D|T)?[0-9]+[a-z]?"
+_RUBRIC_CELL = re.compile(rf"^{RUBRIC_ID}$")
 
 
 def split_row(line: str) -> list[str]:
@@ -197,6 +201,30 @@ def enforcer_map(path: Path, text: str) -> list[tuple[int, str]]:
             break
         previous = line
     return rows
+
+
+def rubric_ids(common_text: str) -> set[str]:
+    """Return the IDs in the first cell of the rows of the rubric tables in common §7.
+
+    The rubric is the section under the heading containing "Review rubric"; it ends at
+    the next heading of the same or a higher level. A first cell counts when it is
+    ``R-n``, ``R-na``, ``R-Dn`` or ``R-Tn``, so a numbered-list rubric yields no IDs.
+    """
+    ids: set[str] = set()
+    level = 0
+    for _, line in prose_lines(common_text):
+        heading = _ATX_HEADING.match(line)
+        if heading is not None:
+            depth = len(heading.group(1))
+            if level and depth <= level:
+                level = 0
+            if not level and _RUBRIC_HEADING in heading.group(2).lower():
+                level = depth
+        elif level and line.lstrip().startswith("|"):
+            cells = split_row(line)
+            if cells and _RUBRIC_CELL.match(cells[0]):
+                ids.add(cells[0])
+    return ids
 
 
 def decode_text(data: bytes) -> str:
