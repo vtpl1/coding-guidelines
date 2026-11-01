@@ -15,13 +15,20 @@ _ENFORCER_MARKS = ("[lint]", "[ci]", "[test]")
 _MUST = re.compile(r"\bmust\b", re.IGNORECASE)
 _LINK_TARGET = re.compile(r"\]\([^)]*\)")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-_VERSION = re.compile(r"v?\d+\.\d+(?:\.\d+)?")
+# A version is a v-prefixed number, a number of three or more parts, or a two-part number
+# directly after a capitalised word and a space ("Go 1.27"). Any other decimal is a threshold.
+_VERSION = re.compile(
+    r"\bv\d+(?:\.\d+)+"
+    r"|\b\d+\.\d+\.\d+(?:\.\d+)*"
+    r"|\b[A-Z][A-Za-z]* \d+\.\d+(?!\.?\d)"
+)
 _RULE_REF = re.compile(
     rf"\b(?:{'|'.join(sorted(RULE_PREFIXES))})-(?:[A-Z]+-)*\d+\b"
     r"|\bP-\d+\b|\bR-(?:[DT]?\d+[a-z]?)\b"
 )
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _CHANGELOG_SECTION = re.compile(r"^## ", re.MULTILINE)
+_CHANGELOG_HEADING = re.compile(r"^## .*$", re.MULTILINE)
 _CELL_WIDTH = 80
 _NEEDS_MAJOR: frozenset[Kind] = frozenset(
     {"deleted", "withdrawn", "enforcer-weakened", "obligation-weakened"}
@@ -39,7 +46,7 @@ class Change:
 
 
 def _numbers(text: str) -> Counter[str]:
-    """Return the multiset of numbers in ``text``, ignoring links, dates, versions and IDs."""
+    """Return the multiset of numbers in ``text``, ignoring links, dates, IDs and versions."""
     for pattern in (_LINK_TARGET, _DATE, _RULE_REF, _VERSION):
         text = pattern.sub(" ", text)
     return Counter(_NUMBER.findall(text))
@@ -100,6 +107,12 @@ def _newest_section(changelog: str) -> tuple[str, int]:
     return changelog[start:end], changelog.count("\n", 0, start) + 1
 
 
+def _is_new_section(section: str, base_changelog: str) -> bool:
+    """Return whether the heading line of ``section`` is not a heading of ``base_changelog``."""
+    heading = section.split("\n", 1)[0].strip()
+    return heading not in {line.strip() for line in _CHANGELOG_HEADING.findall(base_changelog)}
+
+
 def _major(version: str) -> int | None:
     head = version.split(".", 1)[0]
     return int(head) if head.isdigit() else None
@@ -110,15 +123,22 @@ def _mentions(section: str, rule_id: str) -> bool:
 
 
 def check_release(
-    changes: list[Change], base_version: str, head_version: str, changelog: str
+    changes: list[Change],
+    base_version: str,
+    head_version: str,
+    changelog: str,
+    base_changelog: str,
 ) -> list[Finding]:
     """Report weakening changes the release does not own up to.
 
     Every change needs its rule ID named in the newest (first) ``## `` section of
-    ``changelog``. A change of any kind but ``number-changed`` also needs the head
+    ``changelog``, and that section must be new: its heading line is not a heading of
+    ``base_changelog``. A change of any kind but ``number-changed`` also needs the head
     MAJOR version to be greater than the base MAJOR version.
     """
     section, line = _newest_section(changelog)
+    if not _is_new_section(section, base_changelog):
+        section = ""
     base_major, head_major = _major(base_version), _major(head_version)
     major_raised = base_major is not None and head_major is not None and head_major > base_major
     findings: list[Finding] = []
@@ -127,7 +147,7 @@ def check_release(
         if change.kind in _NEEDS_MAJOR and not major_raised:
             needs.append(f"a MAJOR version above {base_version} (README has {head_version})")
         if not _mentions(section, change.rule_id):
-            needs.append("its rule ID in the newest CHANGELOG section")
+            needs.append("its rule ID in a new top CHANGELOG section")
         if needs:
             message = f"{change.rule_id} ({change.kind}) needs {' and '.join(needs)}"
             findings.append(Finding("release", Path("CHANGELOG.md"), line, message))

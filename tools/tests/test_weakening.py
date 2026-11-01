@@ -10,6 +10,7 @@ from pathlib import Path
 
 from guidelines_check.cli import main
 from guidelines_check.gitref import RefError, default_base, load_repo_at
+from guidelines_check.model import Finding
 from guidelines_check.parse import load_repo
 from guidelines_check.weakening import Change, check_release, find_changes, render_report
 from tests.repo_fixture import make_repo
@@ -45,12 +46,15 @@ def _git(root: Path, *args: str) -> None:
     )
 
 
-def _git_repo(tmp: Path, rows: list[str] = BASE_ROWS, changelog: str = CHANGELOG) -> Path:
-    root = make_repo(tmp, {"README.md": README, "CHANGELOG.md": changelog, GO_PATH: _go(rows)})
+def _git_repo(
+    tmp: Path, rows: list[str] = BASE_ROWS, readme: str = README, tagged: bool = True
+) -> Path:
+    root = make_repo(tmp, {"README.md": readme, "CHANGELOG.md": CHANGELOG, GO_PATH: _go(rows)})
     _git(root, "init", "-q")
     _git(root, "add", ".")
     _git(root, "commit", "-q", "-m", "base")
-    _git(root, "tag", "v0.3.0")
+    if tagged:
+        _git(root, "tag", "v0.3.0")
     return root
 
 
@@ -127,6 +131,21 @@ class FindChangesTests(unittest.TestCase):
             _rewrite(root, [*BASE_ROWS[:2], bumped, BASE_ROWS[3]])
             self.assertEqual(_changes(root), [])
 
+    def test_decimal_threshold_change_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            rows = [*BASE_ROWS[:3], "| GO-PRE-4 | Waits at most 0.5 s. | P-1 | [test] |"]
+            root = _git_repo(Path(raw), rows)
+            _rewrite(root, [*BASE_ROWS[:3], rows[3].replace("0.5 s", "0.9 s")])
+            self.assertEqual(_kinds(root), ["number-changed"])
+
+    def test_product_and_tool_version_bumps_not_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            rows = [*BASE_ROWS[:3], "| GO-PRE-4 | Built with Go 1.27 and v2.14.0. | P-1 | [test] |"]
+            root = _git_repo(Path(raw), rows)
+            bumped = rows[3].replace("Go 1.27", "Go 1.28").replace("v2.14.0", "v2.15.0")
+            _rewrite(root, [*BASE_ROWS[:3], bumped])
+            self.assertEqual(_changes(root), [])
+
     def test_rule_ids_and_link_targets_are_not_numbers(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = _git_repo(Path(raw))
@@ -172,39 +191,69 @@ class GitRefTests(unittest.TestCase):
             self.assertEqual(base.root, root)
 
 
+def _release(
+    changes: list[Change],
+    base_version: str,
+    head_version: str,
+    changelog: str,
+    base_changelog: str = CHANGELOG,
+) -> list[Finding]:
+    return check_release(changes, base_version, head_version, changelog, base_changelog)
+
+
 class CheckReleaseTests(unittest.TestCase):
     DELETED = Change("deleted", "GO-PRE-1", "Every error is checked.", "")
     NUMBER = Change("number-changed", "GO-PRE-2", "60", "80")
 
+    def test_every_non_number_kind_needs_a_major_bump(self) -> None:
+        mentioned = "# Changelog\n\n## 0.4.0\n\n- GO-PRE-1 changed.\n\n## 0.3.0\n"
+        for kind in ("deleted", "withdrawn", "enforcer-weakened", "obligation-weakened"):
+            change = Change(kind, "GO-PRE-1", "before", "after")  # type: ignore[arg-type]
+            with self.subTest(kind=kind):
+                findings = _release([change], "0.3.0", "0.4.0", mentioned)
+                self.assertEqual(len(findings), 1)
+                self.assertIn("MAJOR", findings[0].message)
+                self.assertEqual(_release([change], "0.3.0", "1.0.0", mentioned), [])
+
+    def test_stale_section_naming_the_rule_is_a_finding(self) -> None:
+        base_log = "# Changelog\n\n## 0.3.0\n\n- GO-PRE-2 limit set.\n"
+        stale = "# Changelog\n\n## 0.3.0\n\n- GO-PRE-2 limit set.\n"
+        self.assertEqual(len(_release([self.NUMBER], "0.3.0", "0.3.0", stale, base_log)), 1)
+
+    def test_new_top_section_naming_the_rule_passes(self) -> None:
+        base_log = "# Changelog\n\n## 0.3.0\n\n- GO-PRE-2 limit set.\n"
+        fresh = "# Changelog\n\n## 0.4.0 (unreleased)\n\n- GO-PRE-2 raised.\n\n## 0.3.0\n"
+        self.assertEqual(_release([self.NUMBER], "0.3.0", "0.4.0", fresh, base_log), [])
+
     def test_check_release_requires_major_and_changelog(self) -> None:
         minor = "# Changelog\n\n## 0.4.0\n\n- Removed GO-PRE-1.\n"
-        self.assertNotEqual(check_release([self.DELETED], "0.3.0", "0.4.0", minor), [])
+        self.assertNotEqual(_release([self.DELETED], "0.3.0", "0.4.0", minor), [])
         major = "# Changelog\n\n## 1.0.0\n\n- Removed GO-PRE-1.\n\n## 0.3.0\n"
-        self.assertEqual(check_release([self.DELETED], "0.3.0", "1.0.0", major), [])
+        self.assertEqual(_release([self.DELETED], "0.3.0", "1.0.0", major), [])
 
     def test_major_without_changelog_mention_is_a_finding(self) -> None:
         silent = "# Changelog\n\n## 1.0.0\n\n- Something else.\n"
-        findings = check_release([self.DELETED], "0.3.0", "1.0.0", silent)
+        findings = _release([self.DELETED], "0.3.0", "1.0.0", silent)
         self.assertEqual(len(findings), 1)
         self.assertIn("GO-PRE-1", findings[0].message)
 
     def test_number_change_needs_only_the_mention_in_the_newest_section(self) -> None:
         newest = "# Changelog\n\n## 0.4.0 (unreleased)\n\n- GO-PRE-2 limit raised.\n\n## 0.3.0\n"
-        self.assertEqual(check_release([self.NUMBER], "0.3.0", "0.4.0", newest), [])
+        self.assertEqual(_release([self.NUMBER], "0.3.0", "0.4.0", newest), [])
 
     def test_number_change_mentioned_only_in_older_section_is_a_finding(self) -> None:
         older = "# Changelog\n\n## 0.4.0 (unreleased)\n\n- Other.\n\n## 0.3.0\n\n- GO-PRE-2.\n"
-        self.assertEqual(len(check_release([self.NUMBER], "0.3.0", "0.4.0", older)), 1)
+        self.assertEqual(len(_release([self.NUMBER], "0.3.0", "0.4.0", older)), 1)
 
     def test_rule_id_prefix_of_another_id_does_not_count(self) -> None:
         text = "# Changelog\n\n## 0.4.0\n\n- GO-PRE-20 changed.\n"
-        self.assertEqual(len(check_release([self.NUMBER], "0.3.0", "0.4.0", text)), 1)
+        self.assertEqual(len(_release([self.NUMBER], "0.3.0", "0.4.0", text)), 1)
 
     def test_changelog_without_sections_is_a_finding(self) -> None:
-        self.assertEqual(len(check_release([self.NUMBER], "0.3.0", "0.4.0", "# Changelog\n")), 1)
+        self.assertEqual(len(_release([self.NUMBER], "0.3.0", "0.4.0", "# Changelog\n")), 1)
 
     def test_no_changes_no_findings(self) -> None:
-        self.assertEqual(check_release([], "0.3.0", "0.4.0", ""), [])
+        self.assertEqual(_release([], "0.3.0", "0.4.0", ""), [])
 
 
 class RenderReportTests(unittest.TestCase):
@@ -232,6 +281,35 @@ class ReportCommandTests(unittest.TestCase):
             code, _, err = _run(["--root", str(repo), "report", "--base", "v9.9.9"])
             self.assertEqual(code, 2)
             self.assertIn("v9.9.9", err)
+
+    def test_report_without_any_tag_exits_2(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = _git_repo(Path(raw), tagged=False)
+            code, _, err = _run(["--root", str(repo), "report"])
+            self.assertEqual(code, 2)
+            self.assertIn("--base", err)
+
+    def test_report_outside_a_git_repository_exits_2_with_git_error(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = make_repo(Path(raw), {"README.md": README, GO_PATH: _go(BASE_ROWS)})
+            code, _, err = _run(["--root", str(repo), "report", "--base", "v0.3.0"])
+            self.assertEqual(code, 2)
+            self.assertNotIn("ref not found", err)
+            self.assertIn("git", err)
+
+    def test_report_with_readme_without_version_exits_2(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = _git_repo(Path(raw), readme="# Guidelines\n")
+            code, _, err = _run(["--root", str(repo), "report", "--base", "v0.3.0"])
+            self.assertEqual(code, 2)
+            self.assertIn("Version", err)
+            make_repo(repo, {"README.md": README})
+            _git(repo, "commit", "-q", "-am", "version", "--allow-empty")
+            _git(repo, "tag", "v0.3.1")
+            make_repo(repo, {"README.md": "# Guidelines\n"})
+            code, _, err = _run(["--root", str(repo), "report", "--base", "v0.3.1"])
+            self.assertEqual(code, 2)
+            self.assertIn("working tree", err)
 
     def test_report_without_changes_exits_0(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -272,6 +350,18 @@ class ReportCommandTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("[release]", out)
             self.assertIn("GO-PRE-1", out)
+
+    def test_summary_also_gets_the_release_findings(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = _git_repo(Path(raw) / "repo")
+            _rewrite(repo, BASE_ROWS[1:])
+            summary = Path(raw) / "summary.md"
+            argv = ["--root", str(repo), "report", "--base", "v0.3.0", "--summary", str(summary)]
+            code, _, _ = _run(argv)
+            self.assertEqual(code, 1)
+            written = summary.read_text(encoding="utf-8")
+            self.assertIn("[release]", written)
+            self.assertIn("MAJOR", written)
 
 
 if __name__ == "__main__":

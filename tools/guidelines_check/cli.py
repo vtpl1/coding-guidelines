@@ -73,14 +73,16 @@ def _run_report(root: Path, base: str | None, summary: Path | None) -> int:
         return 2
     changes = find_changes(base_repo, head_repo)
     text = render_report(changes, base_ref)
+    changelog = head_repo.files.get(root / "CHANGELOG.md", "")
+    base_changelog = base_repo.files.get(root / "CHANGELOG.md", "")
+    findings = check_release(changes, base_version, head_version, changelog, base_changelog)
+    rendered = [finding.render(root) for finding in findings]
+    if rendered:
+        text += "\n## Release check\n\n" + "".join(f"- {line}\n" for line in rendered)
     print(text, end="")
     if summary is not None:
         with summary.open("a", encoding="utf-8") as handle:
             handle.write(text)
-    changelog = head_repo.files.get(root / "CHANGELOG.md", "")
-    findings = check_release(changes, base_version, head_version, changelog)
-    for finding in findings:
-        print(finding.render(root))
     return 1 if findings else 0
 
 
