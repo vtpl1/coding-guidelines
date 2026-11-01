@@ -14,7 +14,7 @@ Start with the common guidelines, then read only the file for the language you t
 | [go-coding-guidelines.md](guidelines/go-coding-guidelines.md) | Go: packages, modules and workspaces, errors, concurrency, logging and tracing, memory safety, performance, testing | `GO-` |
 | [cpp-coding-guidelines.md](guidelines/cpp-coding-guidelines.md) | C++20: ownership, RAII, error boundaries, hardening, sanitizers | `CPP-` |
 | [typescript-coding-guidelines.md](guidelines/typescript-coding-guidelines.md) | TypeScript: strictness, modules, async, browser safety | `TS-` |
-| [python-coding-guidelines.md](guidelines/python-coding-guidelines.md) | Python for tooling, CI and tests | `PY-` |
+| [python-coding-guidelines.md](guidelines/python-coding-guidelines.md) | Python for tooling inside Python projects, test harnesses and data work (GEN-20) | `PY-` |
 | [shell-coding-guidelines.md](guidelines/shell-coding-guidelines.md) | Bash and POSIX shell scripts | `SH-` |
 | [protobuf-coding-guidelines.md](guidelines/protobuf-coding-guidelines.md) | Protobuf, gRPC and Connect contracts | `PB-` |
 | [secure-coding-guidelines.md](guidelines/secure-coding-guidelines.md) | Security rules for every language | `SEC-` |
@@ -58,6 +58,8 @@ git config core.hooksPath .githooks
 ```
 
 On Linux and macOS, use `tools/.venv/bin/python` in place of `tools/.venv/Scripts/python`.
+
+This repository's checker (`tools/guidelines_check`) and its hook (`.githooks/pre-commit`) stay in Python under GEN-20 (e), which lets existing tooling in another language stay until a change replaces more than half of the lines of a tool file; this sentence is the profile statement that names them, and a rewrite follows GEN-20 (a) to (d).
 
 The hook is a Python script (`.githooks/pre-commit`, with the shebang `#!/usr/bin/env python3`) and needs no Bash, so it runs the same on Windows, Linux and macOS. Git starts it, and it needs `python3` on the path with Python 3.12 or later:
 

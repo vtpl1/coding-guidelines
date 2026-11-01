@@ -1,8 +1,8 @@
 # Python coding guidelines
 
-> Rules for Python code: tooling, CI, test harnesses and scripts. Read by every implementer and verifier session, human or agent, working on Python code, after the [common coding guidelines](common-coding-guidelines.md).
+> Rules for Python code: tooling, test harnesses, data and research work, and scripts, where GEN-20 allows Python. Read by every implementer and verifier session, human or agent, working on Python code, after the [common coding guidelines](common-coding-guidelines.md).
 
-**Version:** 0.3.0 (2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only.
+**Version:** 0.3.0 (2026-10-09). A project that forbids interpreters in shipped artefacts says so in its profile; these rules then apply to its tooling only. Python is used only where GEN-20 allows it: tooling inside Python projects, test harnesses, data, ML and research work, and a build, release, packaging, code-generation or CI job that depends on a library that exists only for Python; the project profile names that scope. Code that runs on a customer site or target host, and other build and CI glue, is Go (GEN-20 (a) and (b)).
 
 ## 1. Tools
 
