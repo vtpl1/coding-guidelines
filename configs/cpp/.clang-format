@@ -1,4 +1,4 @@
-# Baseline clang-format configuration (CPP-TOOL-2, CPP-STY-2). clang-format 22.1.8, same LLVM release as clang-tidy.
+# Baseline clang-format configuration (CPP-TOOL-2, CPP-STY-2). clang-format 23.1.2, same LLVM release as clang-tidy.
 # CI: clang-format --dry-run --Werror.
 ---
 Language: Cpp

@@ -8,7 +8,7 @@
 
 | Id | Rule | Enforcer |
 |---|---|---|
-| TS-TOOL-1 | TypeScript, ESLint, typescript-eslint and Prettier are exact pins per project. The TypeScript pin must lie inside the range typescript-eslint supports (`>=4.8.4 <6.1.0` in typescript-eslint 8.71.0 on 2026-11-01, so 6.0.3 stays until that range includes 7.x; [dependency versions](https://typescript-eslint.io/users/dependency-versions/)) | [ci] |
+| TS-TOOL-1 | TypeScript, ESLint, typescript-eslint and Prettier are exact pins per project. The TypeScript pin must lie inside the range typescript-eslint supports (`>=4.8.4 <6.1.0` in typescript-eslint 8.71.0 on 2026-11-01, so 6.0.3, published 2026-04-16, stays until that range includes 7.x; [dependency versions](https://typescript-eslint.io/users/dependency-versions/)) | [ci] |
 | TS-TOOL-2 | Baselines: [`configs/typescript/`](../configs/typescript/) (`tsconfig.base.json`, `eslint.config.js`, `prettier.config.js`). Every TypeScript project in a repository extends the same base | [ci] |
 | TS-TOOL-3 | A typescript-eslint version change is a baseline change under GEN-19 and needs the owner's approval: `strict-type-checked` is outside semver ([shared configs](https://typescript-eslint.io/users/configs/)) | [review] R-T6c |
 | TS-TOOL-4 | Code run directly by Node uses type stripping and needs Node 24.12.0 or later ([Node TypeScript](https://nodejs.org/api/typescript.html)) | [ci] `engines` |

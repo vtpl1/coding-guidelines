@@ -1,8 +1,12 @@
-# Baseline clang-tidy configuration (CPP-TOOL-2). clang-tidy 22.1.8, same LLVM release as clang-format.
+# Baseline clang-tidy configuration (CPP-TOOL-2). clang-tidy 23.1.2, same LLVM release as clang-format.
 # Third-party headers are -isystem and not analysed (CPP-TOOL-2). No NOLINT: exceptions go to lint-suppressions.yaml (GEN-7).
-# cppcoreguidelines-pro-bounds-avoid-unchecked-container-access (clang-tidy 22) stays on via cppcoreguidelines-*: CPP-SAF-3.
+# cppcoreguidelines-pro-bounds-avoid-unchecked-container-access (since clang-tidy 22) stays on via cppcoreguidelines-*: CPP-SAF-3.
 # misc-include-cleaner on: CPP-MOD-4.
 # Enabled through the globs below and cited by rule: modernize-use-scoped-lock (CPP-PRE-7), bugprone-dangling-handle (CPP-SAF-2).
+# clang-tidy 23 removed the hicpp module and renamed google-explicit-constructor; the replacements are on through the globs:
+# bugprone-unhandled-code-paths and readability-trivial-switch (were hicpp-multiway-paths-covered, CPP-PRE-8),
+# bugprone-std-exception-baseclass (was hicpp-exception-baseclass), portability-no-assembler (was hicpp-no-assembler),
+# misc-explicit-constructor (was google-explicit-constructor, still an alias; listing both would report twice).
 ---
 Checks: >
   -*,
@@ -16,13 +20,9 @@ Checks: >
   -cppcoreguidelines-pro-type-vararg,
   -cppcoreguidelines-avoid-do-while,
   google-build-using-namespace,
-  google-explicit-constructor,
   google-global-names-in-headers,
   google-readability-casting,
   google-runtime-int,
-  hicpp-exception-baseclass,
-  hicpp-multiway-paths-covered,
-  hicpp-no-assembler,
   misc-*,
   -misc-non-private-member-variables-in-classes,
   modernize-*,
