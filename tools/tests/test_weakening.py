@@ -40,8 +40,9 @@ BASE_ROWS = [
 
 def _git(root: Path, *args: str) -> None:
     identity = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"]
+    unsigned = ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"]
     try:
-        run_git(root, *identity, "-c", "commit.gpgsign=false", *args)
+        run_git(root, *identity, *unsigned, *args)
     except GitMissingError as failure:
         raise AssertionError(GIT_MISSING) from failure
 
